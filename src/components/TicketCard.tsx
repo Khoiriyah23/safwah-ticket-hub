@@ -1,0 +1,100 @@
+import { Badge } from "@/components/ui/badge";
+import { cn } from "@/lib/utils";
+
+export interface TicketCardProps {
+  title: string;
+  image?: string;
+  date: string; // mono — e.g. "SAT · 15 MAR 2026 · 7:00 PM"
+  city: string;
+  type: "paid" | "invitation";
+  price?: string; // e.g. "₦15,000" — required when type === "paid"
+  className?: string;
+}
+
+export function TicketCard({
+  title,
+  image,
+  date,
+  city,
+  type,
+  price,
+  className,
+}: TicketCardProps) {
+  const isPaid = type === "paid";
+
+  return (
+    <article
+      className={cn(
+        "group relative flex flex-col overflow-hidden rounded-2xl bg-surface border border-border-warm shadow-sm transition-shadow hover:shadow-md",
+        className,
+      )}
+    >
+      {/* Image */}
+      <div className="relative aspect-[16/10] w-full overflow-hidden bg-muted">
+        {image ? (
+          <img
+            src={image}
+            alt={title}
+            className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
+          />
+        ) : (
+          <div className="flex h-full w-full items-center justify-center bg-gradient-to-br from-ink/10 to-ink/5 font-display text-2xl text-ink/30">
+            Event Image
+          </div>
+        )}
+        <div className="absolute left-3 top-3">
+          <Badge variant={isPaid ? "paid" : "invitation"}>
+            {isPaid ? "Paid Ticket" : "Invitation Only"}
+          </Badge>
+        </div>
+      </div>
+
+      {/* Perforation: notches + dashed line */}
+      <div className="relative h-4">
+        {/* Left notch */}
+        <span
+          aria-hidden
+          className="absolute -left-2 top-1/2 h-4 w-4 -translate-y-1/2 rounded-full bg-paper"
+        />
+        {/* Right notch */}
+        <span
+          aria-hidden
+          className="absolute -right-2 top-1/2 h-4 w-4 -translate-y-1/2 rounded-full bg-paper"
+        />
+        {/* Dashed line */}
+        <div
+          aria-hidden
+          className="absolute left-4 right-4 top-1/2 border-t border-dashed border-border-warm"
+        />
+      </div>
+
+      {/* Info */}
+      <div className="flex flex-1 flex-col gap-3 p-5 pt-3">
+        <h3 className="font-display text-xl leading-tight text-ink">
+          {title}
+        </h3>
+        <p className="font-mono text-xs uppercase tracking-wider text-muted-ink">
+          {date} · {city}
+        </p>
+        <div className="mt-auto flex items-end justify-between pt-2">
+          <div>
+            <p className="font-mono text-[10px] uppercase tracking-widest text-muted-ink">
+              {isPaid ? "From" : "Entry"}
+            </p>
+            <p className="font-display text-2xl font-bold text-ink">
+              {isPaid ? price ?? "₦0" : "Free RSVP"}
+            </p>
+          </div>
+          <span
+            className={cn(
+              "font-mono text-[10px] uppercase tracking-widest",
+              isPaid ? "text-ember" : "text-sage",
+            )}
+          >
+            {isPaid ? "Buy Ticket →" : "RSVP →"}
+          </span>
+        </div>
+      </div>
+    </article>
+  );
+}
