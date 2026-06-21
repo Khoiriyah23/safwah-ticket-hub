@@ -27,6 +27,7 @@ export function Footer() {
               <li><Link to="/events" className="hover:text-paper">Browse Events</Link></li>
               <li><Link to="/" hash="how-it-works" className="hover:text-paper">How it Works</Link></li>
               <li><Link to="/organizer" className="hover:text-paper">Become an Organizer</Link></li>
+              <li><Link to="/design-system" className="hover:text-paper text-paper/50 italic">Design System (temp)</Link></li>
             </ul>
           </div>
 
