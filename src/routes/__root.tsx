@@ -129,7 +129,7 @@ function RootComponent() {
     <QueryClientProvider client={queryClient}>
       <div className="flex min-h-screen flex-col bg-paper">
         <Header />
-        <main className="flex-1">
+        <main>
           <Outlet />
         </main>
         <Footer />
