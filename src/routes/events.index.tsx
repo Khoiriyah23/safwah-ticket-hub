@@ -299,7 +299,12 @@ function BrowseEvents() {
             <>
               <div className="mt-6 grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
                 {filtered.map((e) => (
-                  <TicketCard key={e.id} {...e} />
+                  <TicketCard
+                    key={e.id}
+                    {...e}
+                    eventId={e.type === "paid" ? "paid-sample" : "invite-sample"}
+                  />
+
                 ))}
               </div>
 
