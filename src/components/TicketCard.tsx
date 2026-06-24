@@ -1,3 +1,4 @@
+import { Link } from "@tanstack/react-router";
 import { Badge } from "@/components/ui/badge";
 import { cn } from "@/lib/utils";
 
@@ -9,6 +10,8 @@ export interface TicketCardProps {
   type: "paid" | "invitation";
   price?: string; // e.g. "₦15,000" — required when type === "paid"
   className?: string;
+  /** When provided, the entire card links to /events/:eventId */
+  eventId?: string;
 }
 
 export function TicketCard({
