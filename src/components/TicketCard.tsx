@@ -22,10 +22,11 @@ export function TicketCard({
   type,
   price,
   className,
+  eventId,
 }: TicketCardProps) {
   const isPaid = type === "paid";
 
-  return (
+  const card = (
     <article
       className={cn(
         "group relative flex flex-col overflow-hidden rounded-2xl bg-surface border border-border-warm shadow-sm transition-shadow hover:shadow-md",
