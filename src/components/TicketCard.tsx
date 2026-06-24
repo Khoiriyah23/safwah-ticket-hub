@@ -101,4 +101,18 @@ export function TicketCard({
       </div>
     </article>
   );
+
+  if (eventId) {
+    return (
+      <Link
+        to="/events/$id"
+        params={{ id: eventId }}
+        className="block focus:outline-none focus-visible:ring-2 focus-visible:ring-ember rounded-2xl"
+      >
+        {card}
+      </Link>
+    );
+  }
+
+  return card;
 }
