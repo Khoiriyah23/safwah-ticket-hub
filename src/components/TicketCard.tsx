@@ -1,3 +1,4 @@
+import { Link } from "@tanstack/react-router";
 import { Badge } from "@/components/ui/badge";
 import { cn } from "@/lib/utils";
 
@@ -9,6 +10,8 @@ export interface TicketCardProps {
   type: "paid" | "invitation";
   price?: string; // e.g. "₦15,000" — required when type === "paid"
   className?: string;
+  /** When provided, the entire card links to /events/:eventId */
+  eventId?: string;
 }
 
 export function TicketCard({
@@ -19,10 +22,11 @@ export function TicketCard({
   type,
   price,
   className,
+  eventId,
 }: TicketCardProps) {
   const isPaid = type === "paid";
 
-  return (
+  const card = (
     <article
       className={cn(
         "group relative flex flex-col overflow-hidden rounded-2xl bg-surface border border-border-warm shadow-sm transition-shadow hover:shadow-md",
@@ -97,4 +101,18 @@ export function TicketCard({
       </div>
     </article>
   );
+
+  if (eventId) {
+    return (
+      <Link
+        to="/events/$id"
+        params={{ id: eventId }}
+        className="block focus:outline-none focus-visible:ring-2 focus-visible:ring-ember rounded-2xl"
+      >
+        {card}
+      </Link>
+    );
+  }
+
+  return card;
 }

@@ -195,8 +195,13 @@ function Home() {
         </div>
         <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
           {featured.map((t) => (
-            <TicketCard key={t.title} {...t} />
+            <TicketCard
+              key={t.title}
+              {...t}
+              eventId={t.type === "paid" ? "paid-sample" : "invite-sample"}
+            />
           ))}
+
         </div>
       </section>
 
