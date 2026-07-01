@@ -371,7 +371,7 @@ function EventDetail() {
                 <p className="font-sans text-sm font-medium text-muted-ink">Select tickets above</p>
               )}
             </div>
-            <Button disabled={totalQty === 0} className="shrink-0">
+            <Button onClick={onCheckout} disabled={totalQty === 0} className="shrink-0">
               Get Tickets
             </Button>
           </div>
@@ -381,7 +381,7 @@ function EventDetail() {
               <p className="font-mono text-[10px] uppercase tracking-widest text-muted-ink">Entry</p>
               <p className="font-display text-xl font-bold text-sage">Free RSVP</p>
             </div>
-            <Button variant="sage" className="shrink-0">Claim Invitation</Button>
+            <Button onClick={onClaimRsvp} variant="sage" className="shrink-0">Claim Invitation</Button>
           </div>
         )}
       </div>
@@ -417,6 +417,7 @@ function PaidPanel({
   paystackFee,
   total,
   totalQty,
+  onCheckout,
 }: {
   event: PaidEvent;
   selections: { tier: Tier; qty: number }[];
@@ -425,6 +426,7 @@ function PaidPanel({
   paystackFee: number;
   total: number;
   totalQty: number;
+  onCheckout: () => void;
 }) {
   return (
     <div className="rounded-2xl border border-border-warm bg-surface p-6 shadow-sm">
@@ -457,7 +459,7 @@ function PaidPanel({
         </div>
       </div>
 
-      <Button disabled={totalQty === 0} className="mt-5 h-12 w-full text-base">
+      <Button onClick={onCheckout} disabled={totalQty === 0} className="mt-5 h-12 w-full text-base">
         Proceed to Checkout
       </Button>
       <p className="mt-3 text-center text-[11px] text-muted-ink">
@@ -469,7 +471,7 @@ function PaidPanel({
   );
 }
 
-function InvitationPanel({ event }: { event: InvitationEvent }) {
+function InvitationPanel({ event, onClaim }: { event: InvitationEvent; onClaim: () => void }) {
   const { claimed, total } = event.capacity;
   const pct = Math.min(100, (claimed / total) * 100);
   return (
@@ -493,7 +495,7 @@ function InvitationPanel({ event }: { event: InvitationEvent }) {
         </div>
       </div>
 
-      <Button variant="sage" className="mt-6 h-12 w-full text-base">
+      <Button onClick={onClaim} variant="sage" className="mt-6 h-12 w-full text-base">
         Claim My RSVP
       </Button>
       <p className="mt-3 text-center text-[11px] text-muted-ink">
