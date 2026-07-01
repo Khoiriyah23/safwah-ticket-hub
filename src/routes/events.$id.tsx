@@ -110,8 +110,27 @@ function EventDetail() {
   const { id } = Route.useParams();
   const event = EVENTS[id] ?? PAID_SAMPLE;
   const [quantities, setQuantities] = useState<Record<string, number>>({});
+  const { isAuthenticated } = useAuth();
+  const navigate = useNavigate();
 
   const isPaid = event.type === "paid";
+  const redirectPath = `/events/${event.id}`;
+
+  const onCheckout = () => {
+    if (!isAuthenticated) {
+      navigate({ to: "/login", search: { redirect: redirectPath } as never });
+      return;
+    }
+    toast.success("Checkout coming soon — your tickets are reserved.");
+  };
+
+  const onClaimRsvp = () => {
+    if (!isAuthenticated) {
+      navigate({ to: "/login", search: { redirect: redirectPath } as never });
+      return;
+    }
+    toast.success("RSVP coming soon.");
+  };
 
   const selections = useMemo(() => {
     if (event.type !== "paid") return [];
