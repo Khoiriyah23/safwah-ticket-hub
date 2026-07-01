@@ -1,11 +1,34 @@
 import { useState } from "react";
-import { Link } from "@tanstack/react-router";
+import { Link, useNavigate } from "@tanstack/react-router";
 import { Button } from "@/components/ui/button";
 import { Ticket, Menu, X } from "lucide-react";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuSeparator,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
+import { useAuth } from "@/lib/auth";
+
+function initialsOf(name: string) {
+  const parts = name.trim().split(/\s+/);
+  const first = parts[0]?.[0] ?? "";
+  const last = parts.length > 1 ? parts[parts.length - 1][0] : "";
+  return (first + last).toUpperCase() || "U";
+}
 
 export function Header() {
   const [open, setOpen] = useState(false);
   const close = () => setOpen(false);
+  const { isAuthenticated, user, logout } = useAuth();
+  const navigate = useNavigate();
+
+  function handleLogout() {
+    logout();
+    close();
+    navigate({ to: "/" });
+  }
 
   return (
     <header className="sticky top-0 z-40 border-b border-border-warm bg-paper/85 backdrop-blur">
@@ -37,12 +60,50 @@ export function Header() {
         </nav>
 
         <div className="hidden items-center gap-2 md:flex">
-          <Button asChild variant="ghost" size="sm">
-            <Link to="/login">Log In</Link>
-          </Button>
-          <Button asChild size="sm">
-            <Link to="/register">Sign Up</Link>
-          </Button>
+          {isAuthenticated && user ? (
+            <DropdownMenu>
+              <DropdownMenuTrigger asChild>
+                <button
+                  type="button"
+                  aria-label="Account menu"
+                  className="inline-flex h-8 w-8 items-center justify-center rounded-full bg-ink text-paper font-sans text-xs font-semibold hover:opacity-90"
+                >
+                  {initialsOf(user.name)}
+                </button>
+              </DropdownMenuTrigger>
+              <DropdownMenuContent align="end" className="w-52">
+                <div className="px-2 py-1.5">
+                  <p className="truncate text-sm font-medium text-ink">{user.name}</p>
+                  <p className="truncate text-xs text-muted-ink">{user.email}</p>
+                </div>
+                <DropdownMenuSeparator />
+                <DropdownMenuItem asChild>
+                  <Link to="/my-tickets">My Tickets</Link>
+                </DropdownMenuItem>
+                <DropdownMenuItem asChild>
+                  <Link to="/account">My Account</Link>
+                </DropdownMenuItem>
+                {user.role === "organizer" && (
+                  <DropdownMenuItem asChild>
+                    <Link to="/organizer">My Events</Link>
+                  </DropdownMenuItem>
+                )}
+                <DropdownMenuSeparator />
+                <DropdownMenuItem onClick={handleLogout} className="text-ember focus:text-ember">
+                  Log Out
+                </DropdownMenuItem>
+              </DropdownMenuContent>
+            </DropdownMenu>
+          ) : (
+            <>
+              <Button asChild variant="ghost" size="sm">
+                <Link to="/login">Log In</Link>
+              </Button>
+              <Button asChild size="sm">
+                <Link to="/register">Sign Up</Link>
+              </Button>
+            </>
+          )}
         </div>
 
         <button
@@ -74,28 +135,49 @@ export function Header() {
             >
               How it Works
             </Link>
-            <Link
-              to="/my-tickets"
-              onClick={close}
-              className="rounded-lg px-3 py-2 text-sm font-medium text-charcoal hover:bg-ink/5 hover:text-ink"
-            >
-              My Tickets
-            </Link>
-            <Link
-              to="/organizer"
-              onClick={close}
-              className="rounded-lg px-3 py-2 text-sm font-medium text-charcoal hover:bg-ink/5 hover:text-ink"
-            >
-              Become an Organizer
-            </Link>
-            <div className="mt-2 grid grid-cols-2 gap-2 border-t border-border-warm pt-3">
-              <Button asChild variant="outline" size="sm">
-                <Link to="/login" onClick={close}>Log In</Link>
-              </Button>
-              <Button asChild size="sm">
-                <Link to="/register" onClick={close}>Sign Up</Link>
-              </Button>
-            </div>
+            {isAuthenticated && user ? (
+              <>
+                <Link
+                  to="/my-tickets"
+                  onClick={close}
+                  className="rounded-lg px-3 py-2 text-sm font-medium text-charcoal hover:bg-ink/5 hover:text-ink"
+                >
+                  My Tickets
+                </Link>
+                <Link
+                  to="/account"
+                  onClick={close}
+                  className="rounded-lg px-3 py-2 text-sm font-medium text-charcoal hover:bg-ink/5 hover:text-ink"
+                >
+                  My Account
+                </Link>
+                {user.role === "organizer" && (
+                  <Link
+                    to="/organizer"
+                    onClick={close}
+                    className="rounded-lg px-3 py-2 text-sm font-medium text-charcoal hover:bg-ink/5 hover:text-ink"
+                  >
+                    My Events
+                  </Link>
+                )}
+                <button
+                  type="button"
+                  onClick={handleLogout}
+                  className="rounded-lg px-3 py-2 text-left text-sm font-medium text-ember hover:bg-ember/5"
+                >
+                  Log Out
+                </button>
+              </>
+            ) : (
+              <div className="mt-2 grid grid-cols-2 gap-2 border-t border-border-warm pt-3">
+                <Button asChild variant="outline" size="sm">
+                  <Link to="/login" onClick={close}>Log In</Link>
+                </Button>
+                <Button asChild size="sm">
+                  <Link to="/register" onClick={close}>Sign Up</Link>
+                </Button>
+              </div>
+            )}
           </nav>
         </div>
       )}
