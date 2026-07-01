@@ -329,9 +329,10 @@ function EventDetail() {
                   paystackFee={paystackFee}
                   total={total}
                   totalQty={totalQty}
+                  onCheckout={onCheckout}
                 />
               ) : (
-                <InvitationPanel event={event} />
+                <InvitationPanel event={event} onClaim={onClaimRsvp} />
               )}
             </div>
           </aside>
@@ -347,9 +348,10 @@ function EventDetail() {
                 paystackFee={paystackFee}
                 total={total}
                 totalQty={totalQty}
+                onCheckout={onCheckout}
               />
             ) : (
-              <InvitationPanel event={event} />
+              <InvitationPanel event={event} onClaim={onClaimRsvp} />
             )}
           </div>
         </div>
