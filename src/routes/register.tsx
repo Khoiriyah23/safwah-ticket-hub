@@ -1,7 +1,249 @@
-import { createFileRoute } from "@tanstack/react-router";
-import { ComingSoon } from "@/components/ComingSoon";
+import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
+import { useState } from "react";
+import { Ticket, Eye, EyeOff, Loader2, Calendar } from "lucide-react";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { cn } from "@/lib/utils";
+import { useAuth, API_BASE } from "@/lib/auth";
+import { RedirectIfAuthed } from "@/components/RequireAuth";
 
 export const Route = createFileRoute("/register")({
   head: () => ({ meta: [{ title: "Sign Up · Safwah" }] }),
-  component: () => <ComingSoon title="Create Account" />,
+  component: () => (
+    <RedirectIfAuthed>
+      <RegisterPage />
+    </RedirectIfAuthed>
+  ),
 });
+
+type Role = "buyer" | "organizer";
+type Errors = Partial<Record<"name" | "email" | "password" | "confirm" | "form", string>>;
+
+function RegisterPage() {
+  const { login } = useAuth();
+  const navigate = useNavigate();
+
+  const [role, setRole] = useState<Role>("buyer");
+  const [name, setName] = useState("");
+  const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
+  const [confirm, setConfirm] = useState("");
+  const [showPw, setShowPw] = useState(false);
+  const [showConfirm, setShowConfirm] = useState(false);
+  const [errors, setErrors] = useState<Errors>({});
+  const [loading, setLoading] = useState(false);
+
+  function validate(): Errors {
+    const e: Errors = {};
+    if (name.trim().length < 2) e.name = "Please enter your full name.";
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) e.email = "Enter a valid email address.";
+    if (password.length < 8) e.password = "Password must be at least 8 characters.";
+    if (confirm !== password) e.confirm = "Passwords don't match.";
+    return e;
+  }
+
+  async function onSubmit(ev: React.FormEvent) {
+    ev.preventDefault();
+    const v = validate();
+    setErrors(v);
+    if (Object.keys(v).length > 0) return;
+
+    setLoading(true);
+    try {
+      const res = await fetch(`${API_BASE}/api/auth/register`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ name, email, password, role }),
+      });
+      if (res.status === 409) {
+        setErrors({ form: "exists" });
+        return;
+      }
+      if (!res.ok) {
+        setErrors({ form: "generic" });
+        return;
+      }
+      const data = await res.json();
+      login(data.token, data.user);
+      if (data.user.role === "organizer") navigate({ to: "/organizer", replace: true });
+      else navigate({ to: "/my-tickets", replace: true });
+    } catch {
+      setErrors({ form: "generic" });
+    } finally {
+      setLoading(false);
+    }
+  }
+
+  return (
+    <div className="mx-auto flex min-h-[80vh] max-w-md flex-col justify-center px-4 py-12">
+      <div className="rounded-2xl border border-border-warm bg-surface p-6 shadow-sm">
+        <div className="flex flex-col items-center text-center">
+          <span className="inline-flex h-10 w-10 items-center justify-center rounded-lg bg-ink text-paper">
+            <Ticket className="h-5 w-5" />
+          </span>
+          <h1 className="mt-4 font-display text-3xl text-ink">Create your account</h1>
+          <p className="mt-1 text-sm text-muted-ink">Join Safwah Ticketing — it's free</p>
+        </div>
+
+        <div className="mt-6 grid grid-cols-1 gap-3 sm:grid-cols-2">
+          <RoleCard
+            active={role === "buyer"}
+            onClick={() => setRole("buyer")}
+            icon={<Ticket className="h-5 w-5" />}
+            label="I'm a Guest"
+            desc="Buy tickets and claim event invitations"
+          />
+          <RoleCard
+            active={role === "organizer"}
+            onClick={() => setRole("organizer")}
+            icon={<Calendar className="h-5 w-5" />}
+            label="I'm an Organizer"
+            desc="Create and manage events, sell tickets"
+          />
+        </div>
+
+        <form onSubmit={onSubmit} className="mt-6 space-y-4">
+          <Field label="Full name" error={errors.name}>
+            <Input
+              type="text"
+              placeholder="Aisha Bello"
+              value={name}
+              onChange={(e) => setName(e.target.value)}
+              onBlur={() => setErrors((p) => ({ ...p, ...validate() }))}
+            />
+          </Field>
+
+          <Field label="Email address" error={errors.email}>
+            <Input
+              type="email"
+              placeholder="you@example.com"
+              autoComplete="email"
+              value={email}
+              onChange={(e) => setEmail(e.target.value)}
+              onBlur={() => setErrors((p) => ({ ...p, ...validate() }))}
+            />
+          </Field>
+
+          <Field label="Password" error={errors.password}>
+            <div className="relative">
+              <Input
+                type={showPw ? "text" : "password"}
+                placeholder="Min. 8 characters"
+                autoComplete="new-password"
+                value={password}
+                onChange={(e) => setPassword(e.target.value)}
+                onBlur={() => setErrors((p) => ({ ...p, ...validate() }))}
+                className="pr-10"
+              />
+              <PwToggle show={showPw} onClick={() => setShowPw((v) => !v)} />
+            </div>
+          </Field>
+
+          <Field label="Confirm password" error={errors.confirm}>
+            <div className="relative">
+              <Input
+                type={showConfirm ? "text" : "password"}
+                autoComplete="new-password"
+                value={confirm}
+                onChange={(e) => setConfirm(e.target.value)}
+                onBlur={() => setErrors((p) => ({ ...p, ...validate() }))}
+                className="pr-10"
+              />
+              <PwToggle show={showConfirm} onClick={() => setShowConfirm((v) => !v)} />
+            </div>
+          </Field>
+
+          {errors.form === "exists" && (
+            <p className="text-sm text-ember">
+              An account with this email already exists.{" "}
+              <Link to="/login" className="font-medium underline">
+                Log in instead
+              </Link>
+            </p>
+          )}
+          {errors.form === "generic" && (
+            <p className="text-sm text-ember">
+              Something went wrong. Please check your connection and try again.
+            </p>
+          )}
+
+          <Button type="submit" disabled={loading} className="h-11 w-full">
+            {loading ? <Loader2 className="h-4 w-4 animate-spin" /> : "Create Account"}
+          </Button>
+        </form>
+      </div>
+
+      <p className="mt-6 text-center text-sm text-muted-ink">
+        Already have an account?{" "}
+        <Link to="/login" className="font-medium text-ember hover:underline">
+          Log in
+        </Link>
+      </p>
+    </div>
+  );
+}
+
+function RoleCard({
+  active,
+  onClick,
+  icon,
+  label,
+  desc,
+}: {
+  active: boolean;
+  onClick: () => void;
+  icon: React.ReactNode;
+  label: string;
+  desc: string;
+}) {
+  return (
+    <button
+      type="button"
+      onClick={onClick}
+      className={cn(
+        "flex flex-col items-start gap-2 rounded-xl border p-4 text-left transition-colors",
+        active
+          ? "border-ink border-2 bg-ink/5"
+          : "border-border-warm hover:border-ink/30 bg-transparent",
+      )}
+    >
+      <span className="inline-flex h-8 w-8 items-center justify-center rounded-lg bg-ink/10 text-ink">
+        {icon}
+      </span>
+      <span className="font-sans text-sm font-semibold text-ink">{label}</span>
+      <span className="text-xs text-muted-ink">{desc}</span>
+    </button>
+  );
+}
+
+function Field({
+  label,
+  error,
+  children,
+}: {
+  label: string;
+  error?: string;
+  children: React.ReactNode;
+}) {
+  return (
+    <div>
+      <Label>{label}</Label>
+      <div className="mt-1">{children}</div>
+      {error && <p className="mt-1 text-xs text-ember">{error}</p>}
+    </div>
+  );
+}
+
+function PwToggle({ show, onClick }: { show: boolean; onClick: () => void }) {
+  return (
+    <button
+      type="button"
+      onClick={onClick}
+      className="absolute inset-y-0 right-0 flex items-center pr-3 text-muted-ink hover:text-ink"
+      aria-label={show ? "Hide password" : "Show password"}
+    >
+      {show ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
+    </button>
+  );
+}

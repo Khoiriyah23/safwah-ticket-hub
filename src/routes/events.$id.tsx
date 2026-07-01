@@ -1,5 +1,6 @@
-import { createFileRoute, Link } from "@tanstack/react-router";
+import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useMemo, useState } from "react";
+import { toast } from "sonner";
 import {
   Calendar,
   MapPin,
@@ -15,6 +16,7 @@ import {
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
+import { useAuth } from "@/lib/auth";
 
 export const Route = createFileRoute("/events/$id")({
   head: () => ({ meta: [{ title: "Event · Safwah" }] }),
@@ -108,8 +110,27 @@ function EventDetail() {
   const { id } = Route.useParams();
   const event = EVENTS[id] ?? PAID_SAMPLE;
   const [quantities, setQuantities] = useState<Record<string, number>>({});
+  const { isAuthenticated } = useAuth();
+  const navigate = useNavigate();
 
   const isPaid = event.type === "paid";
+  const redirectPath = `/events/${event.id}`;
+
+  const onCheckout = () => {
+    if (!isAuthenticated) {
+      navigate({ to: "/login", search: { redirect: redirectPath } as never });
+      return;
+    }
+    toast.success("Checkout coming soon — your tickets are reserved.");
+  };
+
+  const onClaimRsvp = () => {
+    if (!isAuthenticated) {
+      navigate({ to: "/login", search: { redirect: redirectPath } as never });
+      return;
+    }
+    toast.success("RSVP coming soon.");
+  };
 
   const selections = useMemo(() => {
     if (event.type !== "paid") return [];
@@ -308,9 +329,10 @@ function EventDetail() {
                   paystackFee={paystackFee}
                   total={total}
                   totalQty={totalQty}
+                  onCheckout={onCheckout}
                 />
               ) : (
-                <InvitationPanel event={event} />
+                <InvitationPanel event={event} onClaim={onClaimRsvp} />
               )}
             </div>
           </aside>
@@ -326,9 +348,10 @@ function EventDetail() {
                 paystackFee={paystackFee}
                 total={total}
                 totalQty={totalQty}
+                onCheckout={onCheckout}
               />
             ) : (
-              <InvitationPanel event={event} />
+              <InvitationPanel event={event} onClaim={onClaimRsvp} />
             )}
           </div>
         </div>
@@ -348,7 +371,7 @@ function EventDetail() {
                 <p className="font-sans text-sm font-medium text-muted-ink">Select tickets above</p>
               )}
             </div>
-            <Button disabled={totalQty === 0} className="shrink-0">
+            <Button onClick={onCheckout} disabled={totalQty === 0} className="shrink-0">
               Get Tickets
             </Button>
           </div>
@@ -358,7 +381,7 @@ function EventDetail() {
               <p className="font-mono text-[10px] uppercase tracking-widest text-muted-ink">Entry</p>
               <p className="font-display text-xl font-bold text-sage">Free RSVP</p>
             </div>
-            <Button variant="sage" className="shrink-0">Claim Invitation</Button>
+            <Button onClick={onClaimRsvp} variant="sage" className="shrink-0">Claim Invitation</Button>
           </div>
         )}
       </div>
@@ -394,6 +417,7 @@ function PaidPanel({
   paystackFee,
   total,
   totalQty,
+  onCheckout,
 }: {
   event: PaidEvent;
   selections: { tier: Tier; qty: number }[];
@@ -402,6 +426,7 @@ function PaidPanel({
   paystackFee: number;
   total: number;
   totalQty: number;
+  onCheckout: () => void;
 }) {
   return (
     <div className="rounded-2xl border border-border-warm bg-surface p-6 shadow-sm">
@@ -434,7 +459,7 @@ function PaidPanel({
         </div>
       </div>
 
-      <Button disabled={totalQty === 0} className="mt-5 h-12 w-full text-base">
+      <Button onClick={onCheckout} disabled={totalQty === 0} className="mt-5 h-12 w-full text-base">
         Proceed to Checkout
       </Button>
       <p className="mt-3 text-center text-[11px] text-muted-ink">
@@ -446,7 +471,7 @@ function PaidPanel({
   );
 }
 
-function InvitationPanel({ event }: { event: InvitationEvent }) {
+function InvitationPanel({ event, onClaim }: { event: InvitationEvent; onClaim: () => void }) {
   const { claimed, total } = event.capacity;
   const pct = Math.min(100, (claimed / total) * 100);
   return (
@@ -470,7 +495,7 @@ function InvitationPanel({ event }: { event: InvitationEvent }) {
         </div>
       </div>
 
-      <Button variant="sage" className="mt-6 h-12 w-full text-base">
+      <Button onClick={onClaim} variant="sage" className="mt-6 h-12 w-full text-base">
         Claim My RSVP
       </Button>
       <p className="mt-3 text-center text-[11px] text-muted-ink">

@@ -1,0 +1,56 @@
+import { useEffect, type ReactNode } from "react";
+import { useNavigate, useRouterState } from "@tanstack/react-router";
+import { useAuth } from "@/lib/auth";
+
+export function RequireAuth({
+  children,
+  role,
+}: {
+  children: ReactNode;
+  role?: "buyer" | "organizer";
+}) {
+  const { isAuthenticated, isLoading, user } = useAuth();
+  const navigate = useNavigate();
+  const pathname = useRouterState({ select: (s) => s.location.pathname });
+
+  useEffect(() => {
+    if (isLoading) return;
+    if (!isAuthenticated) {
+      navigate({ to: "/login", search: { redirect: pathname } as never, replace: true });
+      return;
+    }
+    if (role && user?.role !== role) {
+      navigate({ to: "/", replace: true });
+    }
+  }, [isAuthenticated, isLoading, user, role, navigate, pathname]);
+
+  if (isLoading || !isAuthenticated || (role && user?.role !== role)) {
+    return (
+      <div className="flex min-h-[50vh] items-center justify-center">
+        <div className="h-6 w-6 animate-spin rounded-full border-2 border-ink/20 border-t-ink" />
+      </div>
+    );
+  }
+
+  return <>{children}</>;
+}
+
+export function RedirectIfAuthed({ children }: { children: ReactNode }) {
+  const { isAuthenticated, isLoading } = useAuth();
+  const navigate = useNavigate();
+
+  useEffect(() => {
+    if (!isLoading && isAuthenticated) {
+      navigate({ to: "/", replace: true });
+    }
+  }, [isAuthenticated, isLoading, navigate]);
+
+  if (isLoading || isAuthenticated) {
+    return (
+      <div className="flex min-h-[50vh] items-center justify-center">
+        <div className="h-6 w-6 animate-spin rounded-full border-2 border-ink/20 border-t-ink" />
+      </div>
+    );
+  }
+  return <>{children}</>;
+}
