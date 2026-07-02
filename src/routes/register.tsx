@@ -163,7 +163,11 @@ function RegisterPage() {
           {errors.form === "exists" && (
             <p className="text-sm text-ember">
               An account with this email already exists.{" "}
-              <Link to="/login" className="font-medium underline">
+              <Link
+                to="/login"
+                search={search.redirect ? { redirect: search.redirect } : undefined}
+                className="font-medium underline"
+              >
                 Log in instead
               </Link>
             </p>
