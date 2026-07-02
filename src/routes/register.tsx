@@ -8,8 +8,13 @@ import { cn } from "@/lib/utils";
 import { useAuth, API_BASE } from "@/lib/auth";
 import { RedirectIfAuthed } from "@/components/RequireAuth";
 
+type RegisterSearch = { redirect?: string };
+
 export const Route = createFileRoute("/register")({
   head: () => ({ meta: [{ title: "Sign Up · Safwah" }] }),
+  validateSearch: (s: Record<string, unknown>): RegisterSearch => ({
+    redirect: typeof s.redirect === "string" ? s.redirect : undefined,
+  }),
   component: () => (
     <RedirectIfAuthed>
       <RegisterPage />
