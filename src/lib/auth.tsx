@@ -47,7 +47,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         });
         if (!res.ok) throw new Error("invalid");
         const data = await res.json();
-        const u: User = data.user ?? data;
+        const u: User = data.user;
+        if (!u) throw new Error("invalid");
         if (!cancelled) {
           setToken(stored);
           setUser(u);
