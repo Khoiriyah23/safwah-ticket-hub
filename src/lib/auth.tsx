@@ -4,10 +4,13 @@ export const API_BASE = "https://safwah-ticketing-be-production.up.railway.app";
 const TOKEN_KEY = "safwah_token";
 
 export type User = {
-  _id: string;
-  name: string;
+  id: string;
+  fullName: string;
   email: string;
+  phone?: string;
   role: "buyer" | "organizer" | string;
+  isVerified?: boolean;
+  avatar?: string;
 };
 
 type AuthContextValue = {
