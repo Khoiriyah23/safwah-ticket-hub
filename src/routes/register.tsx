@@ -186,7 +186,11 @@ function RegisterPage() {
 
       <p className="mt-6 text-center text-sm text-muted-ink">
         Already have an account?{" "}
-        <Link to="/login" className="font-medium text-ember hover:underline">
+        <Link
+          to="/login"
+          search={search.redirect ? { redirect: search.redirect } : undefined}
+          className="font-medium text-ember hover:underline"
+        >
           Log in
         </Link>
       </p>
