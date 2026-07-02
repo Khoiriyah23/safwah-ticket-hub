@@ -28,6 +28,7 @@ type Errors = Partial<Record<"name" | "email" | "password" | "confirm" | "form",
 function RegisterPage() {
   const { login } = useAuth();
   const navigate = useNavigate();
+  const search = useSearch({ from: "/register" }) as RegisterSearch;
 
   const [role, setRole] = useState<Role>("buyer");
   const [name, setName] = useState("");
