@@ -72,7 +72,7 @@ function RegisterPage() {
       }
       const data = await res.json();
       login(data.token, data.user);
-      const redirect = redirectTo || (data.user.role === "organizer" ? "/organizer" : "/my-tickets");
+      const redirect = search.redirect || (data.user.role === "organizer" ? "/organizer" : "/my-tickets");
       navigate({ to: redirect, replace: true });
     } catch {
       setErrors({ form: "generic" });
