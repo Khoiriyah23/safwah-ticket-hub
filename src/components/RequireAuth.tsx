@@ -41,7 +41,9 @@ export function RedirectIfAuthed({ children }: { children: ReactNode }) {
 
   useEffect(() => {
     if (!isLoading && isAuthenticated) {
-      navigate({ to: "/", replace: true });
+      const params = new URLSearchParams(window.location.search);
+      const redirect = params.get("redirect");
+      navigate({ to: redirect || "/", replace: true });
     }
   }, [isAuthenticated, isLoading, navigate]);
 
