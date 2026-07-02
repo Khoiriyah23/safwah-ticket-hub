@@ -1,4 +1,4 @@
-import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
+import { createFileRoute, Link, useNavigate, useSearch } from "@tanstack/react-router";
 import { useState } from "react";
 import { Ticket, Eye, EyeOff, Loader2, Calendar } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -8,8 +8,13 @@ import { cn } from "@/lib/utils";
 import { useAuth, API_BASE } from "@/lib/auth";
 import { RedirectIfAuthed } from "@/components/RequireAuth";
 
+type RegisterSearch = { redirect?: string };
+
 export const Route = createFileRoute("/register")({
   head: () => ({ meta: [{ title: "Sign Up · Safwah" }] }),
+  validateSearch: (s: Record<string, unknown>): RegisterSearch => ({
+    redirect: typeof s.redirect === "string" ? s.redirect : undefined,
+  }),
   component: () => (
     <RedirectIfAuthed>
       <RegisterPage />
@@ -23,6 +28,7 @@ type Errors = Partial<Record<"name" | "email" | "password" | "confirm" | "form",
 function RegisterPage() {
   const { login } = useAuth();
   const navigate = useNavigate();
+  const search = useSearch({ from: "/register" }) as RegisterSearch;
 
   const [role, setRole] = useState<Role>("buyer");
   const [name, setName] = useState("");
@@ -66,8 +72,8 @@ function RegisterPage() {
       }
       const data = await res.json();
       login(data.token, data.user);
-      if (data.user.role === "organizer") navigate({ to: "/organizer", replace: true });
-      else navigate({ to: "/my-tickets", replace: true });
+      const redirect = search.redirect || (data.user.role === "organizer" ? "/organizer" : "/my-tickets");
+      navigate({ to: redirect, replace: true });
     } catch {
       setErrors({ form: "generic" });
     } finally {
@@ -157,7 +163,11 @@ function RegisterPage() {
           {errors.form === "exists" && (
             <p className="text-sm text-ember">
               An account with this email already exists.{" "}
-              <Link to="/login" className="font-medium underline">
+              <Link
+                to="/login"
+                search={search.redirect ? { redirect: search.redirect } : undefined}
+                className="font-medium underline"
+              >
                 Log in instead
               </Link>
             </p>
@@ -176,7 +186,11 @@ function RegisterPage() {
 
       <p className="mt-6 text-center text-sm text-muted-ink">
         Already have an account?{" "}
-        <Link to="/login" className="font-medium text-ember hover:underline">
+        <Link
+          to="/login"
+          search={search.redirect ? { redirect: search.redirect } : undefined}
+          className="font-medium text-ember hover:underline"
+        >
           Log in
         </Link>
       </p>

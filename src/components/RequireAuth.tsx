@@ -1,4 +1,4 @@
-import { useEffect, type ReactNode } from "react";
+import { useEffect, useRef, type ReactNode } from "react";
 import { useNavigate, useRouterState } from "@tanstack/react-router";
 import { useAuth } from "@/lib/auth";
 
@@ -12,17 +12,19 @@ export function RequireAuth({
   const { isAuthenticated, isLoading, user } = useAuth();
   const navigate = useNavigate();
   const pathname = useRouterState({ select: (s) => s.location.pathname });
+  const pathnameRef = useRef(pathname);
+  pathnameRef.current = pathname;
 
   useEffect(() => {
     if (isLoading) return;
     if (!isAuthenticated) {
-      navigate({ to: "/login", search: { redirect: pathname } as never, replace: true });
+      navigate({ to: "/login", search: { redirect: pathnameRef.current } as never, replace: true });
       return;
     }
     if (role && user?.role !== role) {
       navigate({ to: "/", replace: true });
     }
-  }, [isAuthenticated, isLoading, user, role, navigate, pathname]);
+  }, [isAuthenticated, isLoading, user, role, navigate]);
 
   if (isLoading || !isAuthenticated || (role && user?.role !== role)) {
     return (
@@ -41,7 +43,9 @@ export function RedirectIfAuthed({ children }: { children: ReactNode }) {
 
   useEffect(() => {
     if (!isLoading && isAuthenticated) {
-      navigate({ to: "/", replace: true });
+      const params = new URLSearchParams(window.location.search);
+      const redirect = params.get("redirect");
+      navigate({ to: redirect || "/", replace: true });
     }
   }, [isAuthenticated, isLoading, navigate]);
 

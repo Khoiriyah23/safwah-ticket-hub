@@ -52,13 +52,8 @@ function LoginPage() {
       }
       const data = await res.json();
       login(data.token, data.user);
-      if (search.redirect) {
-        navigate({ to: search.redirect as string, replace: true });
-      } else if (data.user.role === "organizer") {
-        navigate({ to: "/organizer", replace: true });
-      } else {
-        navigate({ to: "/my-tickets", replace: true });
-      }
+      const redirect = search.redirect || (data.user.role === "organizer" ? "/organizer" : "/my-tickets");
+      navigate({ to: redirect, replace: true });
     } catch {
       setError("Something went wrong. Please check your connection and try again.");
     } finally {
@@ -132,7 +127,11 @@ function LoginPage() {
 
       <p className="mt-6 text-center text-sm text-muted-ink">
         Don't have an account?{" "}
-        <Link to="/register" className="font-medium text-ember hover:underline">
+        <Link
+          to="/register"
+          search={search.redirect ? { redirect: search.redirect } : undefined}
+          className="font-medium text-ember hover:underline"
+        >
           Sign up
         </Link>
       </p>
