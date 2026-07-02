@@ -71,8 +71,8 @@ function RegisterPage() {
       }
       const data = await res.json();
       login(data.token, data.user);
-      if (data.user.role === "organizer") navigate({ to: "/organizer", replace: true });
-      else navigate({ to: "/my-tickets", replace: true });
+      const redirect = redirectTo || (data.user.role === "organizer" ? "/organizer" : "/my-tickets");
+      navigate({ to: redirect, replace: true });
     } catch {
       setErrors({ form: "generic" });
     } finally {
