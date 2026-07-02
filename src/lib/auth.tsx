@@ -4,10 +4,13 @@ export const API_BASE = "https://safwah-ticketing-be-production.up.railway.app";
 const TOKEN_KEY = "safwah_token";
 
 export type User = {
-  _id: string;
-  name: string;
+  id: string;
+  fullName: string;
   email: string;
+  phone?: string;
   role: "buyer" | "organizer" | string;
+  isVerified?: boolean;
+  avatar?: string;
 };
 
 type AuthContextValue = {
@@ -44,7 +47,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         });
         if (!res.ok) throw new Error("invalid");
         const data = await res.json();
-        const u: User = data.user ?? data;
+        const u: User = data.user;
+        if (!u) throw new Error("invalid");
         if (!cancelled) {
           setToken(stored);
           setUser(u);

@@ -68,12 +68,12 @@ export function Header() {
                   aria-label="Account menu"
                   className="inline-flex h-8 w-8 items-center justify-center rounded-full bg-ink text-paper font-sans text-xs font-semibold hover:opacity-90"
                 >
-                  {initialsOf(user.name)}
+                  {initialsOf(user.fullName)}
                 </button>
               </DropdownMenuTrigger>
               <DropdownMenuContent align="end" className="w-52">
                 <div className="px-2 py-1.5">
-                  <p className="truncate text-sm font-medium text-ink">{user.name}</p>
+                  <p className="truncate text-sm font-medium text-ink">{user.fullName}</p>
                   <p className="truncate text-xs text-muted-ink">{user.email}</p>
                 </div>
                 <DropdownMenuSeparator />
