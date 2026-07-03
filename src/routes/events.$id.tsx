@@ -1,5 +1,5 @@
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { toast } from "sonner";
 import {
   Calendar,
@@ -12,109 +12,89 @@ import {
   Mail,
   CheckCircle2,
   MapPinned,
+  AlertTriangle,
 } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 import { useAuth } from "@/lib/auth";
+import {
+  apiFetch,
+  formatEventDate,
+  koboToNaira,
+  naira,
+  type ApiEvent,
+  type ApiTier,
+  type EventDetailResponse,
+} from "@/lib/api";
 
 export const Route = createFileRoute("/events/$id")({
   head: () => ({ meta: [{ title: "Event · Safwah" }] }),
   component: EventDetail,
 });
 
-type Tier = {
-  id: string;
-  name: string;
-  description: string;
-  price: number;
-  soldOut?: boolean;
+const CATEGORY_LABELS: Record<string, string> = {
+  wedding: "Weddings & Walimah",
+  concert: "Concerts & Shows",
+  conference: "Conferences & Summits",
+  naming: "Naming Ceremonies",
+  graduation: "Graduations",
+  comedy: "Comedy & Nightlife",
+  reunion: "Reunions",
+  religious: "Religious Programs",
 };
 
-type PaidEvent = {
-  type: "paid";
-  id: string;
-  title: string;
-  date: string;
-  venue: string;
-  city: string;
-  address: string;
-  category: string;
-  organizer: string;
-  description: string[];
-  tiers: Tier[];
-};
-
-type InvitationEvent = {
-  type: "invitation";
-  id: string;
-  title: string;
-  date: string;
-  venue: string;
-  city: string;
-  address: string;
-  category: string;
-  organizer: string;
-  description: string[];
-  capacity: { claimed: number; total: number };
-};
-
-type EventData = PaidEvent | InvitationEvent;
-
-const LOREM = [
-  "Lorem ipsum dolor sit amet, consectetur adipiscing elit. Sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat.",
-  "Duis aute irure dolor in reprehenderit in voluptate velit esse cillum dolore eu fugiat nulla pariatur. Excepteur sint occaecat cupidatat non proident, sunt in culpa qui officia deserunt mollit anim id est laborum.",
-  "Sed ut perspiciatis unde omnis iste natus error sit voluptatem accusantium doloremque laudantium, totam rem aperiam, eaque ipsa quae ab illo inventore veritatis.",
-];
-
-const PAID_SAMPLE: PaidEvent = {
-  type: "paid",
-  id: "paid-sample",
-  title: "Davido Live in Lagos",
-  date: "SAT · 14 JUN 2026 · 8:00 PM",
-  venue: "Tafawa Balewa Square",
-  city: "Lagos Island, Lagos",
-  address: "Tafawa Balewa Square, Lagos Island, Lagos, Nigeria",
-  category: "Concerts & Shows",
-  organizer: "Buckwyld Media",
-  description: LOREM,
-  tiers: [
-    { id: "regular", name: "Regular", description: "General admission", price: 15000 },
-    { id: "vip", name: "VIP", description: "Premium seating + welcome drink", price: 35000 },
-    { id: "vvip", name: "VVIP", description: "Front row + backstage access", price: 75000, soldOut: true },
-  ],
-};
-
-const INVITE_SAMPLE: InvitationEvent = {
-  type: "invitation",
-  id: "invite-sample",
-  title: "Walimah of Aisha & Yusuf",
-  date: "SUN · 22 JUN 2026 · 2:00 PM",
-  venue: "Civic Centre",
-  city: "Victoria Island, Lagos",
-  address: "Civic Centre, Ozumba Mbadiwe Avenue, Victoria Island, Lagos",
-  category: "Weddings & Walimah",
-  organizer: "Bello Family",
-  description: LOREM,
-  capacity: { claimed: 87, total: 150 },
-};
-
-const EVENTS: Record<string, EventData> = {
-  "paid-sample": PAID_SAMPLE,
-  "invite-sample": INVITE_SAMPLE,
-};
-
-const naira = (n: number) => `₦${n.toLocaleString("en-NG")}`;
+function organizerName(event: ApiEvent): string {
+  const p = event.organizerProfile;
+  if (p && typeof p === "object") {
+    return p.businessName ?? p.displayName ?? p.name ?? "Organizer";
+  }
+  const o = event.organizer;
+  if (o && typeof o === "object") {
+    return o.fullName ?? o.name ?? "Organizer";
+  }
+  return "Organizer";
+}
 
 function EventDetail() {
   const { id } = Route.useParams();
-  const event = EVENTS[id] ?? PAID_SAMPLE;
-  const [quantities, setQuantities] = useState<Record<string, number>>({});
   const { isAuthenticated } = useAuth();
   const navigate = useNavigate();
 
-  const isPaid = event.type === "paid";
-  const redirectPath = `/events/${event.id}`;
+  const [event, setEvent] = useState<ApiEvent | null>(null);
+  const [tiers, setTiers] = useState<ApiTier[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [notFound, setNotFound] = useState(false);
+  const [error, setError] = useState(false);
+  const [quantities, setQuantities] = useState<Record<string, number>>({});
+
+  useEffect(() => {
+    let cancelled = false;
+    setLoading(true);
+    setNotFound(false);
+    setError(false);
+    setQuantities({});
+    apiFetch<EventDetailResponse>(`/api/events/${id}`)
+      .then((data) => {
+        if (cancelled) return;
+        setEvent(data.event);
+        setTiers(data.tiers ?? []);
+      })
+      .catch((err) => {
+        if (cancelled) return;
+        const msg = (err as { message?: string })?.message ?? "";
+        if (/not found/i.test(msg) || /invalid id/i.test(msg)) setNotFound(true);
+        else setError(true);
+      })
+      .finally(() => {
+        if (!cancelled) setLoading(false);
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [id]);
+
+  const redirectPath = `/events/${id}`;
 
   const onCheckout = () => {
     if (!isAuthenticated) {
@@ -133,77 +113,89 @@ function EventDetail() {
   };
 
   const selections = useMemo(() => {
-    if (event.type !== "paid") return [];
-    return event.tiers
-      .map((t) => ({ tier: t, qty: quantities[t.id] ?? 0 }))
+    return tiers
+      .map((t) => ({ tier: t, qty: quantities[t._id] ?? 0 }))
       .filter((s) => s.qty > 0);
-  }, [event, quantities]);
+  }, [tiers, quantities]);
 
-  const subtotal = selections.reduce((sum, s) => sum + s.tier.price * s.qty, 0);
+  const subtotalKobo = selections.reduce(
+    (sum, s) => sum + s.tier.price * s.qty,
+    0,
+  );
+  const subtotal = koboToNaira(subtotalKobo);
   const totalQty = selections.reduce((sum, s) => sum + s.qty, 0);
   const platformFee = totalQty * 150;
-  const paystackFee = subtotal > 0 ? Math.round((subtotal + platformFee) * 0.015) : 0;
+  const paystackFee =
+    subtotal > 0
+      ? Math.ceil((subtotal + 100) / (1 - 0.039)) - subtotal
+      : 0;
   const total = subtotal + platformFee + paystackFee;
 
-  const updateQty = (tierId: string, delta: number) => {
+  const updateQty = (tier: ApiTier, delta: number) => {
+    const max = Math.min(tier.maxPerOrder ?? 10, tier.availableCount ?? 10);
     setQuantities((prev) => {
-      const next = Math.max(0, Math.min(10, (prev[tierId] ?? 0) + delta));
-      return { ...prev, [tierId]: next };
+      const next = Math.max(0, Math.min(max, (prev[tier._id] ?? 0) + delta));
+      return { ...prev, [tier._id]: next };
     });
   };
 
+  if (loading) return <DetailSkeleton />;
+  if (notFound) return <NotFoundState />;
+  if (error || !event) return <ErrorState onRetry={() => navigate({ to: "/events/$id", params: { id } })} />;
+
+  const isPaid = event.eventType === "paid";
+  const categoryLabel =
+    event.category ? CATEGORY_LABELS[event.category] ?? event.category : "";
+  const venueName = event.venue?.name ?? "";
+  const cityLine = [event.venue?.city, event.venue?.state]
+    .filter(Boolean)
+    .join(", ");
+  const addressLine = [
+    event.venue?.address,
+    event.venue?.city,
+    event.venue?.state,
+    event.venue?.country,
+  ]
+    .filter(Boolean)
+    .join(", ");
+  const descriptionParas = (event.description ?? "")
+    .split(/\n+/)
+    .map((p) => p.trim())
+    .filter(Boolean);
+
+  const capacity = event.invitation?.totalCapacity ?? 0;
+  const claimed = event.invitation?.claimedCount ?? 0;
+  const isFull = !isPaid && capacity > 0 && claimed >= capacity;
+
   return (
     <div className="bg-paper">
-      {/* Dev preview switcher */}
-      <div className="border-b border-border-warm bg-surface/60 px-4 py-2">
-        <div className="mx-auto flex max-w-7xl items-center gap-3 font-mono text-[10px] uppercase tracking-widest text-muted-ink">
-          <span>Preview:</span>
-          <Link
-            to="/events/$id"
-            params={{ id: "paid-sample" }}
-            className={cn(
-              "rounded-full border px-2.5 py-1 transition-colors",
-              id === "paid-sample"
-                ? "border-ember bg-ember/10 text-ember"
-                : "border-border-warm hover:border-ink/30",
-            )}
-          >
-            Paid Event
-          </Link>
-          <Link
-            to="/events/$id"
-            params={{ id: "invite-sample" }}
-            className={cn(
-              "rounded-full border px-2.5 py-1 transition-colors",
-              id === "invite-sample"
-                ? "border-sage bg-sage/10 text-sage"
-                : "border-border-warm hover:border-ink/30",
-            )}
-          >
-            Invitation Event
-          </Link>
-          <span className="ml-auto italic opacity-70">dev-only — removed before launch</span>
-        </div>
-      </div>
-
       <div className="mx-auto max-w-7xl px-4 py-8 md:py-10">
-        {/* Breadcrumb */}
         <nav className="mb-6 text-sm text-muted-ink">
           <Link to="/events" className="hover:text-ink">Browse Events</Link>
-          <span className="mx-2">→</span>
-          <Link to="/events" className="hover:text-ink">{event.category}</Link>
+          {categoryLabel && (
+            <>
+              <span className="mx-2">→</span>
+              <Link to="/events" className="hover:text-ink">{categoryLabel}</Link>
+            </>
+          )}
           <span className="mx-2">→</span>
           <span className="text-ink">{event.title}</span>
         </nav>
 
         <div className="grid grid-cols-1 gap-10 lg:grid-cols-[minmax(0,1.6fr)_minmax(0,1fr)]">
-          {/* LEFT */}
           <div className="min-w-0 space-y-10">
-            {/* Hero image */}
             <div className="relative aspect-[16/9] w-full overflow-hidden rounded-xl bg-gradient-to-br from-ink/10 to-ink/5">
-              <div className="flex h-full w-full items-center justify-center font-display text-3xl text-ink/30">
-                Event Image
-              </div>
+              {event.coverImage ? (
+                <img
+                  src={event.coverImage}
+                  alt={event.title}
+                  className="h-full w-full object-cover"
+                />
+              ) : (
+                <div className="flex h-full w-full items-center justify-center font-display text-3xl text-ink/30">
+                  Event Image
+                </div>
+              )}
               <div className="absolute left-4 top-4">
                 <Badge variant={isPaid ? "paid" : "invitation"}>
                   {isPaid ? "Paid Ticket" : "Invitation Only"}
@@ -211,75 +203,79 @@ function EventDetail() {
               </div>
             </div>
 
-            {/* Title */}
             <div>
               <h1 className="font-display text-4xl text-ink md:text-5xl">{event.title}</h1>
               <div className="mt-5 grid gap-2 font-mono text-xs uppercase tracking-wider text-muted-ink sm:grid-cols-2">
                 <div className="flex items-center gap-2">
                   <Calendar className="h-4 w-4 shrink-0" />
-                  <span>{event.date}</span>
+                  <span>{formatEventDate(event.startDate)}</span>
                 </div>
                 <div className="flex items-center gap-2">
                   <MapPin className="h-4 w-4 shrink-0" />
-                  <span className="truncate">{event.venue}, {event.city}</span>
+                  <span className="truncate">
+                    {[venueName, cityLine].filter(Boolean).join(", ")}
+                  </span>
                 </div>
                 <div className="flex items-center gap-2">
                   <Tag className="h-4 w-4 shrink-0" />
-                  <span>{event.category}</span>
+                  <span>{categoryLabel}</span>
                 </div>
                 <div className="flex items-center gap-2">
                   <User className="h-4 w-4 shrink-0" />
-                  <span>{event.organizer}</span>
+                  <span>{organizerName(event)}</span>
                 </div>
               </div>
             </div>
 
-            {/* About */}
             <section>
               <h2 className="mb-3 font-sans text-lg font-semibold text-ink">About This Event</h2>
               <div className="space-y-4 text-charcoal/80">
-                {event.description.map((p, i) => (
-                  <p key={i}>{p}</p>
-                ))}
+                {descriptionParas.length === 0 ? (
+                  <p className="italic text-muted-ink">No description provided.</p>
+                ) : (
+                  descriptionParas.map((p, i) => <p key={i}>{p}</p>)
+                )}
               </div>
             </section>
 
-            {/* Ticket tiers — paid only */}
-            {event.type === "paid" && (
+            {isPaid && tiers.length > 0 && (
               <section>
                 <h2 className="mb-3 font-sans text-lg font-semibold text-ink">Ticket Tiers</h2>
                 <div className="overflow-hidden rounded-xl border border-border-warm bg-surface">
-                  {event.tiers.map((tier, i) => {
-                    const qty = quantities[tier.id] ?? 0;
+                  {tiers.map((tier, i) => {
+                    const qty = quantities[tier._id] ?? 0;
+                    const soldOut = tier.isSoldOut;
                     return (
                       <div
-                        key={tier.id}
+                        key={tier._id}
                         className={cn(
                           "grid grid-cols-[minmax(0,1fr)_auto] items-center gap-4 p-5 sm:grid-cols-[minmax(0,1fr)_auto_auto]",
-                          i < event.tiers.length - 1 && "border-b border-border-warm",
-                          tier.soldOut && "opacity-50",
+                          i < tiers.length - 1 && "border-b border-border-warm",
+                          soldOut && "opacity-50",
                         )}
                       >
                         <div className="min-w-0">
                           <p className="font-sans font-semibold text-ink">{tier.name}</p>
-                          <p className="text-sm text-muted-ink">{tier.description}</p>
+                          {tier.description && (
+                            <p className="text-sm text-muted-ink">{tier.description}</p>
+                          )}
                           <p className="mt-1 font-mono text-[10px] uppercase tracking-widest">
-                            <span className={tier.soldOut ? "text-muted-ink" : "text-sage"}>
-                              {tier.soldOut ? "Sold Out" : "Available"}
+                            <span className={soldOut ? "text-muted-ink" : "text-sage"}>
+                              {soldOut ? "Sold Out" : "Available"}
                             </span>
                           </p>
                         </div>
                         <div className="text-right">
                           <p className="font-display text-2xl font-bold text-ember">
-                            {naira(tier.price)}
+                            {naira(koboToNaira(tier.price))}
                           </p>
                         </div>
                         <div className="col-span-2 sm:col-span-1">
-                          {!tier.soldOut && (
+                          {!soldOut && (
                             <div className="flex items-center gap-2 justify-self-end">
                               <button
                                 type="button"
-                                onClick={() => updateQty(tier.id, -1)}
+                                onClick={() => updateQty(tier, -1)}
                                 disabled={qty === 0}
                                 className="grid h-9 w-9 place-items-center rounded-lg border border-border-warm text-ink transition-colors hover:border-ink disabled:opacity-30"
                                 aria-label={`Decrease ${tier.name}`}
@@ -289,8 +285,7 @@ function EventDetail() {
                               <span className="w-8 text-center font-mono text-sm">{qty}</span>
                               <button
                                 type="button"
-                                onClick={() => updateQty(tier.id, 1)}
-                                disabled={qty >= 10}
+                                onClick={() => updateQty(tier, 1)}
                                 className="grid h-9 w-9 place-items-center rounded-lg border border-border-warm text-ink transition-colors hover:border-ink disabled:opacity-30"
                                 aria-label={`Increase ${tier.name}`}
                               >
@@ -306,23 +301,21 @@ function EventDetail() {
               </section>
             )}
 
-            {/* Location */}
             <section>
               <h2 className="mb-3 font-sans text-lg font-semibold text-ink">Location</h2>
-              <p className="font-sans font-semibold text-ink">{event.venue}</p>
-              <p className="mb-4 text-muted-ink">{event.address}</p>
+              <p className="font-sans font-semibold text-ink">{venueName}</p>
+              <p className="mb-4 text-muted-ink">{addressLine}</p>
               <div className="grid aspect-[16/8] w-full place-items-center rounded-xl bg-muted text-muted-ink">
                 <MapPinned className="h-10 w-10" />
               </div>
             </section>
           </div>
 
-          {/* RIGHT — sticky purchase panel */}
           <aside className="hidden lg:block">
             <div className="sticky top-24">
-              {event.type === "paid" ? (
+              {isPaid ? (
                 <PaidPanel
-                  event={event}
+                  title={event.title}
                   selections={selections}
                   subtotal={subtotal}
                   platformFee={platformFee}
@@ -332,16 +325,22 @@ function EventDetail() {
                   onCheckout={onCheckout}
                 />
               ) : (
-                <InvitationPanel event={event} onClaim={onClaimRsvp} />
+                <InvitationPanel
+                  title={event.title}
+                  organizer={organizerName(event)}
+                  claimed={claimed}
+                  capacity={capacity}
+                  isFull={isFull}
+                  onClaim={onClaimRsvp}
+                />
               )}
             </div>
           </aside>
 
-          {/* Mobile panel — stacked at bottom (above the fixed bar) */}
           <div className="lg:hidden">
-            {event.type === "paid" ? (
+            {isPaid ? (
               <PaidPanel
-                event={event}
+                title={event.title}
                 selections={selections}
                 subtotal={subtotal}
                 platformFee={platformFee}
@@ -351,15 +350,21 @@ function EventDetail() {
                 onCheckout={onCheckout}
               />
             ) : (
-              <InvitationPanel event={event} onClaim={onClaimRsvp} />
+              <InvitationPanel
+                title={event.title}
+                organizer={organizerName(event)}
+                claimed={claimed}
+                capacity={capacity}
+                isFull={isFull}
+                onClaim={onClaimRsvp}
+              />
             )}
           </div>
         </div>
       </div>
 
-      {/* Mobile fixed bottom bar */}
       <div className="sticky bottom-0 z-40 border-t border-border-warm bg-surface/95 backdrop-blur px-4 py-3 shadow-lg lg:hidden">
-        {event.type === "paid" ? (
+        {isPaid ? (
           <div className="flex items-center gap-3">
             <div className="min-w-0 flex-1">
               {totalQty > 0 ? (
@@ -379,9 +384,15 @@ function EventDetail() {
           <div className="flex items-center gap-3">
             <div className="min-w-0 flex-1">
               <p className="font-mono text-[10px] uppercase tracking-widest text-muted-ink">Entry</p>
-              <p className="font-display text-xl font-bold text-sage">Free RSVP</p>
+              <p className={cn("font-display text-xl font-bold", isFull ? "text-ember" : "text-sage")}>
+                {isFull ? "Fully Booked" : "Free RSVP"}
+              </p>
             </div>
-            <Button onClick={onClaimRsvp} variant="sage" className="shrink-0">Claim Invitation</Button>
+            {!isFull && (
+              <Button onClick={onClaimRsvp} variant="sage" className="shrink-0">
+                Claim Invitation
+              </Button>
+            )}
           </div>
         )}
       </div>
@@ -410,7 +421,7 @@ function TrustSignals({ paid }: { paid: boolean }) {
 }
 
 function PaidPanel({
-  event,
+  title,
   selections,
   subtotal,
   platformFee,
@@ -419,8 +430,8 @@ function PaidPanel({
   totalQty,
   onCheckout,
 }: {
-  event: PaidEvent;
-  selections: { tier: Tier; qty: number }[];
+  title: string;
+  selections: { tier: ApiTier; qty: number }[];
   subtotal: number;
   platformFee: number;
   paystackFee: number;
@@ -431,18 +442,20 @@ function PaidPanel({
   return (
     <div className="rounded-2xl border border-border-warm bg-surface p-6 shadow-sm">
       <h3 className="font-display text-2xl text-ink">Get Tickets</h3>
-      <p className="mt-1 text-sm text-muted-ink">{event.title}</p>
+      <p className="mt-1 text-sm text-muted-ink">{title}</p>
 
       <div className="mt-5 space-y-2 border-t border-border-warm pt-5">
         {selections.length === 0 ? (
           <p className="text-sm italic text-muted-ink">Select ticket quantities above.</p>
         ) : (
           selections.map((s) => (
-            <div key={s.tier.id} className="flex items-baseline justify-between text-sm">
+            <div key={s.tier._id} className="flex items-baseline justify-between text-sm">
               <span className="text-ink">
                 {s.tier.name} <span className="text-muted-ink">× {s.qty}</span>
               </span>
-              <span className="font-mono text-ink">{naira(s.tier.price * s.qty)}</span>
+              <span className="font-mono text-ink">
+                {naira(koboToNaira(s.tier.price) * s.qty)}
+              </span>
             </div>
           ))
         )}
@@ -471,36 +484,64 @@ function PaidPanel({
   );
 }
 
-function InvitationPanel({ event, onClaim }: { event: InvitationEvent; onClaim: () => void }) {
-  const { claimed, total } = event.capacity;
-  const pct = Math.min(100, (claimed / total) * 100);
+function InvitationPanel({
+  title,
+  organizer,
+  claimed,
+  capacity,
+  isFull,
+  onClaim,
+}: {
+  title: string;
+  organizer: string;
+  claimed: number;
+  capacity: number;
+  isFull: boolean;
+  onClaim: () => void;
+}) {
+  const pct = capacity > 0 ? Math.min(100, (claimed / capacity) * 100) : 0;
   return (
     <div className="rounded-2xl border border-border-warm bg-surface p-6 shadow-sm">
       <h3 className="font-display text-2xl text-ink">Claim Your Invitation</h3>
-      <p className="mt-1 text-sm text-muted-ink">{event.title}</p>
+      <p className="mt-1 text-sm text-muted-ink">{title}</p>
 
       <div className="mt-5 border-t border-border-warm pt-5">
         <p className="font-mono text-[10px] uppercase tracking-widest text-muted-ink">Entry</p>
-        <p className="font-display text-3xl font-bold text-sage">Free RSVP</p>
-        <p className="mt-2 text-sm text-muted-ink">Hosted by {event.organizer}</p>
+        <p className={cn("font-display text-3xl font-bold", isFull ? "text-ember" : "text-sage")}>
+          {isFull ? "Fully Booked" : "Free RSVP"}
+        </p>
+        <p className="mt-2 text-sm text-muted-ink">Hosted by {organizer}</p>
       </div>
 
-      <div className="mt-5">
-        <div className="mb-2 flex items-baseline justify-between text-sm">
-          <span className="text-ink">Spots claimed</span>
-          <span className="font-mono text-muted-ink">{claimed} / {total}</span>
+      {capacity > 0 && (
+        <div className="mt-5">
+          <div className="mb-2 flex items-baseline justify-between text-sm">
+            <span className="text-ink">Spots claimed</span>
+            <span className="font-mono text-muted-ink">{claimed} / {capacity}</span>
+          </div>
+          <div className="h-2 w-full overflow-hidden rounded-full bg-border-warm">
+            <div
+              className={cn("h-full rounded-full transition-all", isFull ? "bg-ember" : "bg-sage")}
+              style={{ width: `${pct}%` }}
+            />
+          </div>
         </div>
-        <div className="h-2 w-full overflow-hidden rounded-full bg-border-warm">
-          <div className="h-full rounded-full bg-sage transition-all" style={{ width: `${pct}%` }} />
-        </div>
-      </div>
+      )}
 
-      <Button onClick={onClaim} variant="sage" className="mt-6 h-12 w-full text-base">
-        Claim My RSVP
-      </Button>
-      <p className="mt-3 text-center text-[11px] text-muted-ink">
-        You'll need a free Safwah account to claim your invitation.
-      </p>
+      {isFull ? (
+        <p className="mt-6 rounded-lg border border-border-warm bg-paper px-4 py-3 text-center text-sm text-ink">
+          This event is at full capacity.
+        </p>
+      ) : (
+        <>
+          <Button onClick={onClaim} variant="sage" className="mt-6 h-12 w-full text-base">
+            Claim My RSVP
+          </Button>
+          <p className="mt-3 text-center text-[11px] text-muted-ink">
+            You'll need a free Safwah account to claim your invitation.
+          </p>
+        </>
+      )}
 
       <TrustSignals paid={false} />
     </div>
@@ -512,6 +553,51 @@ function Row({ label, value }: { label: string; value: string }) {
     <div className="flex items-baseline justify-between">
       <span className="text-muted-ink">{label}</span>
       <span className="font-mono text-ink">{value}</span>
+    </div>
+  );
+}
+
+function DetailSkeleton() {
+  return (
+    <div className="mx-auto max-w-7xl px-4 py-8 md:py-10">
+      <div className="mb-6 h-4 w-64 animate-pulse rounded bg-ink/10" />
+      <div className="grid grid-cols-1 gap-10 lg:grid-cols-[minmax(0,1.6fr)_minmax(0,1fr)]">
+        <div className="space-y-6">
+          <div className="aspect-[16/9] w-full animate-pulse rounded-xl bg-ink/10" />
+          <div className="h-10 w-3/4 animate-pulse rounded bg-ink/10" />
+          <div className="h-4 w-1/2 animate-pulse rounded bg-ink/10" />
+          <div className="h-4 w-1/3 animate-pulse rounded bg-ink/10" />
+        </div>
+        <div className="h-96 w-full animate-pulse rounded-2xl bg-ink/10" />
+      </div>
+    </div>
+  );
+}
+
+function NotFoundState() {
+  return (
+    <div className="mx-auto flex max-w-xl flex-col items-center justify-center px-6 py-24 text-center">
+      <AlertTriangle className="h-16 w-16 text-muted-ink" strokeWidth={1.25} />
+      <h1 className="mt-6 font-display text-4xl text-ink">Event not found</h1>
+      <p className="mt-2 text-muted-ink">
+        This event may have ended or been removed.
+      </p>
+      <Link to="/events" className="mt-6">
+        <Button>Browse Events</Button>
+      </Link>
+    </div>
+  );
+}
+
+function ErrorState({ onRetry }: { onRetry: () => void }) {
+  return (
+    <div className="mx-auto flex max-w-xl flex-col items-center justify-center px-6 py-24 text-center">
+      <AlertTriangle className="h-16 w-16 text-muted-ink" strokeWidth={1.25} />
+      <h1 className="mt-6 font-display text-4xl text-ink">Couldn't load event</h1>
+      <p className="mt-2 text-muted-ink">Please check your connection and try again.</p>
+      <Button onClick={onRetry} className="mt-6">
+        Try Again
+      </Button>
     </div>
   );
 }
