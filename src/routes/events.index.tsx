@@ -1,6 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { useMemo, useState } from "react";
-import { Search, SlidersHorizontal, Ticket, ChevronDown } from "lucide-react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { Search, SlidersHorizontal, Ticket, ChevronDown, AlertTriangle } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Checkbox } from "@/components/ui/checkbox";
@@ -19,8 +19,16 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { Sheet, SheetContent, SheetTrigger, SheetTitle } from "@/components/ui/sheet";
-import { TicketCard, type TicketCardProps } from "@/components/TicketCard";
+import { TicketCard } from "@/components/TicketCard";
 import { cn } from "@/lib/utils";
+import {
+  apiFetch,
+  formatEventDate,
+  koboToNaira,
+  naira,
+  type ApiEvent,
+  type ListEventsResponse,
+} from "@/lib/api";
 
 export const Route = createFileRoute("/events/")({
   head: () => ({
@@ -38,21 +46,15 @@ export const Route = createFileRoute("/events/")({
 
 type EventType = "all" | "paid" | "invitation";
 
-interface SampleEvent extends TicketCardProps {
-  id: string;
-  category: string;
-  numericPrice: number;
-}
-
-const CATEGORIES = [
-  "Weddings & Walimah",
-  "Concerts & Shows",
-  "Conferences & Summits",
-  "Naming Ceremonies",
-  "Graduations",
-  "Comedy & Nightlife",
-  "Reunions",
-  "Religious Programs",
+const CATEGORIES: { label: string; value: string }[] = [
+  { label: "Weddings & Walimah", value: "wedding" },
+  { label: "Concerts & Shows", value: "concert" },
+  { label: "Conferences & Summits", value: "conference" },
+  { label: "Naming Ceremonies", value: "naming" },
+  { label: "Graduations", value: "graduation" },
+  { label: "Comedy & Nightlife", value: "comedy" },
+  { label: "Reunions", value: "reunion" },
+  { label: "Religious Programs", value: "religious" },
 ];
 
 const CITIES = ["Lagos", "Abuja", "Port Harcourt", "Ibadan", "Kano", "Enugu"];
@@ -65,105 +67,116 @@ const DATE_OPTIONS = [
   { value: "month", label: "This Month" },
 ];
 
-const SAMPLE_EVENTS: SampleEvent[] = [
-  {
-    id: "1",
-    title: "Davido Live in Lagos",
-    date: "SAT · 15 MAR 2026 · 8:00 PM",
-    city: "Lagos",
-    type: "paid",
-    price: "₦25,000",
-    numericPrice: 25000,
-    category: "Concerts & Shows",
-  },
-  {
-    id: "2",
-    title: "Amaka & Tunde's Walimah",
-    date: "SUN · 22 MAR 2026 · 2:00 PM",
-    city: "Abuja",
-    type: "invitation",
-    numericPrice: 0,
-    category: "Weddings & Walimah",
-  },
-  {
-    id: "3",
-    title: "Lagos Tech Summit 2026",
-    date: "THU · 09 APR 2026 · 9:00 AM",
-    city: "Lagos",
-    type: "paid",
-    price: "₦15,000",
-    numericPrice: 15000,
-    category: "Conferences & Summits",
-  },
-  {
-    id: "4",
-    title: "Basketmouth Uncensored",
-    date: "FRI · 17 APR 2026 · 9:00 PM",
-    city: "Port Harcourt",
-    type: "paid",
-    price: "₦10,000",
-    numericPrice: 10000,
-    category: "Comedy & Nightlife",
-  },
-  {
-    id: "5",
-    title: "Zainab's Naming Ceremony",
-    date: "SAT · 04 APR 2026 · 11:00 AM",
-    city: "Kano",
-    type: "invitation",
-    numericPrice: 0,
-    category: "Naming Ceremonies",
-  },
-  {
-    id: "6",
-    title: "UI Class of 2020 Reunion",
-    date: "SAT · 25 APR 2026 · 6:00 PM",
-    city: "Ibadan",
-    type: "invitation",
-    numericPrice: 0,
-    category: "Reunions",
-  },
-  {
-    id: "7",
-    title: "Burna Boy: Lagos Homecoming",
-    date: "SAT · 02 MAY 2026 · 8:00 PM",
-    city: "Lagos",
-    type: "paid",
-    price: "₦35,000",
-    numericPrice: 35000,
-    category: "Concerts & Shows",
-  },
-  {
-    id: "8",
-    title: "Chiamaka & Emeka's Wedding",
-    date: "SAT · 09 MAY 2026 · 1:00 PM",
-    city: "Enugu",
-    type: "invitation",
-    numericPrice: 0,
-    category: "Weddings & Walimah",
-  },
-  {
-    id: "9",
-    title: "Abuja Founders Conference",
-    date: "WED · 13 MAY 2026 · 10:00 AM",
-    city: "Abuja",
-    type: "paid",
-    price: "₦20,000",
-    numericPrice: 20000,
-    category: "Conferences & Summits",
-  },
-];
-
 type SortKey = "date" | "price-asc" | "price-desc" | "name";
+const PAGE_SIZE = 9;
+
+function dateRange(kind: string): { start?: string; end?: string } {
+  if (kind === "any") return {};
+  const now = new Date();
+  const start = new Date(now);
+  const end = new Date(now);
+  if (kind === "today") {
+    start.setHours(0, 0, 0, 0);
+    end.setHours(23, 59, 59, 999);
+  } else if (kind === "weekend") {
+    const day = now.getDay(); // 0 Sun ... 6 Sat
+    const daysToSat = (6 - day + 7) % 7;
+    start.setDate(now.getDate() + daysToSat);
+    start.setHours(0, 0, 0, 0);
+    end.setDate(start.getDate() + 1);
+    end.setHours(23, 59, 59, 999);
+  } else if (kind === "week") {
+    const day = now.getDay();
+    const diffToMon = day === 0 ? -6 : 1 - day;
+    start.setDate(now.getDate() + diffToMon);
+    start.setHours(0, 0, 0, 0);
+    end.setTime(start.getTime());
+    end.setDate(start.getDate() + 6);
+    end.setHours(23, 59, 59, 999);
+  } else if (kind === "month") {
+    start.setDate(1);
+    start.setHours(0, 0, 0, 0);
+    end.setMonth(now.getMonth() + 1, 0);
+    end.setHours(23, 59, 59, 999);
+  }
+  return { start: start.toISOString(), end: end.toISOString() };
+}
 
 function BrowseEvents() {
   const [eventType, setEventType] = useState<EventType>("all");
-  const [categories, setCategories] = useState<string[]>([]);
+  const [categories, setCategories] = useState<string[]>([]); // values
   const [cities, setCities] = useState<string[]>([]);
   const [dateFilter, setDateFilter] = useState("any");
   const [search, setSearch] = useState("");
+  const [debouncedSearch, setDebouncedSearch] = useState("");
   const [sort, setSort] = useState<SortKey>("date");
   const [mobileFiltersOpen, setMobileFiltersOpen] = useState(false);
+  const [page, setPage] = useState(1);
+
+  const [events, setEvents] = useState<ApiEvent[]>([]);
+  const [total, setTotal] = useState(0);
+  const [totalPages, setTotalPages] = useState(1);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
+  const [reloadKey, setReloadKey] = useState(0);
+
+  // Debounce search
+  useEffect(() => {
+    const t = setTimeout(() => setDebouncedSearch(search), 400);
+    return () => clearTimeout(t);
+  }, [search]);
+
+  // Reset page when filters change
+  const filterSig = `${eventType}|${categories.join(",")}|${cities.join(",")}|${dateFilter}|${debouncedSearch}`;
+  const firstRun = useRef(true);
+  useEffect(() => {
+    if (firstRun.current) {
+      firstRun.current = false;
+      return;
+    }
+    setPage(1);
+  }, [filterSig]);
+
+  useEffect(() => {
+    const controller = new AbortController();
+    setLoading(true);
+    setError(null);
+
+    const params = new URLSearchParams();
+    params.set("page", String(page));
+    params.set("limit", String(PAGE_SIZE));
+    if (eventType !== "all") params.set("eventType", eventType);
+    if (categories.length === 1) params.set("category", categories[0]);
+    if (cities.length === 1) params.set("city", cities[0]);
+    if (debouncedSearch) params.set("search", debouncedSearch);
+    const { start, end } = dateRange(dateFilter);
+    if (start) params.set("startDate", start);
+    if (end) params.set("endDate", end);
+
+    apiFetch<ListEventsResponse>(`/api/events?${params.toString()}`, {
+      signal: controller.signal,
+    })
+      .then((data) => {
+        let list = data.events ?? [];
+        // Client-side narrowing when multiple categories/cities selected (API takes only one)
+        if (categories.length > 1) {
+          list = list.filter((e) => e.category && categories.includes(e.category));
+        }
+        if (cities.length > 1) {
+          list = list.filter((e) => e.venue?.city && cities.includes(e.venue.city));
+        }
+        setEvents(list);
+        setTotal(data.total ?? list.length);
+        setTotalPages(data.totalPages ?? 1);
+      })
+      .catch((err) => {
+        if ((err as { name?: string })?.name === "AbortError") return;
+        setError("Couldn't load events");
+      })
+      .finally(() => setLoading(false));
+
+    return () => controller.abort();
+  }, [page, eventType, categories, cities, dateFilter, debouncedSearch, reloadKey]);
 
   const toggle = (
     value: string,
@@ -181,30 +194,23 @@ function BrowseEvents() {
     setSearch("");
   };
 
-  const filtered = useMemo(() => {
-    let list = SAMPLE_EVENTS.filter((e) => {
-      if (eventType !== "all" && e.type !== eventType) return false;
-      if (categories.length && !categories.includes(e.category)) return false;
-      if (cities.length && !cities.includes(e.city)) return false;
-      if (
-        search &&
-        !`${e.title} ${e.city} ${e.category}`
-          .toLowerCase()
-          .includes(search.toLowerCase())
-      )
-        return false;
-      return true;
-    });
-
-    list = [...list].sort((a, b) => {
-      if (sort === "price-asc") return a.numericPrice - b.numericPrice;
-      if (sort === "price-desc") return b.numericPrice - a.numericPrice;
-      if (sort === "name") return a.title.localeCompare(b.title);
-      return 0;
-    });
-
+  const sorted = useMemo(() => {
+    const list = [...events];
+    const lowest = (e: ApiEvent) =>
+      e.tiers && e.tiers.length
+        ? Math.min(...e.tiers.map((t) => t.price))
+        : e.lowestPrice ?? 0;
+    if (sort === "price-asc") list.sort((a, b) => lowest(a) - lowest(b));
+    else if (sort === "price-desc") list.sort((a, b) => lowest(b) - lowest(a));
+    else if (sort === "name") list.sort((a, b) => a.title.localeCompare(b.title));
+    else
+      list.sort(
+        (a, b) =>
+          new Date(a.startDate ?? 0).getTime() -
+          new Date(b.startDate ?? 0).getTime(),
+      );
     return list;
-  }, [eventType, categories, cities, search, sort]);
+  }, [events, sort]);
 
   const filtersUI = (
     <FiltersPanel
@@ -220,6 +226,9 @@ function BrowseEvents() {
     />
   );
 
+  const rangeStart = total === 0 ? 0 : (page - 1) * PAGE_SIZE + 1;
+  const rangeEnd = Math.min(page * PAGE_SIZE, total);
+
   return (
     <div className="mx-auto w-full max-w-7xl px-6 py-10 md:py-14">
       <header className="mb-8">
@@ -232,14 +241,11 @@ function BrowseEvents() {
       </header>
 
       <div className="grid gap-8 md:grid-cols-[280px_1fr]">
-        {/* Desktop sidebar */}
         <aside className="hidden md:block">
           <div className="sticky top-24">{filtersUI}</div>
         </aside>
 
-        {/* Results column */}
         <div className="min-w-0">
-          {/* Search bar */}
           <div className="relative">
             <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-ink" />
             <Input
@@ -250,7 +256,6 @@ function BrowseEvents() {
             />
           </div>
 
-          {/* Mobile filter button */}
           <div className="mt-4 md:hidden">
             <Sheet open={mobileFiltersOpen} onOpenChange={setMobileFiltersOpen}>
               <SheetTrigger asChild>
@@ -268,11 +273,13 @@ function BrowseEvents() {
             </Sheet>
           </div>
 
-          {/* Count + sort */}
           <div className="mt-6 flex flex-wrap items-center justify-between gap-3">
             <p className="font-mono text-xs uppercase tracking-wider text-muted-ink">
-              Showing {filtered.length}{" "}
-              {filtered.length === 1 ? "event" : "events"}
+              {loading
+                ? "Loading events…"
+                : total === 0
+                  ? "No events"
+                  : `Showing ${rangeStart}–${rangeEnd} of ${total} ${total === 1 ? "event" : "events"}`}
             </p>
             <div className="flex items-center gap-2">
               <span className="font-mono text-xs uppercase tracking-wider text-muted-ink">
@@ -292,27 +299,82 @@ function BrowseEvents() {
             </div>
           </div>
 
-          {/* Grid or empty */}
-          {filtered.length === 0 ? (
+          {loading ? (
+            <SkeletonGrid />
+          ) : error ? (
+            <ErrorState onRetry={() => setReloadKey((k) => k + 1)} />
+          ) : sorted.length === 0 ? (
             <EmptyState onClear={clearAll} />
           ) : (
             <>
               <div className="mt-6 grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
-                {filtered.map((e) => (
-                  <TicketCard
-                    key={e.id}
-                    {...e}
-                    eventId={e.type === "paid" ? "paid-sample" : "invite-sample"}
-                  />
-
-                ))}
+                {sorted.map((e) => {
+                  const lowest = e.tiers && e.tiers.length
+                    ? Math.min(...e.tiers.map((t) => t.price))
+                    : e.lowestPrice ?? 0;
+                  return (
+                    <TicketCard
+                      key={e._id}
+                      eventId={e._id}
+                      title={e.title}
+                      image={e.coverImage ?? undefined}
+                      date={formatEventDate(e.startDate)}
+                      city={e.venue?.city ?? ""}
+                      type={e.eventType}
+                      price={
+                        e.eventType === "paid" && lowest
+                          ? naira(koboToNaira(lowest))
+                          : undefined
+                      }
+                    />
+                  );
+                })}
               </div>
 
-              <Pagination />
+              <Pagination
+                page={page}
+                totalPages={totalPages}
+                onChange={setPage}
+              />
             </>
           )}
         </div>
       </div>
+    </div>
+  );
+}
+
+function SkeletonGrid() {
+  return (
+    <div className="mt-6 grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
+      {Array.from({ length: 9 }).map((_, i) => (
+        <div
+          key={i}
+          className="flex flex-col overflow-hidden rounded-2xl border border-border-warm bg-surface"
+        >
+          <div className="aspect-[16/10] w-full animate-pulse bg-ink/10" />
+          <div className="space-y-3 p-5">
+            <div className="h-5 w-3/4 animate-pulse rounded bg-ink/10" />
+            <div className="h-3 w-1/2 animate-pulse rounded bg-ink/10" />
+            <div className="mt-4 h-8 w-1/3 animate-pulse rounded bg-ink/10" />
+          </div>
+        </div>
+      ))}
+    </div>
+  );
+}
+
+function ErrorState({ onRetry }: { onRetry: () => void }) {
+  return (
+    <div className="mt-16 flex flex-col items-center justify-center rounded-2xl border border-dashed border-border-warm bg-surface px-6 py-20 text-center">
+      <AlertTriangle className="h-16 w-16 text-muted-ink" strokeWidth={1.25} />
+      <h3 className="mt-6 font-display text-2xl text-ink">Couldn't load events</h3>
+      <p className="mt-2 max-w-sm text-sm text-muted-ink">
+        Please check your connection and try again.
+      </p>
+      <Button onClick={onRetry} className="mt-6">
+        Try Again
+      </Button>
     </div>
   );
 }
@@ -371,14 +433,14 @@ function FiltersPanel(props: {
         <div className="flex flex-col gap-2.5">
           {CATEGORIES.map((c) => (
             <label
-              key={c}
+              key={c.value}
               className="flex cursor-pointer items-center gap-2.5 text-sm text-ink"
             >
               <Checkbox
-                checked={categories.includes(c)}
-                onCheckedChange={() => toggleCategory(c)}
+                checked={categories.includes(c.value)}
+                onCheckedChange={() => toggleCategory(c.value)}
               />
-              <span>{c}</span>
+              <span>{c.label}</span>
             </label>
           ))}
         </div>
@@ -488,21 +550,30 @@ function EmptyState({ onClear }: { onClear: () => void }) {
   );
 }
 
-function Pagination() {
-  const [page, setPage] = useState(1);
-  const pages = [1, 2, 3];
+function Pagination({
+  page,
+  totalPages,
+  onChange,
+}: {
+  page: number;
+  totalPages: number;
+  onChange: (p: number) => void;
+}) {
+  if (totalPages <= 1) return null;
+  const pages = Array.from({ length: totalPages }, (_, i) => i + 1);
   return (
     <nav className="mt-10 flex items-center justify-center gap-2">
       <button
-        onClick={() => setPage((p) => Math.max(1, p - 1))}
-        className="rounded-lg border border-border-warm bg-surface px-4 py-2 text-sm text-ink transition-colors hover:bg-ink/5"
+        onClick={() => onChange(Math.max(1, page - 1))}
+        disabled={page === 1}
+        className="rounded-lg border border-border-warm bg-surface px-4 py-2 text-sm text-ink transition-colors hover:bg-ink/5 disabled:opacity-40"
       >
         Previous
       </button>
       {pages.map((p) => (
         <button
           key={p}
-          onClick={() => setPage(p)}
+          onClick={() => onChange(p)}
           className={cn(
             "h-10 w-10 rounded-lg border text-sm font-medium transition-colors",
             page === p
@@ -514,8 +585,9 @@ function Pagination() {
         </button>
       ))}
       <button
-        onClick={() => setPage((p) => Math.min(pages.length, p + 1))}
-        className="rounded-lg border border-border-warm bg-surface px-4 py-2 text-sm text-ink transition-colors hover:bg-ink/5"
+        onClick={() => onChange(Math.min(totalPages, page + 1))}
+        disabled={page === totalPages}
+        className="rounded-lg border border-border-warm bg-surface px-4 py-2 text-sm text-ink transition-colors hover:bg-ink/5 disabled:opacity-40"
       >
         Next
       </button>
