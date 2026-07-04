@@ -1,0 +1,227 @@
+import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
+import { useEffect, useRef, useState } from "react";
+import { CheckCircle2, XCircle, Loader2 } from "lucide-react";
+import { Button } from "@/components/ui/button";
+import { apiFetch, formatEventDate } from "@/lib/api";
+import { useAuth } from "@/lib/auth";
+
+type TicketItem = {
+  _id?: string;
+  ticketCode?: string;
+  paystackReference?: string;
+  reference?: string;
+  order?: { paystackReference?: string; reference?: string; _id?: string };
+  event?: { title?: string; startDate?: string };
+};
+
+type MyTicketsResp = {
+  success?: boolean;
+  tickets?: TicketItem[];
+  data?: TicketItem[];
+};
+
+export const Route = createFileRoute("/payment/verify")({
+  validateSearch: (search: Record<string, unknown>) => ({
+    reference: (search.reference as string | undefined) ?? undefined,
+    trxref: (search.trxref as string | undefined) ?? undefined,
+    status: (search.status as string | undefined) ?? undefined,
+  }),
+  head: () => ({ meta: [{ title: "Verifying Payment · Safwah" }] }),
+  component: PaymentVerify,
+});
+
+type State =
+  | { kind: "verifying" }
+  | { kind: "processing"; attempt: number }
+  | { kind: "success"; tickets: TicketItem[] }
+  | { kind: "pending" }
+  | { kind: "cancelled" };
+
+function PaymentVerify() {
+  const search = Route.useSearch();
+  const navigate = useNavigate();
+  const { user, isAuthenticated } = useAuth();
+  const [state, setState] = useState<State>({ kind: "verifying" });
+  const cancelledRef = useRef(false);
+
+  const urlRef = search.reference ?? search.trxref;
+  let storedRef: string | null = null;
+  try {
+    storedRef =
+      typeof window !== "undefined"
+        ? window.localStorage.getItem("safwah_pending_reference")
+        : null;
+  } catch {
+    storedRef = null;
+  }
+  const reference = urlRef ?? storedRef ?? "";
+
+  useEffect(() => {
+    cancelledRef.current = false;
+
+    if (search.status === "cancelled" || search.status === "failed") {
+      setState({ kind: "cancelled" });
+      return;
+    }
+    if (!isAuthenticated) return;
+    if (!reference) {
+      setState({ kind: "cancelled" });
+      return;
+    }
+
+    const maxAttempts = 5;
+    const findMatch = (list: TicketItem[]) =>
+      list.find((t) => {
+        const r =
+          t.paystackReference ??
+          t.reference ??
+          t.order?.paystackReference ??
+          t.order?.reference;
+        return r === reference;
+      });
+
+    const run = async (attempt: number) => {
+      try {
+        const resp = await apiFetch<MyTicketsResp>("/api/tickets/my-tickets");
+        const list = resp.tickets ?? resp.data ?? [];
+        if (cancelledRef.current) return;
+        const match = findMatch(list);
+        if (match) {
+          const related = list.filter((t) => {
+            const r =
+              t.paystackReference ??
+              t.reference ??
+              t.order?.paystackReference ??
+              t.order?.reference;
+            return r === reference;
+          });
+          try {
+            window.localStorage.removeItem("safwah_pending_reference");
+          } catch {
+            /* ignore */
+          }
+          setState({ kind: "success", tickets: related.length ? related : [match] });
+          return;
+        }
+        if (attempt >= maxAttempts) {
+          setState({ kind: "pending" });
+          return;
+        }
+        setState({ kind: "processing", attempt: attempt + 1 });
+        setTimeout(() => {
+          if (!cancelledRef.current) run(attempt + 1);
+        }, 3000);
+      } catch {
+        if (attempt >= maxAttempts) {
+          setState({ kind: "pending" });
+          return;
+        }
+        setState({ kind: "processing", attempt: attempt + 1 });
+        setTimeout(() => {
+          if (!cancelledRef.current) run(attempt + 1);
+        }, 3000);
+      }
+    };
+
+    run(0);
+
+    return () => {
+      cancelledRef.current = true;
+    };
+  }, [reference, isAuthenticated, search.status]);
+
+  if (state.kind === "verifying" || state.kind === "processing") {
+    return (
+      <Wrapper>
+        <Loader2 className="h-14 w-14 animate-spin text-ink/60" strokeWidth={1.5} />
+        <h1 className="mt-6 font-display text-3xl text-ink">
+          {state.kind === "verifying"
+            ? "Verifying your payment..."
+            : "Payment received, generating your tickets..."}
+        </h1>
+        <p className="mt-2 text-sm text-muted-ink">
+          This should only take a moment.
+        </p>
+      </Wrapper>
+    );
+  }
+
+  if (state.kind === "pending") {
+    return (
+      <Wrapper>
+        <CheckCircle2 className="h-14 w-14 text-sage" strokeWidth={1.5} />
+        <h1 className="mt-6 font-display text-3xl text-ink">Payment received</h1>
+        <p className="mt-2 max-w-md text-sm text-muted-ink">
+          Your payment was received. Tickets will appear in My Tickets shortly.
+        </p>
+        <Link to="/my-tickets" className="mt-6">
+          <Button className="h-12 px-6 text-base">View My Tickets</Button>
+        </Link>
+      </Wrapper>
+    );
+  }
+
+  if (state.kind === "cancelled") {
+    return (
+      <Wrapper>
+        <XCircle className="h-14 w-14 text-ember" strokeWidth={1.5} />
+        <h1 className="mt-6 font-display text-3xl text-ink">Payment cancelled</h1>
+        <p className="mt-2 max-w-md text-sm text-muted-ink">
+          Your held tickets have been released. You can try again.
+        </p>
+        <Button
+          onClick={() => navigate({ to: "/events" })}
+          className="mt-6 h-12 px-6 text-base"
+        >
+          Try Again
+        </Button>
+      </Wrapper>
+    );
+  }
+
+  // success
+  const first = state.tickets[0];
+  const eventTitle = first?.event?.title ?? "Your event";
+  const eventDate = first?.event?.startDate
+    ? formatEventDate(first.event.startDate)
+    : "";
+  const count = state.tickets.length;
+  return (
+    <Wrapper>
+      <CheckCircle2 className="h-16 w-16 text-sage" strokeWidth={1.5} />
+      <h1 className="mt-6 font-display text-4xl text-ink">You're in!</h1>
+      <p className="mt-2 max-w-md text-sm text-muted-ink">
+        Your tickets have been sent to {user?.email ?? "your inbox"}. Check your inbox.
+      </p>
+      <div className="mt-6 w-full max-w-md rounded-xl border border-border-warm bg-surface px-5 py-4 text-left">
+        <p className="font-display text-lg text-ink">{eventTitle}</p>
+        {eventDate && (
+          <p className="mt-1 font-mono text-xs uppercase tracking-wider text-muted-ink">
+            {eventDate}
+          </p>
+        )}
+        <p className="mt-2 text-sm text-ink">
+          {count} {count === 1 ? "ticket" : "tickets"} confirmed
+        </p>
+      </div>
+      <div className="mt-6 flex flex-col gap-3 sm:flex-row">
+        <Link to="/my-tickets">
+          <Button className="h-12 px-6 text-base">View My Tickets</Button>
+        </Link>
+        <Link to="/events">
+          <Button variant="outline" className="h-12 px-6 text-base">
+            Browse More Events
+          </Button>
+        </Link>
+      </div>
+    </Wrapper>
+  );
+}
+
+function Wrapper({ children }: { children: React.ReactNode }) {
+  return (
+    <div className="mx-auto flex min-h-[70vh] max-w-2xl flex-col items-center justify-center px-6 py-16 text-center">
+      {children}
+    </div>
+  );
+}
