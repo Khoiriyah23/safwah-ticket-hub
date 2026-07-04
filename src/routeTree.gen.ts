@@ -18,6 +18,7 @@ import { Route as DesignSystemRouteImport } from './routes/design-system'
 import { Route as AccountRouteImport } from './routes/account'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as EventsIndexRouteImport } from './routes/events.index'
+import { Route as PaymentVerifyRouteImport } from './routes/payment.verify'
 import { Route as EventsIdRouteImport } from './routes/events.$id'
 
 const RegisterRoute = RegisterRouteImport.update({
@@ -65,6 +66,11 @@ const EventsIndexRoute = EventsIndexRouteImport.update({
   path: '/events/',
   getParentRoute: () => rootRouteImport,
 } as any)
+const PaymentVerifyRoute = PaymentVerifyRouteImport.update({
+  id: '/payment/verify',
+  path: '/payment/verify',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const EventsIdRoute = EventsIdRouteImport.update({
   id: '/events/$id',
   path: '/events/$id',
@@ -81,6 +87,7 @@ export interface FileRoutesByFullPath {
   '/organizer': typeof OrganizerRoute
   '/register': typeof RegisterRoute
   '/events/$id': typeof EventsIdRoute
+  '/payment/verify': typeof PaymentVerifyRoute
   '/events/': typeof EventsIndexRoute
 }
 export interface FileRoutesByTo {
@@ -93,6 +100,7 @@ export interface FileRoutesByTo {
   '/organizer': typeof OrganizerRoute
   '/register': typeof RegisterRoute
   '/events/$id': typeof EventsIdRoute
+  '/payment/verify': typeof PaymentVerifyRoute
   '/events': typeof EventsIndexRoute
 }
 export interface FileRoutesById {
@@ -106,6 +114,7 @@ export interface FileRoutesById {
   '/organizer': typeof OrganizerRoute
   '/register': typeof RegisterRoute
   '/events/$id': typeof EventsIdRoute
+  '/payment/verify': typeof PaymentVerifyRoute
   '/events/': typeof EventsIndexRoute
 }
 export interface FileRouteTypes {
@@ -120,6 +129,7 @@ export interface FileRouteTypes {
     | '/organizer'
     | '/register'
     | '/events/$id'
+    | '/payment/verify'
     | '/events/'
   fileRoutesByTo: FileRoutesByTo
   to:
@@ -132,6 +142,7 @@ export interface FileRouteTypes {
     | '/organizer'
     | '/register'
     | '/events/$id'
+    | '/payment/verify'
     | '/events'
   id:
     | '__root__'
@@ -144,6 +155,7 @@ export interface FileRouteTypes {
     | '/organizer'
     | '/register'
     | '/events/$id'
+    | '/payment/verify'
     | '/events/'
   fileRoutesById: FileRoutesById
 }
@@ -157,6 +169,7 @@ export interface RootRouteChildren {
   OrganizerRoute: typeof OrganizerRoute
   RegisterRoute: typeof RegisterRoute
   EventsIdRoute: typeof EventsIdRoute
+  PaymentVerifyRoute: typeof PaymentVerifyRoute
   EventsIndexRoute: typeof EventsIndexRoute
 }
 
@@ -225,6 +238,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof EventsIndexRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/payment/verify': {
+      id: '/payment/verify'
+      path: '/payment/verify'
+      fullPath: '/payment/verify'
+      preLoaderRoute: typeof PaymentVerifyRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/events/$id': {
       id: '/events/$id'
       path: '/events/$id'
@@ -245,6 +265,7 @@ const rootRouteChildren: RootRouteChildren = {
   OrganizerRoute: OrganizerRoute,
   RegisterRoute: RegisterRoute,
   EventsIdRoute: EventsIdRoute,
+  PaymentVerifyRoute: PaymentVerifyRoute,
   EventsIndexRoute: EventsIndexRoute,
 }
 export const routeTree = rootRouteImport

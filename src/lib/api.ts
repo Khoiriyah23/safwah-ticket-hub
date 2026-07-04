@@ -22,7 +22,14 @@ export async function apiFetch<T = unknown>(
   } catch {
     // no body
   }
-  if (!res.ok) throw data ?? { message: res.statusText };
+  if (!res.ok) {
+    const err = (data && typeof data === "object" ? { ...(data as object) } : { message: res.statusText }) as {
+      status?: number;
+      message?: string;
+    };
+    err.status = res.status;
+    throw err;
+  }
   return data as T;
 }
 
