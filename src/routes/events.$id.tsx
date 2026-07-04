@@ -494,21 +494,21 @@ function EventDetail() {
                 <p className="font-sans text-sm font-medium text-muted-ink">Select tickets above</p>
               )}
             </div>
-            <Button onClick={onCheckout} disabled={totalQty === 0} className="shrink-0">
-              Get Tickets
+            <Button onClick={onCheckout} disabled={totalQty === 0 || checkoutBusy} className="shrink-0">
+              {checkoutBusy ? <><Loader2 className="h-4 w-4 animate-spin" />Processing</> : "Get Tickets"}
             </Button>
           </div>
         ) : (
           <div className="flex items-center gap-3">
             <div className="min-w-0 flex-1">
               <p className="font-mono text-[10px] uppercase tracking-widest text-muted-ink">Entry</p>
-              <p className={cn("font-display text-xl font-bold", isFull ? "text-ember" : "text-sage")}>
-                {isFull ? "Fully Booked" : "Free RSVP"}
+              <p className={cn("font-display text-xl font-bold", (isFull || rsvpFull) ? "text-ember" : "text-sage")}>
+                {(isFull || rsvpFull) ? "Fully Booked" : rsvpTicket ? "Claimed ✓" : "Free RSVP"}
               </p>
             </div>
-            {!isFull && (
-              <Button onClick={onClaimRsvp} variant="sage" className="shrink-0">
-                Claim Invitation
+            {!(isFull || rsvpFull) && !rsvpTicket && (
+              <Button onClick={onClaimRsvp} disabled={rsvpBusy} variant="sage" className="shrink-0">
+                {rsvpBusy ? <><Loader2 className="h-4 w-4 animate-spin" />…</> : "Claim Invitation"}
               </Button>
             )}
           </div>
