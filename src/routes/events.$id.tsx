@@ -75,7 +75,7 @@ function organizerName(event: ApiEvent): string {
 
 function EventDetail() {
   const { id } = Route.useParams();
-  const { isAuthenticated } = useAuth();
+  const { isAuthenticated, user } = useAuth();
   const navigate = useNavigate();
 
   const [event, setEvent] = useState<ApiEvent | null>(null);
@@ -84,6 +84,18 @@ function EventDetail() {
   const [notFound, setNotFound] = useState(false);
   const [error, setError] = useState(false);
   const [quantities, setQuantities] = useState<Record<string, number>>({});
+
+  // Checkout state
+  const [checkoutBusy, setCheckoutBusy] = useState(false);
+  const [checkoutError, setCheckoutError] = useState<string | null>(null);
+  const [holdExpiresAt, setHoldExpiresAt] = useState<number | null>(null);
+
+  // RSVP state
+  const [rsvpBusy, setRsvpBusy] = useState(false);
+  const [rsvpError, setRsvpError] = useState<string | null>(null);
+  const [rsvpTicket, setRsvpTicket] = useState<ClaimResp["ticket"] | null>(null);
+  const [rsvpAlready, setRsvpAlready] = useState(false);
+  const [rsvpFull, setRsvpFull] = useState(false);
 
   useEffect(() => {
     let cancelled = false;
@@ -113,21 +125,93 @@ function EventDetail() {
 
   const redirectPath = `/events/${id}`;
 
-  const onCheckout = () => {
+  const onCheckout = async () => {
     if (!isAuthenticated) {
       navigate({ to: "/login", search: { redirect: redirectPath } as never });
       return;
     }
-    toast.success("Checkout coming soon — your tickets are reserved.");
+    if (!event) return;
+    setCheckoutBusy(true);
+    setCheckoutError(null);
+    try {
+      const items = Object.entries(quantities)
+        .filter(([, q]) => q > 0)
+        .map(([tierId, quantity]) => ({ tierId, quantity }));
+      const orderResp = await apiFetch<CheckoutResp>("/api/orders/checkout", {
+        method: "POST",
+        body: JSON.stringify({ eventId: event._id, items }),
+      });
+      const order = orderResp.order;
+      if (order.expiresAt) {
+        setHoldExpiresAt(new Date(order.expiresAt).getTime());
+      } else {
+        setHoldExpiresAt(Date.now() + 10 * 60 * 1000);
+      }
+      const payResp = await apiFetch<PayResp>(
+        `/api/orders/${order._id}/pay`,
+        { method: "POST" },
+      );
+      try {
+        window.localStorage.setItem(
+          "safwah_pending_reference",
+          payResp.reference,
+        );
+      } catch {
+        /* ignore */
+      }
+      window.location.href = payResp.authorizationUrl;
+    } catch (err) {
+      const status = (err as { status?: number; statusCode?: number })?.status
+        ?? (err as { statusCode?: number })?.statusCode;
+      const msg = String((err as { message?: string })?.message ?? "");
+      let display = "Something went wrong. Please try again.";
+      if (status === 409 || /not enough|available|sold out/i.test(msg)) {
+        display = "Not enough tickets available. Please reduce your quantity.";
+      } else if (status === 410 || /expired/i.test(msg)) {
+        display = "Your session expired. Please start again.";
+      } else if (/could not init|paystack|payment/i.test(msg)) {
+        display = "Could not initialize payment. Please try again.";
+      }
+      setCheckoutError(display);
+      setCheckoutBusy(false);
+      setHoldExpiresAt(null);
+    }
   };
 
-  const onClaimRsvp = () => {
+  const onClaimRsvp = async () => {
     if (!isAuthenticated) {
       navigate({ to: "/login", search: { redirect: redirectPath } as never });
       return;
     }
-    toast.success("RSVP coming soon.");
+    if (!event) return;
+    setRsvpBusy(true);
+    setRsvpError(null);
+    try {
+      const resp = await apiFetch<ClaimResp>(
+        `/api/invitations/${event._id}/claim`,
+        { method: "POST" },
+      );
+      setRsvpTicket(resp.ticket);
+    } catch (err) {
+      const status = (err as { status?: number; statusCode?: number })?.status
+        ?? (err as { statusCode?: number })?.statusCode;
+      const msg = String((err as { message?: string })?.message ?? "");
+      if (status === 401 || /unauthor/i.test(msg)) {
+        navigate({ to: "/login", search: { redirect: redirectPath } as never });
+        return;
+      }
+      if (status === 409 || /already/i.test(msg)) {
+        setRsvpAlready(true);
+      } else if (status === 410 || /full|capacity/i.test(msg)) {
+        setRsvpFull(true);
+      } else {
+        setRsvpError("Something went wrong. Please try again.");
+      }
+    } finally {
+      setRsvpBusy(false);
+    }
   };
+
 
   const selections = useMemo(() => {
     return tiers
