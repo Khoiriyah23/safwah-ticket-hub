@@ -424,6 +424,9 @@ function EventDetail() {
                   total={total}
                   totalQty={totalQty}
                   onCheckout={onCheckout}
+                  busy={checkoutBusy}
+                  errorMsg={checkoutError}
+                  holdExpiresAt={holdExpiresAt}
                 />
               ) : (
                 <InvitationPanel
@@ -431,8 +434,13 @@ function EventDetail() {
                   organizer={organizerName(event)}
                   claimed={claimed}
                   capacity={capacity}
-                  isFull={isFull}
+                  isFull={isFull || rsvpFull}
                   onClaim={onClaimRsvp}
+                  busy={rsvpBusy}
+                  errorMsg={rsvpError}
+                  ticket={rsvpTicket}
+                  already={rsvpAlready}
+                  userEmail={user?.email}
                 />
               )}
             </div>
@@ -449,6 +457,9 @@ function EventDetail() {
                 total={total}
                 totalQty={totalQty}
                 onCheckout={onCheckout}
+                busy={checkoutBusy}
+                errorMsg={checkoutError}
+                holdExpiresAt={holdExpiresAt}
               />
             ) : (
               <InvitationPanel
@@ -456,13 +467,19 @@ function EventDetail() {
                 organizer={organizerName(event)}
                 claimed={claimed}
                 capacity={capacity}
-                isFull={isFull}
+                isFull={isFull || rsvpFull}
                 onClaim={onClaimRsvp}
+                busy={rsvpBusy}
+                errorMsg={rsvpError}
+                ticket={rsvpTicket}
+                already={rsvpAlready}
+                userEmail={user?.email}
               />
             )}
           </div>
         </div>
       </div>
+
 
       <div className="sticky bottom-0 z-40 border-t border-border-warm bg-surface/95 backdrop-blur px-4 py-3 shadow-lg lg:hidden">
         {isPaid ? (
