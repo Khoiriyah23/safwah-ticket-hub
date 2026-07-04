@@ -1,6 +1,5 @@
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
-import { useEffect, useMemo, useState } from "react";
-import { toast } from "sonner";
+import { useEffect, useMemo, useRef, useState } from "react";
 import {
   Calendar,
   MapPin,
@@ -13,6 +12,7 @@ import {
   CheckCircle2,
   MapPinned,
   AlertTriangle,
+  Loader2,
 } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -27,6 +27,23 @@ import {
   type ApiTier,
   type EventDetailResponse,
 } from "@/lib/api";
+
+type CheckoutOrder = {
+  _id: string;
+  totalAmount?: number;
+  expiresAt?: string;
+};
+type CheckoutResp = { success: boolean; order: CheckoutOrder };
+type PayResp = {
+  success: boolean;
+  authorizationUrl: string;
+  reference: string;
+  accessCode?: string;
+};
+type ClaimResp = {
+  success: boolean;
+  ticket: { ticketCode: string; qrCodeUrl?: string };
+};
 
 export const Route = createFileRoute("/events/$id")({
   head: () => ({ meta: [{ title: "Event · Safwah" }] }),
