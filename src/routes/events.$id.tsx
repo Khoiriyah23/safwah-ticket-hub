@@ -538,6 +538,23 @@ function TrustSignals({ paid }: { paid: boolean }) {
   );
 }
 
+function HoldCountdown({ expiresAt }: { expiresAt: number }) {
+  const [now, setNow] = useState(Date.now());
+  useEffect(() => {
+    const t = setInterval(() => setNow(Date.now()), 1000);
+    return () => clearInterval(t);
+  }, []);
+  const remaining = Math.max(0, expiresAt - now);
+  const mm = Math.floor(remaining / 60000);
+  const ss = Math.floor((remaining % 60000) / 1000);
+  const label = `${mm}:${ss.toString().padStart(2, "0")}`;
+  return (
+    <p className="mt-3 text-center font-mono text-xs text-muted-ink">
+      Your tickets are held for {label}
+    </p>
+  );
+}
+
 function PaidPanel({
   title,
   selections,
@@ -547,6 +564,9 @@ function PaidPanel({
   total,
   totalQty,
   onCheckout,
+  busy,
+  errorMsg,
+  holdExpiresAt,
 }: {
   title: string;
   selections: { tier: ApiTier; qty: number }[];
@@ -556,6 +576,9 @@ function PaidPanel({
   total: number;
   totalQty: number;
   onCheckout: () => void;
+  busy: boolean;
+  errorMsg: string | null;
+  holdExpiresAt: number | null;
 }) {
   return (
     <div className="rounded-2xl border border-border-warm bg-surface p-6 shadow-sm">
@@ -590,12 +613,32 @@ function PaidPanel({
         </div>
       </div>
 
-      <Button onClick={onCheckout} disabled={totalQty === 0} className="mt-5 h-12 w-full text-base">
-        Proceed to Checkout
+      <Button
+        onClick={onCheckout}
+        disabled={totalQty === 0 || busy}
+        className="mt-5 h-12 w-full text-base"
+      >
+        {busy ? (
+          <>
+            <Loader2 className="h-4 w-4 animate-spin" />
+            Processing...
+          </>
+        ) : (
+          "Proceed to Checkout"
+        )}
       </Button>
-      <p className="mt-3 text-center text-[11px] text-muted-ink">
-        You'll be asked to log in or create a free account before payment.
-      </p>
+
+      {holdExpiresAt && busy && <HoldCountdown expiresAt={holdExpiresAt} />}
+
+      {errorMsg ? (
+        <p className="mt-3 rounded-lg border border-ember/40 bg-ember/5 px-3 py-2 text-center text-xs text-ember">
+          {errorMsg}
+        </p>
+      ) : (
+        <p className="mt-3 text-center text-[11px] text-muted-ink">
+          You'll be asked to log in or create a free account before payment.
+        </p>
+      )}
 
       <TrustSignals paid />
     </div>
@@ -609,6 +652,11 @@ function InvitationPanel({
   capacity,
   isFull,
   onClaim,
+  busy,
+  errorMsg,
+  ticket,
+  already,
+  userEmail,
 }: {
   title: string;
   organizer: string;
@@ -616,8 +664,52 @@ function InvitationPanel({
   capacity: number;
   isFull: boolean;
   onClaim: () => void;
+  busy: boolean;
+  errorMsg: string | null;
+  ticket: { ticketCode: string; qrCodeUrl?: string } | null;
+  already: boolean;
+  userEmail?: string;
 }) {
   const pct = capacity > 0 ? Math.min(100, (claimed / capacity) * 100) : 0;
+
+  if (ticket) {
+    return (
+      <div className="rounded-2xl border border-border-warm bg-surface p-6 text-center shadow-sm">
+        <CheckCircle2 className="mx-auto h-14 w-14 text-sage" strokeWidth={1.5} />
+        <h3 className="mt-4 font-display text-3xl text-ink">You're on the list!</h3>
+        <p className="mt-2 text-sm text-muted-ink">
+          Your QR pass has been sent to {userEmail ?? "your email"}.
+        </p>
+        {ticket.qrCodeUrl && (
+          <img
+            src={ticket.qrCodeUrl}
+            alt="Your ticket QR"
+            className="mx-auto mt-5 h-[200px] w-[200px] rounded-lg border border-border-warm bg-white p-2"
+          />
+        )}
+        <p className="mt-3 font-mono text-sm text-ink">{ticket.ticketCode}</p>
+        <Link to="/my-tickets" className="mt-5 inline-block w-full">
+          <Button variant="sage" className="h-12 w-full text-base">View My Tickets</Button>
+        </Link>
+      </div>
+    );
+  }
+
+  if (already) {
+    return (
+      <div className="rounded-2xl border border-border-warm bg-surface p-6 text-center shadow-sm">
+        <CheckCircle2 className="mx-auto h-14 w-14 text-sage" strokeWidth={1.5} />
+        <h3 className="mt-4 font-display text-2xl text-ink">Already claimed</h3>
+        <p className="mt-2 text-sm text-muted-ink">
+          You've already claimed your spot for this event.
+        </p>
+        <Link to="/my-tickets" className="mt-5 inline-block w-full">
+          <Button variant="sage" className="h-12 w-full text-base">View My Tickets</Button>
+        </Link>
+      </div>
+    );
+  }
+
   return (
     <div className="rounded-2xl border border-border-warm bg-surface p-6 shadow-sm">
       <h3 className="font-display text-2xl text-ink">Claim Your Invitation</h3>
@@ -652,12 +744,30 @@ function InvitationPanel({
         </p>
       ) : (
         <>
-          <Button onClick={onClaim} variant="sage" className="mt-6 h-12 w-full text-base">
-            Claim My RSVP
+          <Button
+            onClick={onClaim}
+            disabled={busy}
+            variant="sage"
+            className="mt-6 h-12 w-full text-base"
+          >
+            {busy ? (
+              <>
+                <Loader2 className="h-4 w-4 animate-spin" />
+                Claiming...
+              </>
+            ) : (
+              "Claim My RSVP"
+            )}
           </Button>
-          <p className="mt-3 text-center text-[11px] text-muted-ink">
-            You'll need a free Safwah account to claim your invitation.
-          </p>
+          {errorMsg ? (
+            <p className="mt-3 rounded-lg border border-ember/40 bg-ember/5 px-3 py-2 text-center text-xs text-ember">
+              {errorMsg}
+            </p>
+          ) : (
+            <p className="mt-3 text-center text-[11px] text-muted-ink">
+              You'll need a free Safwah account to claim your invitation.
+            </p>
+          )}
         </>
       )}
 
@@ -665,6 +775,7 @@ function InvitationPanel({
     </div>
   );
 }
+
 
 function Row({ label, value }: { label: string; value: string }) {
   return (
