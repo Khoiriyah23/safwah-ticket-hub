@@ -97,10 +97,12 @@ function PaymentVerify() {
           });
           try {
             window.localStorage.removeItem("safwah_pending_reference");
+            window.localStorage.removeItem("safwah_pending_order_id");
           } catch {
             /* ignore */
           }
           setState({ kind: "success", tickets: related.length ? related : [match] });
+
           return;
         }
         if (attempt >= maxAttempts) {

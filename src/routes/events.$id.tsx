@@ -156,10 +156,17 @@ function EventDetail() {
           "safwah_pending_reference",
           payResp.reference,
         );
+        window.localStorage.setItem(
+          "safwah_pending_order_id",
+          order._id,
+        );
       } catch {
         /* ignore */
       }
-      window.location.href = payResp.authorizationUrl;
+      const callbackUrl = `${window.location.origin}/payment/verify`;
+      const redirectUrl = `${payResp.authorizationUrl}?callback_url=${encodeURIComponent(callbackUrl)}`;
+      window.location.href = redirectUrl;
+
     } catch (err) {
       const status = (err as { status?: number; statusCode?: number })?.status
         ?? (err as { statusCode?: number })?.statusCode;
