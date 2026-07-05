@@ -18,6 +18,7 @@ import { Route as DesignSystemRouteImport } from './routes/design-system'
 import { Route as AccountRouteImport } from './routes/account'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as EventsIndexRouteImport } from './routes/events.index'
+import { Route as TicketsTicketCodeRouteImport } from './routes/tickets.$ticketCode'
 import { Route as PaymentVerifyRouteImport } from './routes/payment.verify'
 import { Route as EventsIdRouteImport } from './routes/events.$id'
 
@@ -66,6 +67,11 @@ const EventsIndexRoute = EventsIndexRouteImport.update({
   path: '/events/',
   getParentRoute: () => rootRouteImport,
 } as any)
+const TicketsTicketCodeRoute = TicketsTicketCodeRouteImport.update({
+  id: '/tickets/$ticketCode',
+  path: '/tickets/$ticketCode',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const PaymentVerifyRoute = PaymentVerifyRouteImport.update({
   id: '/payment/verify',
   path: '/payment/verify',
@@ -88,6 +94,7 @@ export interface FileRoutesByFullPath {
   '/register': typeof RegisterRoute
   '/events/$id': typeof EventsIdRoute
   '/payment/verify': typeof PaymentVerifyRoute
+  '/tickets/$ticketCode': typeof TicketsTicketCodeRoute
   '/events/': typeof EventsIndexRoute
 }
 export interface FileRoutesByTo {
@@ -101,6 +108,7 @@ export interface FileRoutesByTo {
   '/register': typeof RegisterRoute
   '/events/$id': typeof EventsIdRoute
   '/payment/verify': typeof PaymentVerifyRoute
+  '/tickets/$ticketCode': typeof TicketsTicketCodeRoute
   '/events': typeof EventsIndexRoute
 }
 export interface FileRoutesById {
@@ -115,6 +123,7 @@ export interface FileRoutesById {
   '/register': typeof RegisterRoute
   '/events/$id': typeof EventsIdRoute
   '/payment/verify': typeof PaymentVerifyRoute
+  '/tickets/$ticketCode': typeof TicketsTicketCodeRoute
   '/events/': typeof EventsIndexRoute
 }
 export interface FileRouteTypes {
@@ -130,6 +139,7 @@ export interface FileRouteTypes {
     | '/register'
     | '/events/$id'
     | '/payment/verify'
+    | '/tickets/$ticketCode'
     | '/events/'
   fileRoutesByTo: FileRoutesByTo
   to:
@@ -143,6 +153,7 @@ export interface FileRouteTypes {
     | '/register'
     | '/events/$id'
     | '/payment/verify'
+    | '/tickets/$ticketCode'
     | '/events'
   id:
     | '__root__'
@@ -156,6 +167,7 @@ export interface FileRouteTypes {
     | '/register'
     | '/events/$id'
     | '/payment/verify'
+    | '/tickets/$ticketCode'
     | '/events/'
   fileRoutesById: FileRoutesById
 }
@@ -170,6 +182,7 @@ export interface RootRouteChildren {
   RegisterRoute: typeof RegisterRoute
   EventsIdRoute: typeof EventsIdRoute
   PaymentVerifyRoute: typeof PaymentVerifyRoute
+  TicketsTicketCodeRoute: typeof TicketsTicketCodeRoute
   EventsIndexRoute: typeof EventsIndexRoute
 }
 
@@ -238,6 +251,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof EventsIndexRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/tickets/$ticketCode': {
+      id: '/tickets/$ticketCode'
+      path: '/tickets/$ticketCode'
+      fullPath: '/tickets/$ticketCode'
+      preLoaderRoute: typeof TicketsTicketCodeRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/payment/verify': {
       id: '/payment/verify'
       path: '/payment/verify'
@@ -266,6 +286,7 @@ const rootRouteChildren: RootRouteChildren = {
   RegisterRoute: RegisterRoute,
   EventsIdRoute: EventsIdRoute,
   PaymentVerifyRoute: PaymentVerifyRoute,
+  TicketsTicketCodeRoute: TicketsTicketCodeRoute,
   EventsIndexRoute: EventsIndexRoute,
 }
 export const routeTree = rootRouteImport

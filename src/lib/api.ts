@@ -101,6 +101,54 @@ export type EventDetailResponse = {
   tiers: ApiTier[];
 };
 
+// ============ Ticket types ============
+
+export type TicketEventSnapshot = {
+  title: string;
+  startDate?: string;
+  endDate?: string;
+  venueName?: string;
+  venueAddress?: string;
+  city?: string;
+  coverImage?: string | null;
+};
+
+export type TicketTierSnapshot = {
+  name: string;
+  price: number; // kobo
+  perks?: string[];
+};
+
+export type TicketBuyerSnapshot = {
+  fullName?: string;
+  email?: string;
+};
+
+export type ApiTicket = {
+  _id: string;
+  ticketCode: string;
+  ticketType: "paid" | "invitation";
+  status: "active" | "used" | "cancelled" | string;
+  isCheckedIn?: boolean;
+  qrCodeUrl?: string;
+  eventSnapshot: TicketEventSnapshot;
+  tierSnapshot: TicketTierSnapshot;
+  buyerSnapshot?: TicketBuyerSnapshot;
+  event: string;
+  createdAt?: string;
+};
+
+export type MyTicketsResponse = {
+  success: boolean;
+  count: number;
+  tickets: ApiTicket[];
+};
+
+export type TicketDetailResponse = {
+  success: boolean;
+  ticket: ApiTicket;
+};
+
 // ============ Helpers ============
 
 export const koboToNaira = (kobo: number) => Math.round(kobo / 100);
