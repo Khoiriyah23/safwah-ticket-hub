@@ -61,83 +61,80 @@ export function OrganizerLayout({ children }: { children: ReactNode }) {
   );
 
   return (
-    <div className="mx-auto flex w-full max-w-7xl gap-6 px-0 md:px-6 md:py-6">
-      {/* Desktop sidebar */}
-      <aside className="sticky top-20 hidden h-[calc(100vh-6rem)] w-60 shrink-0 flex-col justify-between overflow-y-auto rounded-2xl border border-border-warm bg-surface md:flex">
-        <div>
-          <div className="px-5 pt-5 pb-4">
-            <Link to="/" className="flex items-center gap-2">
-              <span className="inline-flex h-8 w-8 items-center justify-center rounded-lg bg-ink text-paper">
-                <Ticket className="h-4 w-4" />
-              </span>
-              <span className="font-display text-xl font-semibold text-ink">Safwah</span>
-            </Link>
-          </div>
-          <NavList />
-        </div>
-        <OrganizerFoot />
-      </aside>
-
+    <div className="mx-auto w-full max-w-7xl md:px-6 md:py-6">
       {/* Mobile top bar */}
-      <div className="w-full md:hidden">
-        <div className="flex items-center justify-between border-b border-border-warm bg-surface px-4 py-3">
-          <button
-            type="button"
-            onClick={() => setDrawerOpen(true)}
-            className="inline-flex items-center gap-2 rounded-lg px-2 py-1.5 text-sm font-medium text-ink hover:bg-ink/5"
-            aria-label="Open menu"
-          >
-            <Menu className="h-5 w-5" /> Organizer
-          </button>
-          {user && (
-            <span className="rounded-full bg-ember/10 px-2 py-0.5 font-mono text-[10px] uppercase tracking-widest text-ember">
-              Organizer
-            </span>
-          )}
-        </div>
-
-        {drawerOpen && (
-          <div className="fixed inset-0 z-50 flex">
-            <button
-              aria-label="Close menu"
-              className="absolute inset-0 bg-ink/40"
-              onClick={() => setDrawerOpen(false)}
-            />
-            <div className="relative flex h-full w-64 flex-col justify-between bg-surface shadow-xl">
-              <div>
-                <div className="flex items-center justify-between px-5 pt-5 pb-4">
-                  <Link
-                    to="/"
-                    onClick={() => setDrawerOpen(false)}
-                    className="flex items-center gap-2"
-                  >
-                    <span className="inline-flex h-8 w-8 items-center justify-center rounded-lg bg-ink text-paper">
-                      <Ticket className="h-4 w-4" />
-                    </span>
-                    <span className="font-display text-xl font-semibold text-ink">
-                      Safwah
-                    </span>
-                  </Link>
-                  <button
-                    onClick={() => setDrawerOpen(false)}
-                    aria-label="Close menu"
-                    className="text-muted-ink hover:text-ink"
-                  >
-                    <X className="h-5 w-5" />
-                  </button>
-                </div>
-                <NavList onNavigate={() => setDrawerOpen(false)} />
-              </div>
-              <OrganizerFoot />
-            </div>
-          </div>
-        )}
-
-        <div className="px-4 py-4">{children}</div>
+      <div className="flex items-center justify-between border-b border-border-warm bg-surface px-4 py-3 md:hidden">
+        <button
+          type="button"
+          onClick={() => setDrawerOpen(true)}
+          className="inline-flex items-center gap-2 rounded-lg px-2 py-1.5 text-sm font-medium text-ink hover:bg-ink/5"
+          aria-label="Open menu"
+        >
+          <Menu className="h-5 w-5" /> Organizer
+        </button>
+        <span className="rounded-full bg-ember/10 px-2 py-0.5 font-mono text-[10px] uppercase tracking-widest text-ember">
+          Organizer
+        </span>
       </div>
 
-      {/* Desktop content */}
-      <div className="hidden min-w-0 flex-1 md:block">{children}</div>
+      {drawerOpen && (
+        <div className="fixed inset-0 z-50 flex md:hidden">
+          <button
+            aria-label="Close menu"
+            className="absolute inset-0 bg-ink/40"
+            onClick={() => setDrawerOpen(false)}
+          />
+          <div className="relative flex h-full w-64 flex-col justify-between bg-surface shadow-xl">
+            <div>
+              <div className="flex items-center justify-between px-5 pt-5 pb-4">
+                <Link
+                  to="/"
+                  onClick={() => setDrawerOpen(false)}
+                  className="flex items-center gap-2"
+                >
+                  <span className="inline-flex h-8 w-8 items-center justify-center rounded-lg bg-ink text-paper">
+                    <Ticket className="h-4 w-4" />
+                  </span>
+                  <span className="font-display text-xl font-semibold text-ink">
+                    Safwah
+                  </span>
+                </Link>
+                <button
+                  onClick={() => setDrawerOpen(false)}
+                  aria-label="Close menu"
+                  className="text-muted-ink hover:text-ink"
+                >
+                  <X className="h-5 w-5" />
+                </button>
+              </div>
+              <NavList onNavigate={() => setDrawerOpen(false)} />
+            </div>
+            <OrganizerFoot />
+          </div>
+        </div>
+      )}
+
+      <div className="flex gap-6">
+        {/* Desktop sidebar */}
+        <aside className="sticky top-20 hidden h-[calc(100vh-6rem)] w-60 shrink-0 flex-col justify-between overflow-y-auto rounded-2xl border border-border-warm bg-surface md:flex">
+          <div>
+            <div className="px-5 pt-5 pb-4">
+              <Link to="/" className="flex items-center gap-2">
+                <span className="inline-flex h-8 w-8 items-center justify-center rounded-lg bg-ink text-paper">
+                  <Ticket className="h-4 w-4" />
+                </span>
+                <span className="font-display text-xl font-semibold text-ink">
+                  Safwah
+                </span>
+              </Link>
+            </div>
+            <NavList />
+          </div>
+          <OrganizerFoot />
+        </aside>
+
+        <div className="min-w-0 flex-1 px-4 py-4 md:px-0 md:py-0">{children}</div>
+      </div>
     </div>
   );
 }
