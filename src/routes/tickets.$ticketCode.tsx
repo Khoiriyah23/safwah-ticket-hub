@@ -62,18 +62,17 @@ function TicketDetailPage() {
   }
 
   async function handleSave() {
-    if (!cardRef.current) return;
+    const card = document.getElementById("ticket-card");
+    if (!card) return;
     try {
       const { default: html2canvas } = await import("html2canvas");
-      const canvas = await html2canvas(cardRef.current, {
-        backgroundColor: "#FAFAF8",
-        scale: 2,
-      });
+      const canvas = await html2canvas(card, { useCORS: true, scale: 2 });
       const link = document.createElement("a");
       link.download = `safwah-ticket-${ticketCode}.png`;
       link.href = canvas.toDataURL("image/png");
       link.click();
-    } catch {
+    } catch (err) {
+      console.error(err);
       toast.error("Could not save image");
     }
   }
