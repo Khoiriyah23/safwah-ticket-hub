@@ -142,6 +142,7 @@ function TicketStub({
   return (
     <div
       ref={ref}
+      id="ticket-card"
       className="overflow-hidden rounded-2xl border border-border-warm bg-surface shadow-sm"
     >
       {/* Top — event info */}
