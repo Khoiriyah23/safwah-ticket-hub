@@ -1,0 +1,260 @@
+import { createFileRoute, Link } from "@tanstack/react-router";
+import { useEffect, useMemo, useState } from "react";
+import { ArrowLeft, Search } from "lucide-react";
+import { Input } from "@/components/ui/input";
+import {
+  apiFetch,
+  type Attendee,
+  type AttendeesResponse,
+  type OrganizerEventsResponse,
+} from "@/lib/api";
+import { cn } from "@/lib/utils";
+
+export const Route = createFileRoute("/organizer/events/$id/attendees")({
+  head: () => ({ meta: [{ title: "Attendees · Safwah" }] }),
+  component: AttendeesPage,
+});
+
+function initialsOf(name?: string) {
+  if (!name) return "?";
+  const parts = name.trim().split(/\s+/);
+  const first = parts[0]?.[0] ?? "";
+  const last = parts.length > 1 ? parts[parts.length - 1][0] : "";
+  return (first + last).toUpperCase() || "?";
+}
+
+function formatShortDate(iso?: string) {
+  if (!iso) return "—";
+  const d = new Date(iso);
+  if (isNaN(d.getTime())) return "—";
+  return d
+    .toLocaleDateString("en-US", {
+      day: "2-digit",
+      month: "short",
+      year: "numeric",
+    })
+    .toUpperCase();
+}
+
+function AttendeesPage() {
+  const { id } = Route.useParams();
+  const [attendees, setAttendees] = useState<Attendee[] | null>(null);
+  const [total, setTotal] = useState(0);
+  const [eventTitle, setEventTitle] = useState<string>("Event");
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState(false);
+  const [query, setQuery] = useState("");
+
+  useEffect(() => {
+    let cancelled = false;
+    setLoading(true);
+    setError(false);
+
+    Promise.all([
+      apiFetch<AttendeesResponse>(`/api/organizers/events/${id}/attendees`),
+      apiFetch<OrganizerEventsResponse>("/api/organizers/events").catch(
+        () => null,
+      ),
+    ])
+      .then(([att, evs]) => {
+        if (cancelled) return;
+        setAttendees(att.attendees || []);
+        setTotal(att.total ?? att.count ?? att.attendees?.length ?? 0);
+        const match = evs?.events?.find((e) => e._id === id);
+        if (match) setEventTitle(match.title);
+      })
+      .catch(() => {
+        if (!cancelled) setError(true);
+      })
+      .finally(() => {
+        if (!cancelled) setLoading(false);
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [id]);
+
+  const filtered = useMemo(() => {
+    if (!attendees) return [];
+    const q = query.trim().toLowerCase();
+    if (!q) return attendees;
+    return attendees.filter((a) => {
+      const name = a.buyerSnapshot?.fullName?.toLowerCase() ?? "";
+      const email = a.buyerSnapshot?.email?.toLowerCase() ?? "";
+      return name.includes(q) || email.includes(q);
+    });
+  }, [attendees, query]);
+
+  return (
+    <div className="flex flex-col gap-6">
+      <div>
+        <Link
+          to="/organizer"
+          className="inline-flex items-center gap-1 text-sm text-muted-ink hover:text-ink"
+        >
+          <ArrowLeft className="h-4 w-4" /> My Events
+        </Link>
+      </div>
+
+      <div>
+        <h1 className="font-display text-3xl text-ink sm:text-4xl">
+          {eventTitle}
+        </h1>
+        <p className="mt-2 font-mono text-[10px] uppercase tracking-widest text-muted-ink">
+          {total} {total === 1 ? "attendee" : "attendees"}
+        </p>
+      </div>
+
+      <div className="relative max-w-md">
+        <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-ink" />
+        <Input
+          placeholder="Search by name or email"
+          value={query}
+          onChange={(e) => setQuery(e.target.value)}
+          className="pl-9"
+        />
+      </div>
+
+      {loading && (
+        <div className="rounded-2xl border border-border-warm bg-surface p-10 text-center text-sm text-muted-ink">
+          Loading attendees…
+        </div>
+      )}
+
+      {!loading && error && (
+        <div className="rounded-2xl border border-border-warm bg-surface p-10 text-center text-sm text-muted-ink">
+          Couldn't load attendees.
+        </div>
+      )}
+
+      {!loading && !error && attendees && (
+        <>
+          <p className="text-xs text-muted-ink">
+            Showing {filtered.length} of {total}
+          </p>
+
+          {/* Desktop table */}
+          <div className="hidden overflow-x-auto rounded-2xl border border-border-warm bg-surface md:block">
+            <table className="w-full min-w-[720px] text-left text-sm">
+              <thead className="font-mono text-[10px] uppercase tracking-widest text-muted-ink">
+                <tr className="border-b border-border-warm">
+                  <th className="px-5 py-3 font-normal">Attendee</th>
+                  <th className="px-5 py-3 font-normal">Tier</th>
+                  <th className="px-5 py-3 font-normal">Ticket Code</th>
+                  <th className="px-5 py-3 font-normal">Purchase Date</th>
+                  <th className="px-5 py-3 font-normal">Status</th>
+                </tr>
+              </thead>
+              <tbody>
+                {filtered.map((a) => (
+                  <tr
+                    key={a._id}
+                    className="border-b border-border-warm last:border-b-0"
+                  >
+                    <td className="px-5 py-4">
+                      <div className="flex items-center gap-3">
+                        <span className="inline-flex h-8 w-8 items-center justify-center rounded-full bg-ink text-paper text-xs font-semibold">
+                          {initialsOf(a.buyerSnapshot?.fullName)}
+                        </span>
+                        <div className="min-w-0">
+                          <p className="truncate font-medium text-ink">
+                            {a.buyerSnapshot?.fullName ?? "—"}
+                          </p>
+                          <p className="truncate text-xs text-muted-ink">
+                            {a.buyerSnapshot?.email ?? ""}
+                          </p>
+                        </div>
+                      </div>
+                    </td>
+                    <td className="px-5 py-4">
+                      <span className="inline-block rounded-full bg-ink px-2.5 py-0.5 text-[10px] font-medium text-paper">
+                        {a.tierSnapshot?.name}
+                      </span>
+                    </td>
+                    <td className="px-5 py-4 font-mono text-xs text-muted-ink">
+                      {a.ticketCode.slice(0, 8)}…
+                    </td>
+                    <td className="px-5 py-4 font-mono text-xs text-muted-ink">
+                      {formatShortDate(a.createdAt)}
+                    </td>
+                    <td className="px-5 py-4">
+                      <StatusPill checkedIn={!!a.isCheckedIn} />
+                    </td>
+                  </tr>
+                ))}
+                {filtered.length === 0 && (
+                  <tr>
+                    <td
+                      colSpan={5}
+                      className="px-5 py-10 text-center text-sm text-muted-ink"
+                    >
+                      No attendees match your search.
+                    </td>
+                  </tr>
+                )}
+              </tbody>
+            </table>
+          </div>
+
+          {/* Mobile cards */}
+          <div className="flex flex-col gap-3 md:hidden">
+            {filtered.map((a) => (
+              <div
+                key={a._id}
+                className="rounded-2xl border border-border-warm bg-surface p-4"
+              >
+                <div className="flex items-center gap-3">
+                  <span className="inline-flex h-9 w-9 items-center justify-center rounded-full bg-ink text-paper text-xs font-semibold">
+                    {initialsOf(a.buyerSnapshot?.fullName)}
+                  </span>
+                  <div className="min-w-0 flex-1">
+                    <p className="truncate font-medium text-ink">
+                      {a.buyerSnapshot?.fullName ?? "—"}
+                    </p>
+                    <p className="truncate text-xs text-muted-ink">
+                      {a.buyerSnapshot?.email ?? ""}
+                    </p>
+                  </div>
+                </div>
+                <div className="mt-3 flex items-center justify-between gap-2">
+                  <span className="inline-block rounded-full bg-ink px-2.5 py-0.5 text-[10px] font-medium text-paper">
+                    {a.tierSnapshot?.name}
+                  </span>
+                  <StatusPill checkedIn={!!a.isCheckedIn} />
+                </div>
+                <p className="mt-2 font-mono text-[10px] text-muted-ink">
+                  {a.ticketCode.slice(0, 8)}… · {formatShortDate(a.createdAt)}
+                </p>
+              </div>
+            ))}
+            {filtered.length === 0 && (
+              <div className="rounded-2xl border border-border-warm bg-surface p-6 text-center text-sm text-muted-ink">
+                No attendees match your search.
+              </div>
+            )}
+          </div>
+        </>
+      )}
+    </div>
+  );
+}
+
+function StatusPill({ checkedIn }: { checkedIn: boolean }) {
+  return (
+    <span
+      className={cn(
+        "inline-flex items-center gap-1.5 text-xs font-medium",
+        checkedIn ? "text-sage" : "text-muted-ink",
+      )}
+    >
+      {checkedIn ? (
+        "Checked In ✓"
+      ) : (
+        <>
+          <span className="h-1.5 w-1.5 rounded-full bg-muted-ink/50" />
+          Active
+        </>
+      )}
+    </span>
+  );
+}
