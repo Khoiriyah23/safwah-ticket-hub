@@ -22,6 +22,7 @@ import { Route as EventsIndexRouteImport } from './routes/events.index'
 import { Route as TicketsTicketCodeRouteImport } from './routes/tickets.$ticketCode'
 import { Route as PaymentVerifyRouteImport } from './routes/payment.verify'
 import { Route as OrganizerSettingsRouteImport } from './routes/organizer.settings'
+import { Route as OrganizerCreateRouteImport } from './routes/organizer.create'
 import { Route as EventsIdRouteImport } from './routes/events.$id'
 import { Route as OrganizerEventsIdAttendeesRouteImport } from './routes/organizer.events.$id.attendees'
 import { Route as OrganizerEventsIdAnalyticsRouteImport } from './routes/organizer.events.$id.analytics'
@@ -91,6 +92,11 @@ const OrganizerSettingsRoute = OrganizerSettingsRouteImport.update({
   path: '/settings',
   getParentRoute: () => OrganizerRoute,
 } as any)
+const OrganizerCreateRoute = OrganizerCreateRouteImport.update({
+  id: '/create',
+  path: '/create',
+  getParentRoute: () => OrganizerRoute,
+} as any)
 const EventsIdRoute = EventsIdRouteImport.update({
   id: '/events/$id',
   path: '/events/$id',
@@ -119,6 +125,7 @@ export interface FileRoutesByFullPath {
   '/organizer': typeof OrganizerRouteWithChildren
   '/register': typeof RegisterRoute
   '/events/$id': typeof EventsIdRoute
+  '/organizer/create': typeof OrganizerCreateRoute
   '/organizer/settings': typeof OrganizerSettingsRoute
   '/payment/verify': typeof PaymentVerifyRoute
   '/tickets/$ticketCode': typeof TicketsTicketCodeRoute
@@ -136,6 +143,7 @@ export interface FileRoutesByTo {
   '/my-tickets': typeof MyTicketsRoute
   '/register': typeof RegisterRoute
   '/events/$id': typeof EventsIdRoute
+  '/organizer/create': typeof OrganizerCreateRoute
   '/organizer/settings': typeof OrganizerSettingsRoute
   '/payment/verify': typeof PaymentVerifyRoute
   '/tickets/$ticketCode': typeof TicketsTicketCodeRoute
@@ -155,6 +163,7 @@ export interface FileRoutesById {
   '/organizer': typeof OrganizerRouteWithChildren
   '/register': typeof RegisterRoute
   '/events/$id': typeof EventsIdRoute
+  '/organizer/create': typeof OrganizerCreateRoute
   '/organizer/settings': typeof OrganizerSettingsRoute
   '/payment/verify': typeof PaymentVerifyRoute
   '/tickets/$ticketCode': typeof TicketsTicketCodeRoute
@@ -175,6 +184,7 @@ export interface FileRouteTypes {
     | '/organizer'
     | '/register'
     | '/events/$id'
+    | '/organizer/create'
     | '/organizer/settings'
     | '/payment/verify'
     | '/tickets/$ticketCode'
@@ -192,6 +202,7 @@ export interface FileRouteTypes {
     | '/my-tickets'
     | '/register'
     | '/events/$id'
+    | '/organizer/create'
     | '/organizer/settings'
     | '/payment/verify'
     | '/tickets/$ticketCode'
@@ -210,6 +221,7 @@ export interface FileRouteTypes {
     | '/organizer'
     | '/register'
     | '/events/$id'
+    | '/organizer/create'
     | '/organizer/settings'
     | '/payment/verify'
     | '/tickets/$ticketCode'
@@ -327,6 +339,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof OrganizerSettingsRouteImport
       parentRoute: typeof OrganizerRoute
     }
+    '/organizer/create': {
+      id: '/organizer/create'
+      path: '/create'
+      fullPath: '/organizer/create'
+      preLoaderRoute: typeof OrganizerCreateRouteImport
+      parentRoute: typeof OrganizerRoute
+    }
     '/events/$id': {
       id: '/events/$id'
       path: '/events/$id'
@@ -352,6 +371,7 @@ declare module '@tanstack/react-router' {
 }
 
 interface OrganizerRouteChildren {
+  OrganizerCreateRoute: typeof OrganizerCreateRoute
   OrganizerSettingsRoute: typeof OrganizerSettingsRoute
   OrganizerIndexRoute: typeof OrganizerIndexRoute
   OrganizerEventsIdAnalyticsRoute: typeof OrganizerEventsIdAnalyticsRoute
@@ -359,6 +379,7 @@ interface OrganizerRouteChildren {
 }
 
 const OrganizerRouteChildren: OrganizerRouteChildren = {
+  OrganizerCreateRoute: OrganizerCreateRoute,
   OrganizerSettingsRoute: OrganizerSettingsRoute,
   OrganizerIndexRoute: OrganizerIndexRoute,
   OrganizerEventsIdAnalyticsRoute: OrganizerEventsIdAnalyticsRoute,
