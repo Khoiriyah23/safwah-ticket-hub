@@ -24,11 +24,9 @@ function AnalyticsPage() {
     let cancelled = false;
     setLoading(true);
     setError(false);
-    apiFetch<{ success: boolean } & EventAnalytics | EventAnalytics>(
-      `/api/organizers/events/${id}/analytics`,
-    )
+    apiFetch<EventAnalytics>(`/api/organizers/events/${id}/analytics`)
       .then((res) => {
-        if (!cancelled) setData(res as EventAnalytics);
+        if (!cancelled) setData(res);
       })
       .catch(() => {
         if (!cancelled) setError(true);
