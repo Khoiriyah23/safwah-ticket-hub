@@ -1,0 +1,525 @@
+import { createFileRoute, useNavigate } from "@tanstack/react-router";
+import { useState } from "react";
+import { Ticket, Mail, Plus, X, Loader2 } from "lucide-react";
+import { toast } from "sonner";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { Textarea } from "@/components/ui/textarea";
+import { Switch } from "@/components/ui/switch";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
+import { apiFetch } from "@/lib/api";
+import { cn } from "@/lib/utils";
+
+export const Route = createFileRoute("/organizer/create")({
+  head: () => ({ meta: [{ title: "Create Event · Safwah" }] }),
+  component: CreateEventPage,
+});
+
+type EventType = "paid" | "invitation";
+type Tier = { name: string; description: string; price: string; qty: string };
+
+const CATEGORIES = [
+  "concert",
+  "conference",
+  "workshop",
+  "wedding",
+  "religious",
+  "sports",
+  "exhibition",
+  "other",
+];
+
+function CreateEventPage() {
+  const navigate = useNavigate();
+
+  const [step, setStep] = useState<1 | 2 | 3>(1);
+  const [submitting, setSubmitting] = useState(false);
+  const [submitError, setSubmitError] = useState<string | null>(null);
+
+  // Step 1
+  const [eventType, setEventType] = useState<EventType>("paid");
+  const [title, setTitle] = useState("");
+  const [description, setDescription] = useState("");
+  const [category, setCategory] = useState<string>("conference");
+  const [startDate, setStartDate] = useState("");
+  const [endDate, setEndDate] = useState("");
+
+  // Step 2
+  const [isOnline, setIsOnline] = useState(false);
+  const [onlineLink, setOnlineLink] = useState("");
+  const [venueName, setVenueName] = useState("");
+  const [address, setAddress] = useState("");
+  const [city, setCity] = useState("");
+  const [state, setState] = useState("");
+  const [country, setCountry] = useState("Nigeria");
+
+  // Step 3
+  const [tiers, setTiers] = useState<Tier[]>([
+    { name: "", description: "", price: "", qty: "" },
+  ]);
+
+  const step1Valid =
+    title.trim().length > 0 &&
+    description.trim().length >= 20 &&
+    !!category &&
+    !!startDate &&
+    !!endDate &&
+    new Date(endDate) > new Date(startDate);
+
+  const step2Valid = isOnline
+    ? onlineLink.trim().length > 0
+    : venueName.trim() &&
+      address.trim() &&
+      city.trim() &&
+      state.trim() &&
+      country.trim();
+
+  const tiersValid =
+    eventType === "invitation" ||
+    tiers.every(
+      (t) =>
+        t.name.trim().length > 0 &&
+        Number(t.price) >= 1 &&
+        Number(t.qty) >= 1,
+    );
+
+  function updateTier(i: number, patch: Partial<Tier>) {
+    setTiers((prev) => prev.map((t, idx) => (idx === i ? { ...t, ...patch } : t)));
+  }
+
+  async function handleSubmit() {
+    setSubmitError(null);
+    if (!tiersValid) {
+      setSubmitError("Please complete all tier fields.");
+      return;
+    }
+    setSubmitting(true);
+    try {
+      const body: Record<string, unknown> = {
+        title,
+        description,
+        category,
+        eventType,
+        startDate: new Date(startDate).toISOString(),
+        endDate: new Date(endDate).toISOString(),
+        isOnline,
+      };
+      if (isOnline) {
+        body.onlineLink = onlineLink;
+      } else {
+        body.venue = {
+          name: venueName,
+          address,
+          city,
+          state,
+          country,
+        };
+      }
+
+      const created = await apiFetch<{ event: { _id: string } }>(
+        "/api/events",
+        { method: "POST", body: JSON.stringify(body) },
+      );
+      const eventId = created.event._id;
+
+      if (eventType === "paid") {
+        for (const t of tiers) {
+          await apiFetch(`/api/events/${eventId}/tiers`, {
+            method: "POST",
+            body: JSON.stringify({
+              name: t.name,
+              description: t.description || undefined,
+              price: Math.round(Number(t.price) * 100),
+              totalQuantity: Number(t.qty),
+            }),
+          });
+        }
+      }
+
+      await apiFetch(`/api/events/${eventId}/publish`, { method: "PATCH" });
+
+      toast.success("Event published and live!");
+      navigate({
+        to: "/organizer/events/$id/analytics",
+        params: { id: eventId },
+      });
+    } catch (err) {
+      const msg =
+        (err as { message?: string })?.message ??
+        "Something went wrong. Please try again.";
+      setSubmitError(msg);
+    } finally {
+      setSubmitting(false);
+    }
+  }
+
+  return (
+    <div className="mx-auto flex max-w-2xl flex-col gap-6">
+      <div>
+        <h1 className="font-display text-3xl text-ink sm:text-4xl">
+          Create Event
+        </h1>
+        <StepIndicator step={step} />
+      </div>
+
+      <div className="rounded-2xl border border-border-warm bg-surface p-6">
+        {step === 1 && (
+          <div className="flex flex-col gap-5">
+            <div>
+              <Label>Event Type</Label>
+              <div className="mt-2 grid gap-3 sm:grid-cols-2">
+                <TypeCard
+                  active={eventType === "paid"}
+                  onClick={() => setEventType("paid")}
+                  icon={<Ticket className="h-5 w-5" />}
+                  label="Paid Event"
+                  desc="Sell tickets with Paystack split payments"
+                />
+                <TypeCard
+                  active={eventType === "invitation"}
+                  onClick={() => setEventType("invitation")}
+                  icon={<Mail className="h-5 w-5" />}
+                  label="Invitation Event"
+                  desc="Free RSVP for guests you invite"
+                />
+              </div>
+            </div>
+
+            <Field label="Title">
+              <Input
+                placeholder="Lagos Tech Summit 2026"
+                value={title}
+                onChange={(e) => setTitle(e.target.value)}
+              />
+            </Field>
+
+            <Field
+              label="Description"
+              hint={`${description.trim().length}/20 minimum`}
+            >
+              <Textarea
+                rows={4}
+                placeholder="Tell attendees what to expect…"
+                value={description}
+                onChange={(e) => setDescription(e.target.value)}
+              />
+            </Field>
+
+            <Field label="Category">
+              <Select value={category} onValueChange={setCategory}>
+                <SelectTrigger>
+                  <SelectValue />
+                </SelectTrigger>
+                <SelectContent>
+                  {CATEGORIES.map((c) => (
+                    <SelectItem key={c} value={c} className="capitalize">
+                      {c}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+            </Field>
+
+            <div className="grid gap-4 sm:grid-cols-2">
+              <Field label="Start Date & Time">
+                <Input
+                  type="datetime-local"
+                  value={startDate}
+                  onChange={(e) => setStartDate(e.target.value)}
+                />
+              </Field>
+              <Field label="End Date & Time">
+                <Input
+                  type="datetime-local"
+                  value={endDate}
+                  onChange={(e) => setEndDate(e.target.value)}
+                />
+              </Field>
+            </div>
+
+            <div className="flex justify-end">
+              <Button disabled={!step1Valid} onClick={() => setStep(2)}>
+                Next →
+              </Button>
+            </div>
+          </div>
+        )}
+
+        {step === 2 && (
+          <div className="flex flex-col gap-5">
+            <div className="flex items-center justify-between rounded-lg border border-border-warm p-3">
+              <div>
+                <p className="text-sm font-medium text-ink">Online event</p>
+                <p className="text-xs text-muted-ink">
+                  Hide venue and share a link instead
+                </p>
+              </div>
+              <Switch checked={isOnline} onCheckedChange={setIsOnline} />
+            </div>
+
+            {isOnline ? (
+              <Field label="Online Link">
+                <Input
+                  placeholder="https://…"
+                  value={onlineLink}
+                  onChange={(e) => setOnlineLink(e.target.value)}
+                />
+              </Field>
+            ) : (
+              <>
+                <Field label="Venue Name">
+                  <Input
+                    value={venueName}
+                    onChange={(e) => setVenueName(e.target.value)}
+                  />
+                </Field>
+                <Field label="Address">
+                  <Input
+                    value={address}
+                    onChange={(e) => setAddress(e.target.value)}
+                  />
+                </Field>
+                <div className="grid gap-4 sm:grid-cols-2">
+                  <Field label="City">
+                    <Input value={city} onChange={(e) => setCity(e.target.value)} />
+                  </Field>
+                  <Field label="State">
+                    <Input
+                      value={state}
+                      onChange={(e) => setState(e.target.value)}
+                    />
+                  </Field>
+                </div>
+                <Field label="Country">
+                  <Input
+                    value={country}
+                    onChange={(e) => setCountry(e.target.value)}
+                  />
+                </Field>
+              </>
+            )}
+
+            <div className="flex justify-between">
+              <Button variant="ghost" onClick={() => setStep(1)}>
+                ← Back
+              </Button>
+              <Button disabled={!step2Valid} onClick={() => setStep(3)}>
+                Next →
+              </Button>
+            </div>
+          </div>
+        )}
+
+        {step === 3 && (
+          <div className="flex flex-col gap-5">
+            {eventType === "paid" ? (
+              <>
+                <div>
+                  <Label>Ticket Tiers</Label>
+                  <p className="mt-1 text-xs text-muted-ink">
+                    Prices are in Naira (₦) and stored in kobo on submit.
+                  </p>
+                </div>
+                <div className="flex flex-col gap-4">
+                  {tiers.map((tier, i) => (
+                    <div
+                      key={i}
+                      className="relative flex flex-col gap-3 rounded-xl border border-border-warm p-4"
+                    >
+                      {tiers.length > 1 && (
+                        <button
+                          type="button"
+                          aria-label="Remove tier"
+                          onClick={() =>
+                            setTiers((prev) => prev.filter((_, idx) => idx !== i))
+                          }
+                          className="absolute right-3 top-3 text-muted-ink hover:text-ember"
+                        >
+                          <X className="h-4 w-4" />
+                        </button>
+                      )}
+                      <Field label="Tier Name">
+                        <Input
+                          placeholder="Regular"
+                          value={tier.name}
+                          onChange={(e) => updateTier(i, { name: e.target.value })}
+                        />
+                      </Field>
+                      <Field label="Description (optional)">
+                        <Input
+                          value={tier.description}
+                          onChange={(e) =>
+                            updateTier(i, { description: e.target.value })
+                          }
+                        />
+                      </Field>
+                      <div className="grid gap-3 sm:grid-cols-2">
+                        <Field label="Price (₦)">
+                          <Input
+                            type="number"
+                            min={1}
+                            value={tier.price}
+                            onChange={(e) =>
+                              updateTier(i, { price: e.target.value })
+                            }
+                          />
+                        </Field>
+                        <Field label="Total Quantity">
+                          <Input
+                            type="number"
+                            min={1}
+                            value={tier.qty}
+                            onChange={(e) =>
+                              updateTier(i, { qty: e.target.value })
+                            }
+                          />
+                        </Field>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+                <Button
+                  type="button"
+                  variant="outline"
+                  onClick={() =>
+                    setTiers((prev) => [
+                      ...prev,
+                      { name: "", description: "", price: "", qty: "" },
+                    ])
+                  }
+                  className="gap-2"
+                >
+                  <Plus className="h-4 w-4" /> Add Another Tier
+                </Button>
+              </>
+            ) : (
+              <div className="rounded-xl bg-sage/10 p-4 text-sm text-ink">
+                You'll purchase guest capacity after creating the event.
+                Packages start at 150 guests for ₦7,500.
+              </div>
+            )}
+
+            {submitError && (
+              <p className="text-sm text-ember">{submitError}</p>
+            )}
+
+            <div className="flex justify-between">
+              <Button
+                variant="ghost"
+                onClick={() => setStep(2)}
+                disabled={submitting}
+              >
+                ← Back
+              </Button>
+              <Button
+                onClick={handleSubmit}
+                disabled={submitting || !tiersValid}
+                className="gap-2"
+              >
+                {submitting ? (
+                  <>
+                    <Loader2 className="h-4 w-4 animate-spin" /> Creating event…
+                  </>
+                ) : (
+                  "Create Event"
+                )}
+              </Button>
+            </div>
+          </div>
+        )}
+      </div>
+    </div>
+  );
+}
+
+function StepIndicator({ step }: { step: 1 | 2 | 3 }) {
+  const labels = ["Step 1", "Step 2", "Step 3"];
+  return (
+    <div className="mt-3 flex items-center gap-3 font-mono text-[10px] uppercase tracking-widest text-muted-ink">
+      {labels.map((label, i) => {
+        const n = (i + 1) as 1 | 2 | 3;
+        const active = step === n;
+        const done = step > n;
+        return (
+          <div key={label} className="flex items-center gap-3">
+            <span
+              className={cn(
+                "flex items-center gap-1.5",
+                active || done ? "text-ink" : "text-muted-ink",
+              )}
+            >
+              <span
+                className={cn(
+                  "inline-block h-2 w-2 rounded-full",
+                  active ? "bg-ember" : done ? "bg-ink" : "bg-border-warm",
+                )}
+              />
+              {label}
+            </span>
+            {i < labels.length - 1 && <span>—</span>}
+          </div>
+        );
+      })}
+    </div>
+  );
+}
+
+function TypeCard({
+  active,
+  onClick,
+  icon,
+  label,
+  desc,
+}: {
+  active: boolean;
+  onClick: () => void;
+  icon: React.ReactNode;
+  label: string;
+  desc: string;
+}) {
+  return (
+    <button
+      type="button"
+      onClick={onClick}
+      className={cn(
+        "flex flex-col items-start gap-2 rounded-xl border p-4 text-left transition-colors",
+        active
+          ? "border-2 border-ink bg-ink/5"
+          : "border-border-warm bg-transparent hover:border-ink/30",
+      )}
+    >
+      <span className="inline-flex h-8 w-8 items-center justify-center rounded-lg bg-ink/10 text-ink">
+        {icon}
+      </span>
+      <span className="font-sans text-sm font-semibold text-ink">{label}</span>
+      <span className="text-xs text-muted-ink">{desc}</span>
+    </button>
+  );
+}
+
+function Field({
+  label,
+  hint,
+  children,
+}: {
+  label: string;
+  hint?: string;
+  children: React.ReactNode;
+}) {
+  return (
+    <div>
+      <div className="flex items-center justify-between">
+        <Label>{label}</Label>
+        {hint && <span className="text-[10px] text-muted-ink">{hint}</span>}
+      </div>
+      <div className="mt-1">{children}</div>
+    </div>
+  );
+}

@@ -171,3 +171,75 @@ export function formatEventDate(iso?: string): string {
     .toUpperCase();
   return `${day} · ${date} ${month} ${year} · ${time}`;
 }
+
+// ============ Organizer types ============
+
+export type OrganizerEventStats = {
+  totalTicketsSold?: number;
+  totalRevenue?: number;
+  totalPlatformFees?: number;
+};
+
+export type OrganizerEvent = {
+  _id: string;
+  title: string;
+  eventType: "paid" | "invitation";
+  status: "published" | "draft" | string;
+  startDate?: string;
+  endDate?: string;
+  category?: string;
+  venue?: EventVenue;
+  stats?: OrganizerEventStats;
+  coverImage?: string | null;
+};
+
+export type OrganizerEventsResponse = {
+  success: boolean;
+  count: number;
+  events: OrganizerEvent[];
+};
+
+export type EventAnalytics = {
+  event: {
+    id: string;
+    title: string;
+    eventType: "paid" | "invitation";
+    status: string;
+    startDate?: string;
+  };
+  summary: {
+    totalIssued: number;
+    checkedInCount: number;
+    activeCount: number;
+    cancelledCount: number;
+    checkInRate: number;
+  };
+  revenueStats: {
+    totalTicketsSold: number;
+    totalRevenue: number;
+    totalPlatformFees: number;
+  };
+  byTier: Record<
+    string,
+    { issued: number; checkedIn: number; revenueKobo: number }
+  >;
+};
+
+export type Attendee = {
+  _id: string;
+  ticketCode: string;
+  status: string;
+  isCheckedIn?: boolean;
+  checkedInAt?: string | null;
+  tierSnapshot: { name: string; price: number };
+  buyerSnapshot: { fullName?: string; email?: string };
+  createdAt?: string;
+};
+
+export type AttendeesResponse = {
+  success?: boolean;
+  count: number;
+  total: number;
+  attendees: Attendee[];
+};
+

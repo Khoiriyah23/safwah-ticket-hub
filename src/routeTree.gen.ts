@@ -17,10 +17,15 @@ import { Route as ForgotPasswordRouteImport } from './routes/forgot-password'
 import { Route as DesignSystemRouteImport } from './routes/design-system'
 import { Route as AccountRouteImport } from './routes/account'
 import { Route as IndexRouteImport } from './routes/index'
+import { Route as OrganizerIndexRouteImport } from './routes/organizer.index'
 import { Route as EventsIndexRouteImport } from './routes/events.index'
 import { Route as TicketsTicketCodeRouteImport } from './routes/tickets.$ticketCode'
 import { Route as PaymentVerifyRouteImport } from './routes/payment.verify'
+import { Route as OrganizerSettingsRouteImport } from './routes/organizer.settings'
+import { Route as OrganizerCreateRouteImport } from './routes/organizer.create'
 import { Route as EventsIdRouteImport } from './routes/events.$id'
+import { Route as OrganizerEventsIdAttendeesRouteImport } from './routes/organizer.events.$id.attendees'
+import { Route as OrganizerEventsIdAnalyticsRouteImport } from './routes/organizer.events.$id.analytics'
 
 const RegisterRoute = RegisterRouteImport.update({
   id: '/register',
@@ -62,6 +67,11 @@ const IndexRoute = IndexRouteImport.update({
   path: '/',
   getParentRoute: () => rootRouteImport,
 } as any)
+const OrganizerIndexRoute = OrganizerIndexRouteImport.update({
+  id: '/',
+  path: '/',
+  getParentRoute: () => OrganizerRoute,
+} as any)
 const EventsIndexRoute = EventsIndexRouteImport.update({
   id: '/events/',
   path: '/events/',
@@ -77,11 +87,33 @@ const PaymentVerifyRoute = PaymentVerifyRouteImport.update({
   path: '/payment/verify',
   getParentRoute: () => rootRouteImport,
 } as any)
+const OrganizerSettingsRoute = OrganizerSettingsRouteImport.update({
+  id: '/settings',
+  path: '/settings',
+  getParentRoute: () => OrganizerRoute,
+} as any)
+const OrganizerCreateRoute = OrganizerCreateRouteImport.update({
+  id: '/create',
+  path: '/create',
+  getParentRoute: () => OrganizerRoute,
+} as any)
 const EventsIdRoute = EventsIdRouteImport.update({
   id: '/events/$id',
   path: '/events/$id',
   getParentRoute: () => rootRouteImport,
 } as any)
+const OrganizerEventsIdAttendeesRoute =
+  OrganizerEventsIdAttendeesRouteImport.update({
+    id: '/events/$id/attendees',
+    path: '/events/$id/attendees',
+    getParentRoute: () => OrganizerRoute,
+  } as any)
+const OrganizerEventsIdAnalyticsRoute =
+  OrganizerEventsIdAnalyticsRouteImport.update({
+    id: '/events/$id/analytics',
+    path: '/events/$id/analytics',
+    getParentRoute: () => OrganizerRoute,
+  } as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
@@ -90,12 +122,17 @@ export interface FileRoutesByFullPath {
   '/forgot-password': typeof ForgotPasswordRoute
   '/login': typeof LoginRoute
   '/my-tickets': typeof MyTicketsRoute
-  '/organizer': typeof OrganizerRoute
+  '/organizer': typeof OrganizerRouteWithChildren
   '/register': typeof RegisterRoute
   '/events/$id': typeof EventsIdRoute
+  '/organizer/create': typeof OrganizerCreateRoute
+  '/organizer/settings': typeof OrganizerSettingsRoute
   '/payment/verify': typeof PaymentVerifyRoute
   '/tickets/$ticketCode': typeof TicketsTicketCodeRoute
   '/events/': typeof EventsIndexRoute
+  '/organizer/': typeof OrganizerIndexRoute
+  '/organizer/events/$id/analytics': typeof OrganizerEventsIdAnalyticsRoute
+  '/organizer/events/$id/attendees': typeof OrganizerEventsIdAttendeesRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
@@ -104,12 +141,16 @@ export interface FileRoutesByTo {
   '/forgot-password': typeof ForgotPasswordRoute
   '/login': typeof LoginRoute
   '/my-tickets': typeof MyTicketsRoute
-  '/organizer': typeof OrganizerRoute
   '/register': typeof RegisterRoute
   '/events/$id': typeof EventsIdRoute
+  '/organizer/create': typeof OrganizerCreateRoute
+  '/organizer/settings': typeof OrganizerSettingsRoute
   '/payment/verify': typeof PaymentVerifyRoute
   '/tickets/$ticketCode': typeof TicketsTicketCodeRoute
   '/events': typeof EventsIndexRoute
+  '/organizer': typeof OrganizerIndexRoute
+  '/organizer/events/$id/analytics': typeof OrganizerEventsIdAnalyticsRoute
+  '/organizer/events/$id/attendees': typeof OrganizerEventsIdAttendeesRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -119,12 +160,17 @@ export interface FileRoutesById {
   '/forgot-password': typeof ForgotPasswordRoute
   '/login': typeof LoginRoute
   '/my-tickets': typeof MyTicketsRoute
-  '/organizer': typeof OrganizerRoute
+  '/organizer': typeof OrganizerRouteWithChildren
   '/register': typeof RegisterRoute
   '/events/$id': typeof EventsIdRoute
+  '/organizer/create': typeof OrganizerCreateRoute
+  '/organizer/settings': typeof OrganizerSettingsRoute
   '/payment/verify': typeof PaymentVerifyRoute
   '/tickets/$ticketCode': typeof TicketsTicketCodeRoute
   '/events/': typeof EventsIndexRoute
+  '/organizer/': typeof OrganizerIndexRoute
+  '/organizer/events/$id/analytics': typeof OrganizerEventsIdAnalyticsRoute
+  '/organizer/events/$id/attendees': typeof OrganizerEventsIdAttendeesRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -138,9 +184,14 @@ export interface FileRouteTypes {
     | '/organizer'
     | '/register'
     | '/events/$id'
+    | '/organizer/create'
+    | '/organizer/settings'
     | '/payment/verify'
     | '/tickets/$ticketCode'
     | '/events/'
+    | '/organizer/'
+    | '/organizer/events/$id/analytics'
+    | '/organizer/events/$id/attendees'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
@@ -149,12 +200,16 @@ export interface FileRouteTypes {
     | '/forgot-password'
     | '/login'
     | '/my-tickets'
-    | '/organizer'
     | '/register'
     | '/events/$id'
+    | '/organizer/create'
+    | '/organizer/settings'
     | '/payment/verify'
     | '/tickets/$ticketCode'
     | '/events'
+    | '/organizer'
+    | '/organizer/events/$id/analytics'
+    | '/organizer/events/$id/attendees'
   id:
     | '__root__'
     | '/'
@@ -166,9 +221,14 @@ export interface FileRouteTypes {
     | '/organizer'
     | '/register'
     | '/events/$id'
+    | '/organizer/create'
+    | '/organizer/settings'
     | '/payment/verify'
     | '/tickets/$ticketCode'
     | '/events/'
+    | '/organizer/'
+    | '/organizer/events/$id/analytics'
+    | '/organizer/events/$id/attendees'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -178,7 +238,7 @@ export interface RootRouteChildren {
   ForgotPasswordRoute: typeof ForgotPasswordRoute
   LoginRoute: typeof LoginRoute
   MyTicketsRoute: typeof MyTicketsRoute
-  OrganizerRoute: typeof OrganizerRoute
+  OrganizerRoute: typeof OrganizerRouteWithChildren
   RegisterRoute: typeof RegisterRoute
   EventsIdRoute: typeof EventsIdRoute
   PaymentVerifyRoute: typeof PaymentVerifyRoute
@@ -244,6 +304,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof IndexRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/organizer/': {
+      id: '/organizer/'
+      path: '/'
+      fullPath: '/organizer/'
+      preLoaderRoute: typeof OrganizerIndexRouteImport
+      parentRoute: typeof OrganizerRoute
+    }
     '/events/': {
       id: '/events/'
       path: '/events'
@@ -265,6 +332,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof PaymentVerifyRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/organizer/settings': {
+      id: '/organizer/settings'
+      path: '/settings'
+      fullPath: '/organizer/settings'
+      preLoaderRoute: typeof OrganizerSettingsRouteImport
+      parentRoute: typeof OrganizerRoute
+    }
+    '/organizer/create': {
+      id: '/organizer/create'
+      path: '/create'
+      fullPath: '/organizer/create'
+      preLoaderRoute: typeof OrganizerCreateRouteImport
+      parentRoute: typeof OrganizerRoute
+    }
     '/events/$id': {
       id: '/events/$id'
       path: '/events/$id'
@@ -272,8 +353,42 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof EventsIdRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/organizer/events/$id/attendees': {
+      id: '/organizer/events/$id/attendees'
+      path: '/events/$id/attendees'
+      fullPath: '/organizer/events/$id/attendees'
+      preLoaderRoute: typeof OrganizerEventsIdAttendeesRouteImport
+      parentRoute: typeof OrganizerRoute
+    }
+    '/organizer/events/$id/analytics': {
+      id: '/organizer/events/$id/analytics'
+      path: '/events/$id/analytics'
+      fullPath: '/organizer/events/$id/analytics'
+      preLoaderRoute: typeof OrganizerEventsIdAnalyticsRouteImport
+      parentRoute: typeof OrganizerRoute
+    }
   }
 }
+
+interface OrganizerRouteChildren {
+  OrganizerCreateRoute: typeof OrganizerCreateRoute
+  OrganizerSettingsRoute: typeof OrganizerSettingsRoute
+  OrganizerIndexRoute: typeof OrganizerIndexRoute
+  OrganizerEventsIdAnalyticsRoute: typeof OrganizerEventsIdAnalyticsRoute
+  OrganizerEventsIdAttendeesRoute: typeof OrganizerEventsIdAttendeesRoute
+}
+
+const OrganizerRouteChildren: OrganizerRouteChildren = {
+  OrganizerCreateRoute: OrganizerCreateRoute,
+  OrganizerSettingsRoute: OrganizerSettingsRoute,
+  OrganizerIndexRoute: OrganizerIndexRoute,
+  OrganizerEventsIdAnalyticsRoute: OrganizerEventsIdAnalyticsRoute,
+  OrganizerEventsIdAttendeesRoute: OrganizerEventsIdAttendeesRoute,
+}
+
+const OrganizerRouteWithChildren = OrganizerRoute._addFileChildren(
+  OrganizerRouteChildren,
+)
 
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
@@ -282,7 +397,7 @@ const rootRouteChildren: RootRouteChildren = {
   ForgotPasswordRoute: ForgotPasswordRoute,
   LoginRoute: LoginRoute,
   MyTicketsRoute: MyTicketsRoute,
-  OrganizerRoute: OrganizerRoute,
+  OrganizerRoute: OrganizerRouteWithChildren,
   RegisterRoute: RegisterRoute,
   EventsIdRoute: EventsIdRoute,
   PaymentVerifyRoute: PaymentVerifyRoute,
