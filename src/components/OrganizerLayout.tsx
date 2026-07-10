@@ -1,14 +1,40 @@
 import { useState, type ReactNode } from "react";
 import { Link, useRouterState } from "@tanstack/react-router";
-import { LayoutGrid, Plus, Settings, Menu, X, Ticket } from "lucide-react";
+import { LayoutGrid, Plus, Settings, Menu, X, Ticket, QrCode} from "lucide-react";
 import { useAuth } from "@/lib/auth";
 import { cn } from "@/lib/utils";
+import { useEffect } from "react";
+import { apiFetch } from "@/lib/api";
 
 const navItems = [
   { to: "/organizer" as const, label: "My Events", icon: LayoutGrid, exact: true },
   { to: "/organizer/create" as const, label: "Create Event", icon: Plus },
   { to: "/organizer/settings" as const, label: "Settings", icon: Settings },
 ];
+
+function ProfileSetupBanner() {
+  const [hasProfile, setHasProfile] = useState<boolean | null>(null);
+
+  useEffect(() => {
+  apiFetch<{ profile: { _id: string } }>("/api/organizers/me")
+    .then((res) => setHasProfile(!!res.profile?._id))
+    .catch(() => setHasProfile(false));
+}, []);
+
+  if (hasProfile !== false) return null;
+
+  return (
+    <div className="mb-4 flex items-center justify-between rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-800">
+      <span>⚠️ Complete your organizer profile to start creating events.</span>
+      <Link
+        to="/organizer/settings"
+        className="ml-4 shrink-0 font-medium underline hover:no-underline"
+      >
+        Set up now →
+      </Link>
+    </div>
+  );
+}
 
 export function OrganizerLayout({ children }: { children: ReactNode }) {
   const { user } = useAuth();
@@ -133,8 +159,10 @@ export function OrganizerLayout({ children }: { children: ReactNode }) {
           <OrganizerFoot />
         </aside>
 
-        <div className="min-w-0 flex-1 px-4 py-4 md:px-0 md:py-0">{children}</div>
-      </div>
+<div className="min-w-0 flex-1 px-4 py-4 md:px-0 md:py-0">
+  <ProfileSetupBanner />
+  {children}
+</div>      </div>
     </div>
   );
 }

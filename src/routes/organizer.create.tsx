@@ -143,8 +143,17 @@ function CreateEventPage() {
         }
       }
 
-      await apiFetch(`/api/events/${eventId}/publish`, { method: "PATCH" });
+if (eventType === "paid") {
+  await apiFetch(`/api/events/${eventId}/publish`, { method: "PATCH" });
+  toast.success("Event published and live!");
+} else {
+  toast.success("Invitation event created! Purchase a guest package to publish it.");
+}
 
+navigate({
+  to: "/organizer/events/$id/analytics",
+  params: { id: eventId },
+});
       toast.success("Event published and live!");
       navigate({
         to: "/organizer/events/$id/analytics",

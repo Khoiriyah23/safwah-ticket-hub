@@ -1,0 +1,334 @@
+import { createFileRoute } from "@tanstack/react-router";
+import { useEffect, useRef, useState } from "react";
+import { Link } from "@tanstack/react-router";
+import { Html5QrcodeScanner } from "html5-qrcode";
+import { CheckCircle, XCircle, AlertTriangle, Camera, Loader2 } from "lucide-react";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { apiFetch } from "@/lib/api";
+
+export const Route = createFileRoute("/organizer/scan/$eventId")({
+  component: ScannerPage,
+});
+
+type OverlayState =
+  | { type: "idle" }
+  | { type: "loading" }
+  | { type: "success"; name: string; tier: string; event: string }
+  | { type: "already"; checkedInAt: string | null }
+  | { type: "error"; message: string };
+
+type AnalyticsSummary = { checkedInCount: number; totalIssued: number };
+
+function ScannerPage() {
+  const { eventId } = Route.useParams();
+  const [eventTitle, setEventTitle] = useState<string>("");
+  const [overlay, setOverlay] = useState<OverlayState>({ type: "idle" });
+  const [manualCode, setManualCode] = useState("");
+  const [manualOpen, setManualOpen] = useState(false);
+  const [analytics, setAnalytics] = useState<AnalyticsSummary | null>(null);
+  const [cameraError, setCameraError] = useState(false);
+  const scannerRef = useRef<Html5QrcodeScanner | null>(null);
+  const processingRef = useRef(false);
+
+  // Fetch event title
+  useEffect(() => {
+    apiFetch<{ event: { title: string } }>(
+      `/api/organizers/events/${eventId}/analytics`
+    )
+      .then((d) => {
+        setEventTitle(d.event.title);
+        setAnalytics({
+          checkedInCount: 0,
+          totalIssued: 0,
+        });
+      })
+      .catch(() => {});
+    fetchAnalytics();
+  }, [eventId]);
+
+  function fetchAnalytics() {
+    apiFetch<{ summary: AnalyticsSummary }>(
+      `/api/organizers/events/${eventId}/analytics`
+    )
+      .then((d) =>
+        setAnalytics({
+          checkedInCount: d.summary.checkedInCount,
+          totalIssued: d.summary.totalIssued,
+        })
+      )
+      .catch(() => {});
+  }
+
+  // Start scanner
+  useEffect(() => {
+    const scanner = new Html5QrcodeScanner(
+      "qr-reader",
+      { fps: 10, qrbox: { width: 280, height: 280 } },
+      false
+    );
+
+    scanner.render(
+      (decodedText) => {
+        if (processingRef.current) return;
+        handleCheckIn(decodedText.trim());
+      },
+      () => {
+        setCameraError(true);
+      }
+    );
+
+    scannerRef.current = scanner;
+
+    return () => {
+      scanner.clear().catch(() => {});
+    };
+  }, []);
+
+  async function handleCheckIn(ticketCode: string) {
+    if (processingRef.current) return;
+    processingRef.current = true;
+    setOverlay({ type: "loading" });
+
+    try {
+     const res = await apiFetch<{
+  success: boolean;
+  ticket?: {
+    buyerSnapshot: { fullName: string };
+    tierSnapshot: { name: string };
+    eventSnapshot: { title: string };
+  };
+}>("/api/tickets/check-in", {
+  method: "POST",
+  body: JSON.stringify({ ticketCode, eventId }),
+});
+
+if (res.ticket) {
+  setOverlay({
+    type: "success",
+    name: res.ticket.buyerSnapshot?.fullName ?? "Guest",
+    tier: res.ticket.tierSnapshot?.name ?? "",
+    event: res.ticket.eventSnapshot?.title ?? "",
+  });
+} else {
+  setOverlay({ type: "already", checkedInAt: null });
+}
+      fetchAnalytics();
+    } catch (err) {
+      const msg = (err as { message?: string })?.message ?? "";
+      if (msg.toLowerCase().includes("already")) {
+        setOverlay({ type: "already", checkedInAt: null });
+      } else {
+        setOverlay({ type: "error", message: msg || "Invalid ticket." });
+      }
+    }
+
+    // Auto dismiss after 3 seconds
+    setTimeout(() => {
+      setOverlay({ type: "idle" });
+      processingRef.current = false;
+    }, 3000);
+  }
+
+  function dismissOverlay() {
+    setOverlay({ type: "idle" });
+    processingRef.current = false;
+  }
+
+  async function handleManualSubmit() {
+    if (!manualCode.trim()) return;
+    setManualOpen(false);
+    await handleCheckIn(manualCode.trim());
+    setManualCode("");
+  }
+
+  return (
+    <div className="flex min-h-[100dvh] flex-col bg-ink text-paper">
+      {/* Top bar */}
+      <div className="flex flex-col items-center px-4 pt-6 pb-2 text-center">
+        <Link
+          to="/organizer"
+          className="self-start text-sm text-muted-ink hover:text-paper mb-4"
+        >
+          ← Events
+        </Link>
+        <h1 className="font-display text-2xl font-bold text-paper">
+          Check-in Scanner
+        </h1>
+        {eventTitle && (
+          <p className="mt-1 text-sm text-muted-ink">{eventTitle}</p>
+        )}
+      </div>
+
+      {/* Camera viewfinder */}
+      <div className="flex flex-1 flex-col items-center justify-center px-4 gap-6">
+        {cameraError ? (
+          <div className="flex flex-col items-center gap-3 text-center">
+            <Camera className="h-12 w-12 text-muted-ink" />
+            <p className="font-display text-lg text-paper">Camera access required</p>
+            <p className="text-sm text-muted-ink max-w-xs">
+              Please allow camera access in your browser settings to scan tickets.
+            </p>
+            <Button
+              onClick={() => window.location.reload()}
+              className="bg-ember text-white hover:bg-ember/90"
+            >
+              Try Again
+            </Button>
+          </div>
+        ) : (
+          <div className="relative">
+            {/* Corner brackets */}
+            <div className="absolute inset-0 z-10 pointer-events-none">
+              <div className="absolute top-0 left-0 w-8 h-8 border-t-2 border-l-2 border-white rounded-tl" />
+              <div className="absolute top-0 right-0 w-8 h-8 border-t-2 border-r-2 border-white rounded-tr" />
+              <div className="absolute bottom-0 left-0 w-8 h-8 border-b-2 border-l-2 border-white rounded-bl" />
+              <div className="absolute bottom-0 right-0 w-8 h-8 border-b-2 border-r-2 border-white rounded-br" />
+            </div>
+
+            {/* Scanning line animation */}
+            <div className="absolute inset-x-0 z-10 pointer-events-none overflow-hidden"
+              style={{ top: 0, height: "100%" }}>
+              <div
+                className="h-0.5 w-full bg-sage opacity-80"
+                style={{
+                  animation: "scanline 2s linear infinite",
+                }}
+              />
+            </div>
+
+            <div
+              id="qr-reader"
+              style={{ width: "300px" }}
+              className="rounded-xl overflow-hidden"
+            />
+          </div>
+        )}
+
+        <p className="text-sm text-muted-ink">Point camera at QR code</p>
+
+        {/* Manual entry */}
+        <div className="w-full max-w-xs">
+          <button
+            onClick={() => setManualOpen((o) => !o)}
+            className="w-full text-center text-xs text-muted-ink underline"
+          >
+            Can't scan? Enter code manually
+          </button>
+          {manualOpen && (
+            <div className="mt-2 flex gap-2">
+              <Input
+                value={manualCode}
+                onChange={(e) => setManualCode(e.target.value)}
+                placeholder="Paste ticket code here..."
+                className="bg-ink/40 border-ink/30 text-paper placeholder:text-muted-ink"
+                onKeyDown={(e) => e.key === "Enter" && handleManualSubmit()}
+              />
+              <Button
+                onClick={handleManualSubmit}
+                className="shrink-0 bg-ember text-white hover:bg-ember/90"
+              >
+                Check In
+              </Button>
+            </div>
+          )}
+        </div>
+      </div>
+
+      {/* Stats bar */}
+      {analytics && (
+        <div className="border-t border-ink/30 px-6 py-3">
+          <div className="flex items-center justify-between text-xs font-mono text-muted-ink mb-1">
+            <span>Check-in progress</span>
+            <span>
+              {analytics.checkedInCount} / {analytics.totalIssued} checked in
+            </span>
+          </div>
+          <div className="h-1 w-full rounded-full bg-ink/30">
+            <div
+              className="h-1 rounded-full bg-sage transition-all"
+              style={{
+                width:
+                  analytics.totalIssued > 0
+                    ? `${(analytics.checkedInCount / analytics.totalIssued) * 100}%`
+                    : "0%",
+              }}
+            />
+          </div>
+        </div>
+      )}
+
+      {/* Result overlays */}
+      {overlay.type !== "idle" && (
+        <div
+          className="fixed inset-0 z-50 flex flex-col items-center justify-center gap-4 text-center px-6"
+          style={{
+            backgroundColor:
+              overlay.type === "loading"
+                ? "rgba(27,31,61,0.85)"
+                : overlay.type === "success"
+                ? "rgba(45,156,138,0.95)"
+                : overlay.type === "already"
+                ? "rgba(245,158,11,0.95)"
+                : "rgba(255,107,74,0.95)",
+          }}
+          onClick={overlay.type !== "loading" ? dismissOverlay : undefined}
+        >
+          {overlay.type === "loading" && (
+            <Loader2 className="h-16 w-16 animate-spin text-paper" />
+          )}
+          {overlay.type === "loading" && (
+            <p className="font-display text-xl text-paper">Verifying...</p>
+          )}
+
+          {overlay.type === "success" && (
+            <>
+              <CheckCircle className="h-20 w-20 text-white" />
+              <p className="font-display text-3xl font-bold text-white">✓ CHECKED IN</p>
+              <p className="text-lg text-white">{overlay.name}</p>
+              <span className="rounded-full border border-white px-3 py-1 text-sm text-white">
+                {overlay.tier}
+              </span>
+              <p className="text-sm text-white/80">{overlay.event}</p>
+              <Button
+                onClick={dismissOverlay}
+                variant="outline"
+                className="mt-2 border-white text-white hover:bg-white/10"
+              >
+                Scan Next
+              </Button>
+            </>
+          )}
+
+          {overlay.type === "already" && (
+            <>
+              <AlertTriangle className="h-20 w-20 text-white" />
+              <p className="font-display text-3xl font-bold text-white">ALREADY SCANNED</p>
+              <p className="text-white">This ticket was already checked in.</p>
+            </>
+          )}
+
+          {overlay.type === "error" && (
+            <>
+              <XCircle className="h-20 w-20 text-white" />
+              <p className="font-display text-3xl font-bold text-white">INVALID TICKET</p>
+              <p className="text-white text-sm">{overlay.message}</p>
+            </>
+          )}
+        </div>
+      )}
+
+      {/* Scanline CSS */}
+      <style>{`
+        #qr-reader { border: none !important; background: transparent !important; }
+        #qr-reader__dashboard { display: none !important; }
+        #qr-reader__status_span { display: none !important; }
+        #qr-reader__camera_permission_button { display: none !important; }
+        @keyframes scanline {
+          0% { transform: translateY(0); }
+          100% { transform: translateY(300px); }
+        }
+      `}</style>
+    </div>
+  );
+}
