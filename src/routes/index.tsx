@@ -11,6 +11,8 @@ import {
   Users,
   BookOpen,
 } from "lucide-react";
+import { useEffect, useState } from "react";
+import { apiFetch } from "@/lib/api";
 
 export const Route = createFileRoute("/")({
   head: () => ({
@@ -26,47 +28,6 @@ export const Route = createFileRoute("/")({
   component: Home,
 });
 
-const featured: Array<React.ComponentProps<typeof TicketCard>> = [
-  {
-    title: "Davido Live in Lagos",
-    date: "SAT · 15 MAR 2026 · 8:00 PM",
-    city: "Lagos",
-    type: "paid",
-    price: "₦25,000",
-  },
-  {
-    title: "Amaka & Tunde's Walimah",
-    date: "SUN · 22 MAR 2026 · 2:00 PM",
-    city: "Abuja",
-    type: "invitation",
-  },
-  {
-    title: "Lagos Tech Summit '26",
-    date: "FRI · 10 APR 2026 · 9:00 AM",
-    city: "Lagos",
-    type: "paid",
-    price: "₦15,000",
-  },
-  {
-    title: "Zainab's Naming Ceremony",
-    date: "SAT · 18 APR 2026 · 11:00 AM",
-    city: "Ibadan",
-    type: "invitation",
-  },
-  {
-    title: "Basketmouth Live Stand-Up",
-    date: "SAT · 25 APR 2026 · 7:30 PM",
-    city: "Port Harcourt",
-    type: "paid",
-    price: "₦10,000",
-  },
-  {
-    title: "Class of 2020 Reunion",
-    date: "FRI · 01 MAY 2026 · 6:00 PM",
-    city: "Abuja",
-    type: "invitation",
-  },
-];
 
 const categories = [
   { label: "Weddings & Walimah", icon: Heart },
@@ -80,7 +41,13 @@ const categories = [
 ];
 
 function Home() {
-  return (
+  const [events, setEvents] = useState<any[]>([]);
+
+  useEffect(() => {
+    apiFetch<{ events: any[] }>("/api/events?limit=6&status=published")
+      .then((res) => setEvents(res.events ?? []))
+      .catch(() => {});
+  }, []);  return (
     <div className="flex flex-col">
       {/* SECTION 1 — HERO */}
       <section className="mx-auto w-full max-w-7xl px-6 py-16 md:py-24">
@@ -194,15 +161,31 @@ function Home() {
           </Link>
         </div>
         <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
-          {featured.map((t) => (
-            <TicketCard
-              key={t.title}
-              {...t}
-              eventId={t.type === "paid" ? "paid-sample" : "invite-sample"}
-            />
-          ))}
+  {events.length > 0
+    ? events.map((ev) => (
+        <TicketCard
+          key={ev._id}
+          eventId={ev._id}
+          title={ev.title}
+          date={ev.startDate}
+          city={ev.venue?.city ?? ""}
+          type={ev.eventType === "invitation" ? "invitation" : "paid"}
+          price={
+            ev.eventType === "paid" && ev.tiers?.[0]?.price
+              ? `₦${(ev.tiers[0].price / 100).toLocaleString()}`
+              : undefined
+          }
+        />
+      ))
+    : // fallback skeleton while loading
+      Array.from({ length: 6 }).map((_, i) => (
+        <div
+          key={i}
+          className="h-80 animate-pulse rounded-2xl bg-border-warm"
+        />
+      ))}
+</div>
 
-        </div>
       </section>
 
       {/* SECTION 4 — BROWSE BY CATEGORY */}
