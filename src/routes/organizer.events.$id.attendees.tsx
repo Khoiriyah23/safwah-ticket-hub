@@ -96,13 +96,22 @@ function AttendeesPage() {
         </Link>
       </div>
 
-      <div>
-        <h1 className="font-display text-3xl text-ink sm:text-4xl">
-          {eventTitle}
-        </h1>
-        <p className="mt-2 font-mono text-[10px] uppercase tracking-widest text-muted-ink">
-          {total} {total === 1 ? "attendee" : "attendees"}
-        </p>
+      <div className="flex items-start justify-between gap-4">
+        <div>
+          <h1 className="font-display text-3xl text-ink sm:text-4xl">
+            {eventTitle}
+          </h1>
+          <p className="mt-2 font-mono text-[10px] uppercase tracking-widest text-muted-ink">
+            {total} {total === 1 ? "attendee" : "attendees"}
+          </p>
+        </div>
+        <Link
+          to="/organizer/scan/$eventId"
+          params={{ eventId: id }}
+          className="inline-flex items-center gap-2 rounded-xl bg-ember px-4 py-2 text-sm font-medium text-white hover:bg-ember/90 shrink-0"
+        >
+          Scan Tickets
+        </Link>
       </div>
 
       <div className="relative max-w-md">
