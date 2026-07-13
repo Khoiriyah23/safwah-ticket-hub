@@ -1,4 +1,4 @@
-export const API_BASE = "https://safwah-ticketing-be-production.up.railway.app";
+export const API_BASE = "https://server.safwahtickets.com";
 
 const TOKEN_KEY = "safwah_token";
 

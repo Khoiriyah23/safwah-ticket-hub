@@ -1,6 +1,6 @@
 import { createContext, useContext, useEffect, useState, type ReactNode } from "react";
 
-export const API_BASE = "https://safwah-ticketing-be-production.up.railway.app";
+export const API_BASE = "https://server.safwahtickets.com";
 const TOKEN_KEY = "safwah_token";
 
 export type User = {
