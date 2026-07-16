@@ -2,6 +2,7 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 import { Calendar, Plus } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { toast } from "sonner";
 import {
   apiFetch,
   formatEventDate,
@@ -40,57 +41,38 @@ function MyEventsPage() {
     };
   }, []);
 
-  return (
-    <div className="flex flex-col gap-6">
-      <div className="flex items-center justify-between gap-4">
-        <h1 className="font-display text-3xl text-ink sm:text-4xl">My Events</h1>
-        <Button asChild>
-          <Link to="/organizer/create" className="gap-2">
-            <Plus className="h-4 w-4" /> Create Event
-          </Link>
-        </Button>
-      </div>
+  async function handleUnpublish(id: string) {
+    if (!confirm("Unpublish this event? It will be hidden from the public.")) return;
+    try {
+      await apiFetch(`/api/events/${id}/unpublish`, { method: "PATCH" });
+      toast.success("Event unpublished.");
+      setEvents((prev) => prev ? prev.map((e) => e._id === id ? { ...e, status: "draft" } : e) : prev);
+    } catch (err) {
+      toast.error((err as { message?: string })?.message ?? "Failed to unpublish.");
+    }
+  }
 
-      {loading && (
-        <div className="grid gap-5 md:grid-cols-2">
-          <SkeletonCard />
-          <SkeletonCard />
-        </div>
-      )}
-
-      {!loading && error && (
-        <div className="rounded-2xl border border-border-warm bg-surface p-8 text-center text-sm text-muted-ink">
-          We couldn't load your events. Please try again.
-        </div>
-      )}
-
-      {!loading && !error && events && events.length === 0 && (
-        <div className="flex flex-col items-center gap-3 rounded-2xl border border-border-warm bg-surface px-6 py-16 text-center">
-          <Calendar className="h-10 w-10 text-muted-ink" strokeWidth={1.5} />
-          <p className="font-display text-2xl text-ink">No events yet</p>
-          <p className="max-w-sm text-sm text-muted-ink">
-            Create your first event to start selling tickets.
-          </p>
-          <Button asChild className="mt-2">
-            <Link to="/organizer/create" className="gap-2">
-              <Plus className="h-4 w-4" /> Create Event
-            </Link>
-          </Button>
-        </div>
-      )}
-
-      {!loading && !error && events && events.length > 0 && (
-        <div className="grid gap-5 md:grid-cols-2">
-          {events.map((ev) => (
-            <OrganizerEventCard key={ev._id} event={ev} />
-          ))}
-        </div>
-      )}
-    </div>
-  );
+  async function handleDelete(id: string) {
+    if (!confirm("Permanently delete this event? This cannot be undone.")) return;
+    try {
+      await apiFetch(`/api/events/${id}`, { method: "DELETE" });
+      toast.success("Event deleted.");
+      setEvents((prev) => prev ? prev.filter((e) => e._id !== id) : prev);
+    } catch (err) {
+      toast.error((err as { message?: string })?.message ?? "Failed to delete.");
+    }
+  }
 }
 
-function OrganizerEventCard({ event }: { event: OrganizerEvent }) {
+function OrganizerEventCard({
+  event,
+  onUnpublish,
+  onDelete,
+}: {
+  event: OrganizerEvent;
+  onUnpublish: (id: string) => void;
+  onDelete: (id: string) => void;
+}) {
   const stats = event.stats ?? {};
   const sold = stats.totalTicketsSold ?? 0;
   const revenue = Math.round((stats.totalRevenue ?? 0) / 100);
@@ -154,7 +136,7 @@ function OrganizerEventCard({ event }: { event: OrganizerEvent }) {
           </div>
         </div>
 
-        <div className="mt-4 grid grid-cols-2 gap-2">
+       <div className="mt-4 grid grid-cols-2 gap-2">
           <Button asChild variant="outline" size="sm">
             <Link
               to="/organizer/events/$id/analytics"
@@ -171,6 +153,26 @@ function OrganizerEventCard({ event }: { event: OrganizerEvent }) {
               Attendees
             </Link>
           </Button>
+          {isPublished && (
+            <Button
+              variant="outline"
+              size="sm"
+              className="border-amber-300 text-amber-700 hover:bg-amber-50"
+              onClick={() => onUnpublish(event._id)}
+            >
+              Unpublish
+            </Button>
+          )}
+          {sold === 0 && (
+            <Button
+              variant="outline"
+              size="sm"
+              className="border-ember/30 text-ember hover:bg-ember/5"
+              onClick={() => onDelete(event._id)}
+            >
+              Delete
+            </Button>
+          )}
         </div>
       </div>
     </article>
