@@ -52,7 +52,7 @@ function MyEventsPage() {
     }
   }
 
-  async function handleDelete(id: string) {
+ async function handleDelete(id: string) {
     if (!confirm("Permanently delete this event? This cannot be undone.")) return;
     try {
       await apiFetch(`/api/events/${id}`, { method: "DELETE" });
@@ -62,6 +62,60 @@ function MyEventsPage() {
       toast.error((err as { message?: string })?.message ?? "Failed to delete.");
     }
   }
+
+  return (
+    <div className="flex flex-col gap-6">
+      <div className="flex items-center justify-between gap-4">
+        <h1 className="font-display text-3xl text-ink sm:text-4xl">My Events</h1>
+        <Button asChild>
+          <Link to="/organizer/create" className="gap-2">
+            <Plus className="h-4 w-4" /> Create Event
+          </Link>
+        </Button>
+      </div>
+
+      {loading && (
+        <div className="grid gap-5 md:grid-cols-2">
+          <SkeletonCard />
+          <SkeletonCard />
+        </div>
+      )}
+
+      {!loading && error && (
+        <div className="rounded-2xl border border-border-warm bg-surface p-8 text-center text-sm text-muted-ink">
+          We couldn't load your events. Please try again.
+        </div>
+      )}
+
+      {!loading && !error && events && events.length === 0 && (
+        <div className="flex flex-col items-center gap-3 rounded-2xl border border-border-warm bg-surface px-6 py-16 text-center">
+          <Calendar className="h-10 w-10 text-muted-ink" strokeWidth={1.5} />
+          <p className="font-display text-2xl text-ink">No events yet</p>
+          <p className="max-w-sm text-sm text-muted-ink">
+            Create your first event to start selling tickets.
+          </p>
+          <Button asChild className="mt-2">
+            <Link to="/organizer/create" className="gap-2">
+              <Plus className="h-4 w-4" /> Create Event
+            </Link>
+          </Button>
+        </div>
+      )}
+
+      {!loading && !error && events && events.length > 0 && (
+        <div className="grid gap-5 md:grid-cols-2">
+          {events.map((ev) => (
+            <OrganizerEventCard
+              key={ev._id}
+              event={ev}
+              onUnpublish={handleUnpublish}
+              onDelete={handleDelete}
+            />
+          ))}
+        </div>
+      )}
+    </div>
+  );
 }
 
 function OrganizerEventCard({
