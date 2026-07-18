@@ -7,8 +7,7 @@ export function RequireAuth({
   role,
 }: {
   children: ReactNode;
-  role?: "buyer" | "organizer";
-}) {
+role?: "buyer" | "organizer" | "admin";}) {
   const { isAuthenticated, isLoading, user } = useAuth();
   const navigate = useNavigate();
   const pathname = useRouterState({ select: (s) => s.location.pathname });
