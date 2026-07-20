@@ -26,7 +26,6 @@ type EventType = "paid" | "invitation";
 type Tier = { name: string; description: string; price: string; qty: string };
 
 const CATEGORIES = [
-  "concert",
   "conference",
   "workshop",
   "wedding",

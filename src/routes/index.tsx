@@ -3,11 +3,9 @@ import { Button } from "@/components/ui/button";
 import { TicketCard } from "@/components/TicketCard";
 import {
   Heart,
-  Music,
   Mic,
   Baby,
   GraduationCap,
-  PartyPopper,
   Users,
   BookOpen,
 } from "lucide-react";
@@ -31,13 +29,13 @@ export const Route = createFileRoute("/")({
 
 const categories = [
   { label: "Weddings & Walimah", icon: Heart },
-  { label: "Concerts & Shows", icon: Music },
   { label: "Conferences & Summits", icon: Mic },
   { label: "Naming Ceremonies", icon: Baby },
   { label: "Graduations", icon: GraduationCap },
-  { label: "Comedy & Nightlife", icon: PartyPopper },
-  { label: "Reunions", icon: Users },
   { label: "Religious Programs", icon: BookOpen },
+  { label: "Reunions", icon: Users },
+  { label: "Exhibitions", icon: Users },
+  { label: "Workshops", icon: BookOpen },
 ];
 
 function Home() {
@@ -89,12 +87,12 @@ function Home() {
             {/* Front card */}
             <div className="absolute right-0 top-0 w-[85%] rotate-[3deg] md:right-2">
               <TicketCard
-                title="Davido Live in Lagos"
-                date="SAT · 15 MAR 2026 · 8:00 PM"
-                city="Lagos"
-                type="paid"
-                price="₦25,000"
-              />
+  title="Lagos Tech Summit 2026"
+  date="SUN · 20 SEP 2026 · 10:00 AM"
+  city="Lagos"
+  type="paid"
+  price="₦15,000"
+/>
             </div>
           </div>
         </div>
@@ -113,8 +111,7 @@ function Home() {
               steps={[
                 {
                   title: "Browse & Pick",
-                  body: "Find concerts, shows, and conferences near you.",
-                },
+body: "Find conferences, exhibitions, and community events near you.",                },
                 {
                   title: "Pay Securely",
                   body: "Card or bank transfer via Paystack, fee shown upfront.",
