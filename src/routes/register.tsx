@@ -49,6 +49,12 @@ function RegisterPage() {
     return e;
   }
 
+  // Validate a single field on blur so leaving one field never surfaces
+  // errors on fields the user hasn't interacted with yet.
+  function validateField(field: keyof Errors) {
+    setErrors((p) => ({ ...p, [field]: validate()[field] }));
+  }
+
   async function onSubmit(ev: React.FormEvent) {
     ev.preventDefault();
     const v = validate();
@@ -72,7 +78,8 @@ function RegisterPage() {
       }
       const data = await res.json();
       login(data.token, data.user);
-      const redirect = search.redirect || (data.user.role === "organizer" ? "/organizer" : "/my-tickets");
+      const redirect =
+        search.redirect || (data.user.role === "organizer" ? "/organizer" : "/my-tickets");
       navigate({ to: redirect, replace: true });
     } catch {
       setErrors({ form: "generic" });
@@ -116,7 +123,7 @@ function RegisterPage() {
               placeholder="Aisha Bello"
               value={name}
               onChange={(e) => setName(e.target.value)}
-              onBlur={() => setErrors((p) => ({ ...p, ...validate() }))}
+              onBlur={() => validateField("name")}
             />
           </Field>
 
@@ -127,7 +134,7 @@ function RegisterPage() {
               autoComplete="email"
               value={email}
               onChange={(e) => setEmail(e.target.value)}
-              onBlur={() => setErrors((p) => ({ ...p, ...validate() }))}
+              onBlur={() => validateField("email")}
             />
           </Field>
 
@@ -139,7 +146,7 @@ function RegisterPage() {
                 autoComplete="new-password"
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
-                onBlur={() => setErrors((p) => ({ ...p, ...validate() }))}
+                onBlur={() => validateField("password")}
                 className="pr-10"
               />
               <PwToggle show={showPw} onClick={() => setShowPw((v) => !v)} />
@@ -153,7 +160,7 @@ function RegisterPage() {
                 autoComplete="new-password"
                 value={confirm}
                 onChange={(e) => setConfirm(e.target.value)}
-                onBlur={() => setErrors((p) => ({ ...p, ...validate() }))}
+                onBlur={() => validateField("confirm")}
                 className="pr-10"
               />
               <PwToggle show={showConfirm} onClick={() => setShowConfirm((v) => !v)} />
