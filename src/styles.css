@@ -87,6 +87,13 @@
     border-color: var(--color-border);
   }
 
+  /* Tailwind v4 no longer sets cursor: pointer on buttons — restore it so
+     every clickable control signals interactivity. */
+  button:not(:disabled),
+  [role="button"]:not(:disabled) {
+    cursor: pointer;
+  }
+
   html, body {
     background-color: var(--color-paper);
     color: var(--color-charcoal);
