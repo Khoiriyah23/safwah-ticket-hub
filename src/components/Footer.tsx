@@ -3,7 +3,7 @@ import { Ticket, Mail, Instagram, Twitter } from "lucide-react";
 
 export function Footer() {
   return (
-    <footer className="mt-24 bg-ink text-paper">
+    <footer className="mt-auto bg-ink text-paper">
       <div className="mx-auto max-w-7xl px-4 py-16 sm:px-6 lg:px-8">
         <div className="grid gap-12 md:grid-cols-3">
           <div>
