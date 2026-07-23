@@ -4,6 +4,7 @@ import { CheckCircle2, XCircle, Loader2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { apiFetch, formatEventDate } from "@/lib/api";
 import { useAuth } from "@/lib/auth";
+import { RequireAuth } from "@/components/RequireAuth";
 
 type TicketItem = {
   _id?: string;
@@ -27,7 +28,11 @@ export const Route = createFileRoute("/payment/verify")({
     status: (search.status as string | undefined) ?? undefined,
   }),
   head: () => ({ meta: [{ title: "Verifying Payment · Safwah" }] }),
-  component: PaymentVerify,
+  component: () => (
+    <RequireAuth>
+      <PaymentVerify />
+    </RequireAuth>
+  ),
 });
 
 type State =
@@ -73,10 +78,7 @@ function PaymentVerify() {
     const findMatch = (list: TicketItem[]) =>
       list.find((t) => {
         const r =
-          t.paystackReference ??
-          t.reference ??
-          t.order?.paystackReference ??
-          t.order?.reference;
+          t.paystackReference ?? t.reference ?? t.order?.paystackReference ?? t.order?.reference;
         return r === reference;
       });
 
@@ -141,9 +143,7 @@ function PaymentVerify() {
             ? "Verifying your payment..."
             : "Payment received, generating your tickets..."}
         </h1>
-        <p className="mt-2 text-sm text-muted-ink">
-          This should only take a moment.
-        </p>
+        <p className="mt-2 text-sm text-muted-ink">This should only take a moment.</p>
       </Wrapper>
     );
   }
@@ -171,10 +171,7 @@ function PaymentVerify() {
         <p className="mt-2 max-w-md text-sm text-muted-ink">
           Your held tickets have been released. You can try again.
         </p>
-        <Button
-          onClick={() => navigate({ to: "/events" })}
-          className="mt-6 h-12 px-6 text-base"
-        >
+        <Button onClick={() => navigate({ to: "/events" })} className="mt-6 h-12 px-6 text-base">
           Try Again
         </Button>
       </Wrapper>
@@ -184,9 +181,7 @@ function PaymentVerify() {
   // success
   const first = state.tickets[0];
   const eventTitle = first?.event?.title ?? "Your event";
-  const eventDate = first?.event?.startDate
-    ? formatEventDate(first.event.startDate)
-    : "";
+  const eventDate = first?.event?.startDate ? formatEventDate(first.event.startDate) : "";
   const count = state.tickets.length;
   return (
     <Wrapper>
