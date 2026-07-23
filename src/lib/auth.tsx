@@ -2,6 +2,7 @@ import { createContext, useContext, useEffect, useState, type ReactNode } from "
 
 export const API_BASE = "https://server.safwahtickets.com";
 const TOKEN_KEY = "safwah_token";
+const USER_KEY = "safwah_user";
 
 export type User = {
   id: string;
@@ -24,21 +25,38 @@ type AuthContextValue = {
 
 const AuthContext = createContext<AuthContextValue | undefined>(undefined);
 
+function readStoredToken(): string | null {
+  if (typeof window === "undefined") return null;
+  try {
+    return window.localStorage.getItem(TOKEN_KEY);
+  } catch {
+    return null;
+  }
+}
+
+function readStoredUser(): User | null {
+  if (typeof window === "undefined") return null;
+  try {
+    const raw = window.localStorage.getItem(USER_KEY);
+    return raw ? (JSON.parse(raw) as User) : null;
+  } catch {
+    return null;
+  }
+}
+
 export function AuthProvider({ children }: { children: ReactNode }) {
-  const [user, setUser] = useState<User | null>(null);
-  const [token, setToken] = useState<string | null>(null);
-  const [isLoading, setIsLoading] = useState(true);
+  // Initialize synchronously from localStorage so the first paint already
+  // reflects the signed-in state — no spinner flash or header flicker while
+  // the session is re-validated in the background.
+  const [token, setToken] = useState<string | null>(readStoredToken);
+  const [user, setUser] = useState<User | null>(() =>
+    readStoredToken() ? readStoredUser() : null,
+  );
+  const [isLoading, setIsLoading] = useState(() => !!readStoredToken() && !readStoredUser());
 
   useEffect(() => {
-    if (typeof window === "undefined") {
-      setIsLoading(false);
-      return;
-    }
-    const stored = window.localStorage.getItem(TOKEN_KEY);
-    if (!stored) {
-      setIsLoading(false);
-      return;
-    }
+    const stored = readStoredToken();
+    if (!stored) return;
     let cancelled = false;
     (async () => {
       try {
@@ -52,10 +70,14 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         if (!cancelled) {
           setToken(stored);
           setUser(u);
+          window.localStorage.setItem(USER_KEY, JSON.stringify(u));
         }
       } catch {
         if (!cancelled) {
           window.localStorage.removeItem(TOKEN_KEY);
+          window.localStorage.removeItem(USER_KEY);
+          setToken(null);
+          setUser(null);
         }
       } finally {
         if (!cancelled) setIsLoading(false);
@@ -68,12 +90,14 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
   const login = (t: string, u: User) => {
     window.localStorage.setItem(TOKEN_KEY, t);
+    window.localStorage.setItem(USER_KEY, JSON.stringify(u));
     setToken(t);
     setUser(u);
   };
 
   const logout = () => {
     window.localStorage.removeItem(TOKEN_KEY);
+    window.localStorage.removeItem(USER_KEY);
     setToken(null);
     setUser(null);
   };
