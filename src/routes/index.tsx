@@ -28,14 +28,14 @@ export const Route = createFileRoute("/")({
 
 
 const categories = [
-  { label: "Weddings & Walimah", icon: Heart },
-  { label: "Conferences & Summits", icon: Mic },
-  { label: "Naming Ceremonies", icon: Baby },
-  { label: "Graduations", icon: GraduationCap },
-  { label: "Religious Programs", icon: BookOpen },
-  { label: "Reunions", icon: Users },
-  { label: "Exhibitions", icon: Users },
-  { label: "Workshops", icon: BookOpen },
+  { label: "Weddings & Walimah", value: "wedding", icon: Heart },
+  { label: "Conferences & Summits", value: "conference", icon: Mic },
+  { label: "Naming Ceremonies", value: "naming", icon: Baby },
+  { label: "Graduations", value: "graduation", icon: GraduationCap },
+  { label: "Religious Programs", value: "religious", icon: BookOpen },
+  { label: "Reunions", value: "reunion", icon: Users },
+  { label: "Exhibitions", value: "exhibition", icon: Users },
+  { label: "Workshops", value: "workshop", icon: BookOpen },
 ];
 
 function Home() {
@@ -192,10 +192,11 @@ body: "Find conferences, exhibitions, and community events near you.",          
             Find Your Kind of Event
           </h2>
           <div className="flex flex-wrap gap-3">
-            {categories.map(({ label, icon: Icon }) => (
+            {categories.map(({ label, value, icon: Icon }) => (
               <Link
                 key={label}
                 to="/events"
+                search={{ category: value }}
                 className="group inline-flex items-center gap-2 rounded-xl border border-border-warm bg-surface px-4 py-3 text-sm text-ink shadow-sm transition-all hover:-translate-y-0.5 hover:border-ember hover:shadow-md"
               >
                 <Icon className="h-4 w-4 text-muted-ink transition-colors group-hover:text-ember" />

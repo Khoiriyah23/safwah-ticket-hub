@@ -30,7 +30,12 @@ import {
   type ListEventsResponse,
 } from "@/lib/api";
 
+type EventsSearch = { category?: string };
+
 export const Route = createFileRoute("/events/")({
+  validateSearch: (s: Record<string, unknown>): EventsSearch => ({
+    category: typeof s.category === "string" && s.category ? s.category : undefined,
+  }),
   head: () => ({
     meta: [
       { title: "Browse Events · Safwah Ticketing" },
@@ -55,6 +60,8 @@ const CATEGORIES: { label: string; value: string }[] = [
   { label: "Comedy & Nightlife", value: "comedy" },
   { label: "Reunions", value: "reunion" },
   { label: "Religious Programs", value: "religious" },
+  { label: "Exhibitions", value: "exhibition" },
+  { label: "Workshops", value: "workshop" },
 ];
 
 const CITIES = ["Lagos", "Abuja", "Port Harcourt", "Ibadan", "Kano", "Enugu"];
@@ -103,8 +110,11 @@ function dateRange(kind: string): { start?: string; end?: string } {
 }
 
 function BrowseEvents() {
+  const { category: categoryParam } = Route.useSearch();
   const [eventType, setEventType] = useState<EventType>("all");
-  const [categories, setCategories] = useState<string[]>([]); // values
+  const [categories, setCategories] = useState<string[]>(
+    categoryParam ? [categoryParam] : [],
+  ); // values
   const [cities, setCities] = useState<string[]>([]);
   const [dateFilter, setDateFilter] = useState("any");
   const [search, setSearch] = useState("");
@@ -125,6 +135,15 @@ function BrowseEvents() {
     const t = setTimeout(() => setDebouncedSearch(search), 400);
     return () => clearTimeout(t);
   }, [search]);
+
+  // Apply a ?category= deep link (e.g. from the home page chips) if it
+  // changes while this page is already mounted.
+  useEffect(() => {
+    if (!categoryParam) return;
+    setCategories((prev) =>
+      prev.length === 1 && prev[0] === categoryParam ? prev : [categoryParam],
+    );
+  }, [categoryParam]);
 
   // Reset page when filters change
   const filterSig = `${eventType}|${categories.join(",")}|${cities.join(",")}|${dateFilter}|${debouncedSearch}`;
