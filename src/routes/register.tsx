@@ -40,19 +40,38 @@ function RegisterPage() {
   const [errors, setErrors] = useState<Errors>({});
   const [loading, setLoading] = useState(false);
 
-  function validate(): Errors {
+  type Values = { name: string; email: string; password: string; confirm: string };
+
+  function validateValues(v: Values): Errors {
     const e: Errors = {};
-    if (name.trim().length < 2) e.name = "Please enter your full name.";
-    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) e.email = "Enter a valid email address.";
-    if (password.length < 8) e.password = "Password must be at least 8 characters.";
-    if (confirm !== password) e.confirm = "Passwords don't match.";
+    if (v.name.trim().length < 2) e.name = "Please enter your full name.";
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v.email)) e.email = "Enter a valid email address.";
+    if (v.password.length < 8) e.password = "Password must be at least 8 characters.";
+    if (v.confirm !== v.password) e.confirm = "Passwords don't match.";
     return e;
+  }
+
+  function validate(): Errors {
+    return validateValues({ name, email, password, confirm });
   }
 
   // Validate a single field on blur so leaving one field never surfaces
   // errors on fields the user hasn't interacted with yet.
   function validateField(field: keyof Errors) {
     setErrors((p) => ({ ...p, [field]: validate()[field] }));
+  }
+
+  // As the user types, re-check only fields already showing an error so a
+  // corrected value clears its message immediately instead of on submit.
+  function refreshErrors(next: Partial<Values>) {
+    const fresh = validateValues({ name, email, password, confirm, ...next });
+    setErrors((p) => {
+      const updated: Errors = { ...p };
+      for (const k of ["name", "email", "password", "confirm"] as const) {
+        if (updated[k]) updated[k] = fresh[k];
+      }
+      return updated;
+    });
   }
 
   async function onSubmit(ev: React.FormEvent) {
@@ -122,7 +141,10 @@ function RegisterPage() {
               type="text"
               placeholder="Aisha Bello"
               value={name}
-              onChange={(e) => setName(e.target.value)}
+              onChange={(e) => {
+                setName(e.target.value);
+                refreshErrors({ name: e.target.value });
+              }}
               onBlur={() => validateField("name")}
             />
           </Field>
@@ -133,7 +155,10 @@ function RegisterPage() {
               placeholder="you@example.com"
               autoComplete="email"
               value={email}
-              onChange={(e) => setEmail(e.target.value)}
+              onChange={(e) => {
+                setEmail(e.target.value);
+                refreshErrors({ email: e.target.value });
+              }}
               onBlur={() => validateField("email")}
             />
           </Field>
@@ -145,7 +170,10 @@ function RegisterPage() {
                 placeholder="Min. 8 characters"
                 autoComplete="new-password"
                 value={password}
-                onChange={(e) => setPassword(e.target.value)}
+                onChange={(e) => {
+                  setPassword(e.target.value);
+                  refreshErrors({ password: e.target.value });
+                }}
                 onBlur={() => validateField("password")}
                 className="pr-10"
               />
@@ -159,7 +187,10 @@ function RegisterPage() {
                 type={showConfirm ? "text" : "password"}
                 autoComplete="new-password"
                 value={confirm}
-                onChange={(e) => setConfirm(e.target.value)}
+                onChange={(e) => {
+                  setConfirm(e.target.value);
+                  refreshErrors({ confirm: e.target.value });
+                }}
                 onBlur={() => validateField("confirm")}
                 className="pr-10"
               />
