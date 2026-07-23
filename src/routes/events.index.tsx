@@ -51,17 +51,17 @@ export const Route = createFileRoute("/events/")({
 
 type EventType = "all" | "paid" | "invitation";
 
+// Mirrors the backend EventCategory enum — filtering by any other value can
+// never match an event.
 const CATEGORIES: { label: string; value: string }[] = [
   { label: "Weddings & Walimah", value: "wedding" },
   { label: "Concerts & Shows", value: "concert" },
   { label: "Conferences & Summits", value: "conference" },
-  { label: "Naming Ceremonies", value: "naming" },
-  { label: "Graduations", value: "graduation" },
-  { label: "Comedy & Nightlife", value: "comedy" },
-  { label: "Reunions", value: "reunion" },
-  { label: "Religious Programs", value: "religious" },
-  { label: "Exhibitions", value: "exhibition" },
   { label: "Workshops", value: "workshop" },
+  { label: "Religious Programs", value: "religious" },
+  { label: "Sports & Fitness", value: "sports" },
+  { label: "Exhibitions", value: "exhibition" },
+  { label: "Other", value: "other" },
 ];
 
 const CITIES = ["Lagos", "Abuja", "Port Harcourt", "Ibadan", "Kano", "Enugu"];

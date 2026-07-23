@@ -27,13 +27,17 @@ export const Route = createFileRoute("/")({
 });
 
 
+// Values must be real backend EventCategory values or the events page will
+// filter on a category no event can have. Naming ceremonies, graduations and
+// reunions have no dedicated backend category — organizers create them under
+// "other", so those chips filter by "other".
 const categories = [
   { label: "Weddings & Walimah", value: "wedding", icon: Heart },
   { label: "Conferences & Summits", value: "conference", icon: Mic },
-  { label: "Naming Ceremonies", value: "naming", icon: Baby },
-  { label: "Graduations", value: "graduation", icon: GraduationCap },
+  { label: "Naming Ceremonies", value: "other", icon: Baby },
+  { label: "Graduations", value: "other", icon: GraduationCap },
   { label: "Religious Programs", value: "religious", icon: BookOpen },
-  { label: "Reunions", value: "reunion", icon: Users },
+  { label: "Reunions", value: "other", icon: Users },
   { label: "Exhibitions", value: "exhibition", icon: Users },
   { label: "Workshops", value: "workshop", icon: BookOpen },
 ];
