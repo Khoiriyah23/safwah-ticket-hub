@@ -63,22 +63,29 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         const res = await fetch(`${API_BASE}/api/auth/me`, {
           headers: { Authorization: `Bearer ${stored}` },
         });
-        if (!res.ok) throw new Error("invalid");
+        if (res.status === 401 || res.status === 403) {
+          // The server rejected the token — the session really is over.
+          if (!cancelled) {
+            window.localStorage.removeItem(TOKEN_KEY);
+            window.localStorage.removeItem(USER_KEY);
+            setToken(null);
+            setUser(null);
+          }
+          return;
+        }
+        // Transient server errors keep the stored session.
+        if (!res.ok) return;
         const data = await res.json();
         const u: User = data.user;
-        if (!u) throw new Error("invalid");
+        if (!u) return;
         if (!cancelled) {
           setToken(stored);
           setUser(u);
           window.localStorage.setItem(USER_KEY, JSON.stringify(u));
         }
       } catch {
-        if (!cancelled) {
-          window.localStorage.removeItem(TOKEN_KEY);
-          window.localStorage.removeItem(USER_KEY);
-          setToken(null);
-          setUser(null);
-        }
+        // Network failure (offline, flaky connection, mid-redirect hiccup) —
+        // keep the stored session instead of logging the user out.
       } finally {
         if (!cancelled) setIsLoading(false);
       }
