@@ -11,8 +11,10 @@ type TicketItem = {
   ticketCode?: string;
   paystackReference?: string;
   reference?: string;
-  order?: { paystackReference?: string; reference?: string; _id?: string };
-  event?: { title?: string; startDate?: string };
+  // The API returns `order` as the raw ObjectId string (unpopulated)
+  order?: string | { paystackReference?: string; reference?: string; _id?: string } | null;
+  event?: string | { title?: string; startDate?: string };
+  eventSnapshot?: { title?: string; startDate?: string };
 };
 
 type MyTicketsResp = {
@@ -51,15 +53,20 @@ function PaymentVerify() {
 
   const urlRef = search.reference ?? search.trxref;
   let storedRef: string | null = null;
+  let storedOrderId: string | null = null;
   try {
     storedRef =
       typeof window !== "undefined"
         ? window.localStorage.getItem("safwah_pending_reference")
         : null;
+    storedOrderId =
+      typeof window !== "undefined" ? window.localStorage.getItem("safwah_pending_order_id") : null;
   } catch {
     storedRef = null;
+    storedOrderId = null;
   }
   const reference = urlRef ?? storedRef ?? "";
+  const orderId = storedOrderId ?? "";
 
   useEffect(() => {
     cancelledRef.current = false;
@@ -69,34 +76,31 @@ function PaymentVerify() {
       return;
     }
     if (!isAuthenticated) return;
-    if (!reference) {
+    if (!reference && !orderId) {
       setState({ kind: "cancelled" });
       return;
     }
 
     const maxAttempts = 5;
-    const findMatch = (list: TicketItem[]) =>
-      list.find((t) => {
-        const r =
-          t.paystackReference ?? t.reference ?? t.order?.paystackReference ?? t.order?.reference;
-        return r === reference;
-      });
+    // Tickets from /api/tickets/my-tickets carry no Paystack reference and
+    // their `order` field is the raw order id, so match on either the
+    // reference (if the API ever populates it) or the pending order id.
+    const matchesPending = (t: TicketItem) => {
+      const order = typeof t.order === "object" ? t.order : undefined;
+      const r = t.paystackReference ?? t.reference ?? order?.paystackReference ?? order?.reference;
+      if (r && r === reference) return true;
+      const tOrderId = typeof t.order === "string" ? t.order : order?._id;
+      return !!orderId && tOrderId === orderId;
+    };
 
     const run = async (attempt: number) => {
       try {
         const resp = await apiFetch<MyTicketsResp>("/api/tickets/my-tickets");
         const list = resp.tickets ?? resp.data ?? [];
         if (cancelledRef.current) return;
-        const match = findMatch(list);
+        const match = list.find(matchesPending);
         if (match) {
-          const related = list.filter((t) => {
-            const r =
-              t.paystackReference ??
-              t.reference ??
-              t.order?.paystackReference ??
-              t.order?.reference;
-            return r === reference;
-          });
+          const related = list.filter(matchesPending);
           try {
             window.localStorage.removeItem("safwah_pending_reference");
             window.localStorage.removeItem("safwah_pending_order_id");
@@ -132,7 +136,7 @@ function PaymentVerify() {
     return () => {
       cancelledRef.current = true;
     };
-  }, [reference, isAuthenticated, search.status]);
+  }, [reference, orderId, isAuthenticated, search.status]);
 
   if (state.kind === "verifying" || state.kind === "processing") {
     return (
@@ -178,10 +182,13 @@ function PaymentVerify() {
     );
   }
 
-  // success
+  // success — event details live in the ticket's eventSnapshot (the `event`
+  // field itself is just the event id)
   const first = state.tickets[0];
-  const eventTitle = first?.event?.title ?? "Your event";
-  const eventDate = first?.event?.startDate ? formatEventDate(first.event.startDate) : "";
+  const firstEvent = typeof first?.event === "object" ? first.event : undefined;
+  const eventTitle = first?.eventSnapshot?.title ?? firstEvent?.title ?? "Your event";
+  const eventStartDate = first?.eventSnapshot?.startDate ?? firstEvent?.startDate;
+  const eventDate = eventStartDate ? formatEventDate(eventStartDate) : "";
   const count = state.tickets.length;
   return (
     <Wrapper>
