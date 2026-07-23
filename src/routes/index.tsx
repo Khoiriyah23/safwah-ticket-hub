@@ -99,7 +99,7 @@ function Home() {
       </section>
 
       {/* SECTION 2 — HOW IT WORKS */}
-      <section className="border-y border-border-warm bg-surface">
+      <section id="how-it-works" className="scroll-mt-16 border-y border-border-warm bg-surface">
         <div className="mx-auto w-full max-w-7xl px-6 py-16 md:py-20">
           <h2 className="mb-12 font-display text-3xl text-ink md:text-4xl">
             How it works
