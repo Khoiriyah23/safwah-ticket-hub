@@ -1,4 +1,4 @@
-export const API_BASE = "http://localhost:5000";
+export const API_BASE = "https://server.safwahtickets.com";
 
 const TOKEN_KEY = "safwah_token";
 
