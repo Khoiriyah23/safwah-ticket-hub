@@ -52,6 +52,15 @@ function MyEventsPage() {
     }
   }
 
+    async function handlePublish(id: string) {
+    try {
+      await apiFetch(`/api/events/${id}/publish`, { method: "PATCH" });
+      toast.success("Event published.");
+      setEvents((prev) => prev ? prev.map((e) => e._id === id ? { ...e, status: "published" } : e) : prev);
+    } catch (err) {
+      toast.error((err as { message?: string })?.message ?? "Failed to publish.");
+    }
+  }
  async function handleDelete(id: string) {
     if (!confirm("Permanently delete this event? This cannot be undone.")) return;
     try {
@@ -105,9 +114,10 @@ function MyEventsPage() {
       {!loading && !error && events && events.length > 0 && (
         <div className="grid gap-5 md:grid-cols-2">
           {events.map((ev) => (
-            <OrganizerEventCard
+           <OrganizerEventCard
               key={ev._id}
               event={ev}
+              onPublish={handlePublish}
               onUnpublish={handleUnpublish}
               onDelete={handleDelete}
             />
@@ -120,10 +130,12 @@ function MyEventsPage() {
 
 function OrganizerEventCard({
   event,
+  onPublish,
   onUnpublish,
   onDelete,
 }: {
   event: OrganizerEvent;
+  onPublish: (id: string) => void;
   onUnpublish: (id: string) => void;
   onDelete: (id: string) => void;
 }) {
@@ -207,6 +219,16 @@ function OrganizerEventCard({
               Attendees
             </Link>
           </Button>
+          {!isPublished && (
+            <Button
+              variant="outline"
+              size="sm"
+              className="border-sage/40 text-sage hover:bg-sage/5"
+              onClick={() => onPublish(event._id)}
+            >
+              Publish
+            </Button>
+          )}
           {isPublished && (
             <Button
               variant="outline"
