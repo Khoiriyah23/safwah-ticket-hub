@@ -1,7 +1,7 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useEffect, useRef, useState } from "react";
 import { Link } from "@tanstack/react-router";
-import { Html5QrcodeScanner } from "html5-qrcode";
+import { Html5Qrcode } from "html5-qrcode";
 import { CheckCircle, XCircle, AlertTriangle, Camera, Loader2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -20,6 +20,8 @@ type OverlayState =
 
 type AnalyticsSummary = { checkedInCount: number; totalIssued: number };
 
+const READER_ELEMENT_ID = "qr-reader";
+
 function ScannerPage() {
   const { eventId } = Route.useParams();
   const [eventTitle, setEventTitle] = useState<string>("");
@@ -27,24 +29,26 @@ function ScannerPage() {
   const [manualCode, setManualCode] = useState("");
   const [manualOpen, setManualOpen] = useState(false);
   const [analytics, setAnalytics] = useState<AnalyticsSummary | null>(null);
-  const [cameraError, setCameraError] = useState(false);
-  const scannerRef = useRef<Html5QrcodeScanner | null>(null);
+  const [cameraState, setCameraState] = useState<"idle" | "starting" | "running" | "error">("idle");
+  const [cameraErrorMessage, setCameraErrorMessage] = useState("");
+  const html5QrcodeRef = useRef<Html5Qrcode | null>(null);
   const processingRef = useRef(false);
 
-  // Fetch event title
   useEffect(() => {
     apiFetch<{ event: { title: string } }>(
       `/api/organizers/events/${eventId}/analytics`
     )
-      .then((d) => {
-        setEventTitle(d.event.title);
-        setAnalytics({
-          checkedInCount: 0,
-          totalIssued: 0,
-        });
-      })
+      .then((d) => setEventTitle(d.event.title))
       .catch(() => {});
     fetchAnalytics();
+
+    // Clean up the camera stream if the user navigates away
+    return () => {
+      html5QrcodeRef.current
+        ?.stop()
+        .then(() => html5QrcodeRef.current?.clear())
+        .catch(() => {});
+    };
   }, [eventId]);
 
   function fetchAnalytics() {
@@ -60,30 +64,37 @@ function ScannerPage() {
       .catch(() => {});
   }
 
-  // Start scanner
-  useEffect(() => {
-    const scanner = new Html5QrcodeScanner(
-      "qr-reader",
-      { fps: 10, qrbox: { width: 280, height: 280 } },
-      false
-    );
+  async function startScanning() {
+    setCameraState("starting");
+    setCameraErrorMessage("");
 
-    scanner.render(
-      (decodedText) => {
-        if (processingRef.current) return;
-        handleCheckIn(decodedText.trim());
-      },
-      () => {
-        setCameraError(true);
-      }
-    );
+    const html5Qrcode = new Html5Qrcode(READER_ELEMENT_ID);
+    html5QrcodeRef.current = html5Qrcode;
 
-    scannerRef.current = scanner;
-
-    return () => {
-      scanner.clear().catch(() => {});
-    };
-  }, []);
+    try {
+      await html5Qrcode.start(
+        { facingMode: "environment" }, // rear camera on phones
+        { fps: 10, qrbox: { width: 280, height: 280 } },
+        (decodedText) => {
+          if (processingRef.current) return;
+          handleCheckIn(decodedText.trim());
+        },
+        () => {
+          // Routine "no QR code found in this frame" — fires constantly
+          // during normal scanning. Not an error, so we deliberately
+          // ignore it here rather than treating it as a camera failure.
+        }
+      );
+      setCameraState("running");
+    } catch (err) {
+      const message =
+        err instanceof Error
+          ? err.message
+          : "Could not access the camera. Please check your browser's camera permissions.";
+      setCameraErrorMessage(message);
+      setCameraState("error");
+    }
+  }
 
   async function handleCheckIn(ticketCode: string) {
     if (processingRef.current) return;
@@ -91,28 +102,28 @@ function ScannerPage() {
     setOverlay({ type: "loading" });
 
     try {
-     const res = await apiFetch<{
-  success: boolean;
-  ticket?: {
-    buyerSnapshot: { fullName: string };
-    tierSnapshot: { name: string };
-    eventSnapshot: { title: string };
-  };
-}>("/api/tickets/check-in", {
-  method: "POST",
-  body: JSON.stringify({ ticketCode, eventId }),
-});
+      const res = await apiFetch<{
+        success: boolean;
+        ticket?: {
+          buyerSnapshot: { fullName: string };
+          tierSnapshot: { name: string };
+          eventSnapshot: { title: string };
+        };
+      }>("/api/tickets/check-in", {
+        method: "POST",
+        body: JSON.stringify({ ticketCode, eventId }),
+      });
 
-if (res.ticket) {
-  setOverlay({
-    type: "success",
-    name: res.ticket.buyerSnapshot?.fullName ?? "Guest",
-    tier: res.ticket.tierSnapshot?.name ?? "",
-    event: res.ticket.eventSnapshot?.title ?? "",
-  });
-} else {
-  setOverlay({ type: "already", checkedInAt: null });
-}
+      if (res.ticket) {
+        setOverlay({
+          type: "success",
+          name: res.ticket.buyerSnapshot?.fullName ?? "Guest",
+          tier: res.ticket.tierSnapshot?.name ?? "",
+          event: res.ticket.eventSnapshot?.title ?? "",
+        });
+      } else {
+        setOverlay({ type: "already", checkedInAt: null });
+      }
       fetchAnalytics();
     } catch (err) {
       const msg = (err as { message?: string })?.message ?? "";
@@ -123,7 +134,6 @@ if (res.ticket) {
       }
     }
 
-    // Auto dismiss after 3 seconds
     setTimeout(() => {
       setOverlay({ type: "idle" });
       processingRef.current = false;
@@ -144,7 +154,6 @@ if (res.ticket) {
 
   return (
     <div className="flex min-h-[100dvh] flex-col bg-ink text-paper">
-      {/* Top bar */}
       <div className="flex flex-col items-center px-4 pt-6 pb-2 text-center">
         <Link
           to="/organizer"
@@ -160,54 +169,76 @@ if (res.ticket) {
         )}
       </div>
 
-      {/* Camera viewfinder */}
       <div className="flex flex-1 flex-col items-center justify-center px-4 gap-6">
-        {cameraError ? (
+        {cameraState === "idle" && (
+          <div className="flex flex-col items-center gap-3 text-center">
+            <Camera className="h-12 w-12 text-muted-ink" />
+            <p className="font-display text-lg text-paper">Ready to scan</p>
+            <p className="text-sm text-muted-ink max-w-xs">
+              Tap below to start the camera and begin checking in guests.
+            </p>
+            <Button
+              onClick={startScanning}
+              className="bg-ember text-white hover:bg-ember/90"
+            >
+              Start Scanning
+            </Button>
+          </div>
+        )}
+
+        {cameraState === "starting" && (
+          <div className="flex flex-col items-center gap-3 text-center">
+            <Loader2 className="h-10 w-10 animate-spin text-muted-ink" />
+            <p className="text-sm text-muted-ink">Requesting camera access…</p>
+          </div>
+        )}
+
+        {cameraState === "error" && (
           <div className="flex flex-col items-center gap-3 text-center">
             <Camera className="h-12 w-12 text-muted-ink" />
             <p className="font-display text-lg text-paper">Camera access required</p>
-            <p className="text-sm text-muted-ink max-w-xs">
-              Please allow camera access in your browser settings to scan tickets.
-            </p>
+            <p className="text-sm text-muted-ink max-w-xs">{cameraErrorMessage}</p>
             <Button
-              onClick={() => window.location.reload()}
+              onClick={startScanning}
               className="bg-ember text-white hover:bg-ember/90"
             >
               Try Again
             </Button>
           </div>
-        ) : (
-          <div className="relative">
-            {/* Corner brackets */}
-            <div className="absolute inset-0 z-10 pointer-events-none">
-              <div className="absolute top-0 left-0 w-8 h-8 border-t-2 border-l-2 border-white rounded-tl" />
-              <div className="absolute top-0 right-0 w-8 h-8 border-t-2 border-r-2 border-white rounded-tr" />
-              <div className="absolute bottom-0 left-0 w-8 h-8 border-b-2 border-l-2 border-white rounded-bl" />
-              <div className="absolute bottom-0 right-0 w-8 h-8 border-b-2 border-r-2 border-white rounded-br" />
-            </div>
-
-            {/* Scanning line animation */}
-            <div className="absolute inset-x-0 z-10 pointer-events-none overflow-hidden"
-              style={{ top: 0, height: "100%" }}>
-              <div
-                className="h-0.5 w-full bg-sage opacity-80"
-                style={{
-                  animation: "scanline 2s linear infinite",
-                }}
-              />
-            </div>
-
-            <div
-              id="qr-reader"
-              style={{ width: "300px" }}
-              className="rounded-xl overflow-hidden"
-            />
-          </div>
         )}
 
-        <p className="text-sm text-muted-ink">Point camera at QR code</p>
+        <div
+          className="relative"
+          style={{ display: cameraState === "running" ? "block" : "none" }}
+        >
+          <div className="absolute inset-0 z-10 pointer-events-none">
+            <div className="absolute top-0 left-0 w-8 h-8 border-t-2 border-l-2 border-white rounded-tl" />
+            <div className="absolute top-0 right-0 w-8 h-8 border-t-2 border-r-2 border-white rounded-tr" />
+            <div className="absolute bottom-0 left-0 w-8 h-8 border-b-2 border-l-2 border-white rounded-bl" />
+            <div className="absolute bottom-0 right-0 w-8 h-8 border-b-2 border-r-2 border-white rounded-br" />
+          </div>
 
-        {/* Manual entry */}
+          <div
+            className="absolute inset-x-0 z-10 pointer-events-none overflow-hidden"
+            style={{ top: 0, height: "100%" }}
+          >
+            <div
+              className="h-0.5 w-full bg-sage opacity-80"
+              style={{ animation: "scanline 2s linear infinite" }}
+            />
+          </div>
+
+          <div
+            id={READER_ELEMENT_ID}
+            style={{ width: "300px" }}
+            className="rounded-xl overflow-hidden"
+          />
+        </div>
+
+        {cameraState === "running" && (
+          <p className="text-sm text-muted-ink">Point camera at QR code</p>
+        )}
+
         <div className="w-full max-w-xs">
           <button
             onClick={() => setManualOpen((o) => !o)}
@@ -235,7 +266,6 @@ if (res.ticket) {
         </div>
       </div>
 
-      {/* Stats bar */}
       {analytics && (
         <div className="border-t border-ink/30 px-6 py-3">
           <div className="flex items-center justify-between text-xs font-mono text-muted-ink mb-1">
@@ -258,7 +288,6 @@ if (res.ticket) {
         </div>
       )}
 
-      {/* Result overlays */}
       {overlay.type !== "idle" && (
         <div
           className="fixed inset-0 z-50 flex flex-col items-center justify-center gap-4 text-center px-6"
@@ -318,12 +347,7 @@ if (res.ticket) {
         </div>
       )}
 
-      {/* Scanline CSS */}
       <style>{`
-        #qr-reader { border: none !important; background: transparent !important; }
-        #qr-reader__dashboard { display: none !important; }
-        #qr-reader__status_span { display: none !important; }
-        #qr-reader__camera_permission_button { display: none !important; }
         @keyframes scanline {
           0% { transform: translateY(0); }
           100% { transform: translateY(300px); }
