@@ -7,7 +7,7 @@ import { apiFetch, formatEventDate, naira } from "@/lib/api";
 import { toast } from "sonner";
 import { cn } from "@/lib/utils";
 
-export const Route = createFileRoute("/admin/event")({
+export const Route = createFileRoute("/admin/events")({
   head: () => ({ meta: [{ title: "Events · Admin · Safwah" }] }),
   component: AdminEventsPage,
 });

@@ -1,6 +1,6 @@
 import { createContext, useContext, useEffect, useState, type ReactNode } from "react";
 
-export const API_BASE = "https://server.safwahtickets.com";
+export const API_BASE = "http://localhost:5000";
 const TOKEN_KEY = "safwah_token";
 
 export type User = {

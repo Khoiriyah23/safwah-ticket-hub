@@ -19,7 +19,7 @@ import { Route as MyTicketsRouteImport } from './routes/my-tickets'
 import { Route as OrganizerRouteImport } from './routes/organizer'
 import { Route as RegisterRouteImport } from './routes/register'
 import { Route as AdminIndexRouteImport } from './routes/admin.index'
-import { Route as AdminEventRouteImport } from './routes/admin.event'
+import { Route as AdminEventsRouteImport } from './routes/admin.events'
 import { Route as AdminOrganizersRouteImport } from './routes/admin.organizers'
 import { Route as AdminUsersRouteImport } from './routes/admin.users'
 import { Route as EventsIndexRouteImport } from './routes/events.index'
@@ -83,9 +83,9 @@ const AdminIndexRoute = AdminIndexRouteImport.update({
   path: '/',
   getParentRoute: () => AdminRoute,
 } as any)
-const AdminEventRoute = AdminEventRouteImport.update({
-  id: '/event',
-  path: '/event',
+const AdminEventsRoute = AdminEventsRouteImport.update({
+  id: '/events',
+  path: '/events',
   getParentRoute: () => AdminRoute,
 } as any)
 const AdminOrganizersRoute = AdminOrganizersRouteImport.update({
@@ -161,7 +161,7 @@ export interface FileRoutesByFullPath {
   '/my-tickets': typeof MyTicketsRoute
   '/organizer': typeof OrganizerRouteWithChildren
   '/register': typeof RegisterRoute
-  '/admin/event': typeof AdminEventRoute
+  '/admin/events': typeof AdminEventsRoute
   '/admin/organizers': typeof AdminOrganizersRoute
   '/admin/users': typeof AdminUsersRoute
   '/events/$id': typeof EventsIdRoute
@@ -184,7 +184,7 @@ export interface FileRoutesByTo {
   '/login': typeof LoginRoute
   '/my-tickets': typeof MyTicketsRoute
   '/register': typeof RegisterRoute
-  '/admin/event': typeof AdminEventRoute
+  '/admin/events': typeof AdminEventsRoute
   '/admin/organizers': typeof AdminOrganizersRoute
   '/admin/users': typeof AdminUsersRoute
   '/events/$id': typeof EventsIdRoute
@@ -210,7 +210,7 @@ export interface FileRoutesById {
   '/my-tickets': typeof MyTicketsRoute
   '/organizer': typeof OrganizerRouteWithChildren
   '/register': typeof RegisterRoute
-  '/admin/event': typeof AdminEventRoute
+  '/admin/events': typeof AdminEventsRoute
   '/admin/organizers': typeof AdminOrganizersRoute
   '/admin/users': typeof AdminUsersRoute
   '/events/$id': typeof EventsIdRoute
@@ -237,7 +237,7 @@ export interface FileRouteTypes {
     | '/my-tickets'
     | '/organizer'
     | '/register'
-    | '/admin/event'
+    | '/admin/events'
     | '/admin/organizers'
     | '/admin/users'
     | '/events/$id'
@@ -260,7 +260,7 @@ export interface FileRouteTypes {
     | '/login'
     | '/my-tickets'
     | '/register'
-    | '/admin/event'
+    | '/admin/events'
     | '/admin/organizers'
     | '/admin/users'
     | '/events/$id'
@@ -285,7 +285,7 @@ export interface FileRouteTypes {
     | '/my-tickets'
     | '/organizer'
     | '/register'
-    | '/admin/event'
+    | '/admin/events'
     | '/admin/organizers'
     | '/admin/users'
     | '/events/$id'
@@ -389,11 +389,11 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AdminIndexRouteImport
       parentRoute: typeof AdminRoute
     }
-    '/admin/event': {
-      id: '/admin/event'
-      path: '/event'
-      fullPath: '/admin/event'
-      preLoaderRoute: typeof AdminEventRouteImport
+    '/admin/events': {
+      id: '/admin/events'
+      path: '/events'
+      fullPath: '/admin/events'
+      preLoaderRoute: typeof AdminEventsRouteImport
       parentRoute: typeof AdminRoute
     }
     '/admin/organizers': {
@@ -484,14 +484,14 @@ declare module '@tanstack/react-router' {
 }
 
 interface AdminRouteChildren {
-  AdminEventRoute: typeof AdminEventRoute
+  AdminEventsRoute: typeof AdminEventsRoute
   AdminOrganizersRoute: typeof AdminOrganizersRoute
   AdminUsersRoute: typeof AdminUsersRoute
   AdminIndexRoute: typeof AdminIndexRoute
 }
 
 const AdminRouteChildren: AdminRouteChildren = {
-  AdminEventRoute: AdminEventRoute,
+  AdminEventsRoute: AdminEventsRoute,
   AdminOrganizersRoute: AdminOrganizersRoute,
   AdminUsersRoute: AdminUsersRoute,
   AdminIndexRoute: AdminIndexRoute,
