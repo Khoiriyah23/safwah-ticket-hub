@@ -208,9 +208,12 @@ function ScannerPage() {
         )}
 
         <div
-          className="relative"
-          style={{ display: cameraState === "running" ? "block" : "none" }}
-        >
+  className="relative"
+  style={{
+    visibility: cameraState === "running" ? "visible" : "hidden",
+    position: cameraState === "running" ? "static" : "absolute",
+  }}
+>
           <div className="absolute inset-0 z-10 pointer-events-none">
             <div className="absolute top-0 left-0 w-8 h-8 border-t-2 border-l-2 border-white rounded-tl" />
             <div className="absolute top-0 right-0 w-8 h-8 border-t-2 border-r-2 border-white rounded-tr" />
