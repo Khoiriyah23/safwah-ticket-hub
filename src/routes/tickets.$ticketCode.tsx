@@ -65,8 +65,7 @@ function TicketDetailPage() {
   const card = document.getElementById("ticket-card");
   if (!card) return;
   try {
-    const { default: html2canvas } = await import("html2canvas");
-    const canvas = await html2canvas(card, { useCORS: true, scale: 2 });
+const { default: html2canvas } = await import("html2canvas-pro");    const canvas = await html2canvas(card, { useCORS: true, scale: 2 });
 
     canvas.toBlob(async (blob) => {
       if (!blob) {
@@ -98,10 +97,10 @@ function TicketDetailPage() {
       link.click();
       URL.revokeObjectURL(url);
     }, "image/png");
-  } catch (err) {
-    console.error(err);
-    toast.error("Could not save image");
-  }
+ } catch (err) {
+  console.error(err);
+  toast.error(`Could not save image: ${err instanceof Error ? err.message : String(err)}`);
+}
 }
 
   return (
