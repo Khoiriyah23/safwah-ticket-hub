@@ -200,6 +200,7 @@ export type OrganizerEvent = {
   venue?: EventVenue;
   stats?: OrganizerEventStats;
   coverImage?: string | null;
+  invitation?: EventInvitation;
 };
 
 export type OrganizerEventsResponse = {

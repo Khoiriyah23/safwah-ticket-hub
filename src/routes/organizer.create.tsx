@@ -144,17 +144,20 @@ function CreateEventPage() {
         }
       }
 
-      if (eventType === "paid") {
+    if (eventType === "paid") {
         await apiFetch(`/api/events/${eventId}/publish`, { method: "PATCH" });
         toast.success("Event published and live!");
+        navigate({
+          to: "/organizer/events/$id/analytics",
+          params: { id: eventId },
+        });
       } else {
-        toast.success("Invitation event created! Purchase a guest package to publish it.");
+        toast.success("Event created! Now let's set up guest capacity.");
+        navigate({
+          to: "/organizer/events/$id/package",
+          params: { id: eventId },
+        });
       }
-
-      navigate({
-        to: "/organizer/events/$id/analytics",
-        params: { id: eventId },
-      });
     } catch (err) {
       const msg =
         (err as { message?: string })?.message ??

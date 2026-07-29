@@ -219,7 +219,17 @@ function OrganizerEventCard({
               Attendees
             </Link>
           </Button>
-          {!isPublished && (
+        {!isPublished && !isPaid && (event.invitation?.totalCapacity ?? 0) <= 0 && (
+            <Button asChild variant="outline" size="sm">
+              <Link
+                to="/organizer/events/$id/package"
+                params={{ id: event._id }}
+              >
+                Buy Guest Package
+              </Link>
+            </Button>
+          )}
+          {!isPublished && (isPaid || (event.invitation?.totalCapacity ?? 0) > 0) && (
             <Button
               variant="outline"
               size="sm"
