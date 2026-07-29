@@ -1,0 +1,290 @@
+import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
+import { useEffect, useState } from "react";
+import { ArrowLeft, Loader2 } from "lucide-react";
+import { toast } from "sonner";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { Textarea } from "@/components/ui/textarea";
+import { Switch } from "@/components/ui/switch";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
+import { apiFetch, type ApiEvent } from "@/lib/api";
+
+export const Route = createFileRoute("/organizer/events/$id/edit")({
+  head: () => ({ meta: [{ title: "Edit Event · Safwah" }] }),
+  component: EditEventPage,
+});
+
+const CATEGORIES = [
+  "conference",
+  "workshop",
+  "wedding",
+  "religious",
+  "sports",
+  "exhibition",
+  "other",
+];
+
+function EditEventPage() {
+  const { id } = Route.useParams();
+  const navigate = useNavigate();
+
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState(false);
+  const [blocked, setBlocked] = useState(false);
+  const [submitting, setSubmitting] = useState(false);
+  const [submitError, setSubmitError] = useState<string | null>(null);
+
+  const [title, setTitle] = useState("");
+  const [description, setDescription] = useState("");
+  const [category, setCategory] = useState("conference");
+  const [startDate, setStartDate] = useState("");
+  const [endDate, setEndDate] = useState("");
+  const [isOnline, setIsOnline] = useState(false);
+  const [onlineLink, setOnlineLink] = useState("");
+  const [venueName, setVenueName] = useState("");
+  const [address, setAddress] = useState("");
+  const [city, setCity] = useState("");
+  const [state, setState] = useState("");
+  const [country, setCountry] = useState("Nigeria");
+
+  useEffect(() => {
+    let cancelled = false;
+    setLoading(true);
+    setError(false);
+    apiFetch<{ event: ApiEvent }>(`/api/events/${id}`)
+      .then((res) => {
+        if (cancelled) return;
+        const ev = res.event;
+
+        if ((ev.stats?.totalTicketsSold ?? 0) > 0) {
+          setBlocked(true);
+          return;
+        }
+
+        setTitle(ev.title);
+        setDescription(ev.description ?? "");
+        setCategory(ev.category ?? "conference");
+        setStartDate(toLocalInputValue(ev.startDate));
+        setEndDate(toLocalInputValue(ev.endDate));
+        setIsOnline(!!ev.isOnline);
+        setOnlineLink(ev.onlineLink ?? "");
+        setVenueName(ev.venue?.name ?? "");
+        setAddress(ev.venue?.address ?? "");
+        setCity(ev.venue?.city ?? "");
+        setState(ev.venue?.state ?? "");
+        setCountry(ev.venue?.country ?? "Nigeria");
+      })
+      .catch(() => {
+        if (!cancelled) setError(true);
+      })
+      .finally(() => {
+        if (!cancelled) setLoading(false);
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [id]);
+
+  function toLocalInputValue(iso?: string) {
+  if (!iso) return "";
+  const d = new Date(iso);
+  const pad = (n: number) => String(n).padStart(2, "0");
+  return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}T${pad(d.getHours())}:${pad(d.getMinutes())}`;
+}
+
+  const formValid =
+    title.trim().length > 0 &&
+    description.trim().length >= 20 &&
+    !!startDate &&
+    !!endDate &&
+    new Date(endDate) > new Date(startDate) &&
+    (isOnline
+      ? onlineLink.trim().length > 0
+      : venueName.trim() && address.trim() && city.trim() && state.trim() && country.trim());
+
+  async function handleSubmit() {
+    setSubmitError(null);
+    setSubmitting(true);
+    try {
+      const body: Record<string, unknown> = {
+        title,
+        description,
+        category,
+        startDate: new Date(startDate).toISOString(),
+        endDate: new Date(endDate).toISOString(),
+        isOnline,
+      };
+      if (isOnline) {
+        body.onlineLink = onlineLink;
+      } else {
+        body.venue = { name: venueName, address, city, state, country };
+      }
+
+      await apiFetch(`/api/events/${id}`, {
+        method: "PATCH",
+        body: JSON.stringify(body),
+      });
+
+      toast.success("Event updated successfully");
+      navigate({ to: "/organizer" });
+    } catch (err) {
+      const msg =
+        (err as { message?: string })?.message ?? "Something went wrong. Please try again.";
+      setSubmitError(msg);
+    } finally {
+      setSubmitting(false);
+    }
+  }
+
+  return (
+    <div className="mx-auto flex max-w-2xl flex-col gap-6">
+      <Link
+        to="/organizer"
+        className="inline-flex items-center gap-1 text-sm text-muted-ink hover:text-ink"
+      >
+        <ArrowLeft className="h-4 w-4" /> My Events
+      </Link>
+
+      <h1 className="font-display text-3xl text-ink sm:text-4xl">Edit Event</h1>
+
+      {loading && (
+        <div className="rounded-2xl border border-border-warm bg-surface p-10 text-center text-sm text-muted-ink">
+          Loading event…
+        </div>
+      )}
+
+      {!loading && error && (
+        <div className="rounded-2xl border border-border-warm bg-surface p-10 text-center text-sm text-muted-ink">
+          Couldn't load this event.
+        </div>
+      )}
+
+      {!loading && !error && blocked && (
+        <div className="rounded-2xl border border-border-warm bg-surface p-10 text-center">
+          <p className="font-display text-xl text-ink">This event can no longer be edited</p>
+          <p className="mt-2 text-sm text-muted-ink">
+            Events with tickets already sold can't be changed, to protect data on
+            buyers' existing tickets.
+          </p>
+          <Button asChild className="mt-6">
+            <Link to="/organizer">My Events</Link>
+          </Button>
+        </div>
+      )}
+
+      {!loading && !error && !blocked && (
+        <div className="flex flex-col gap-5 rounded-2xl border border-border-warm bg-surface p-6">
+          <Field label="Title">
+            <Input value={title} onChange={(e) => setTitle(e.target.value)} />
+          </Field>
+
+          <Field label="Description" hint={`${description.trim().length}/20 minimum`}>
+            <Textarea rows={4} value={description} onChange={(e) => setDescription(e.target.value)} />
+          </Field>
+
+          <Field label="Category">
+            <Select value={category} onValueChange={setCategory}>
+              <SelectTrigger>
+                <SelectValue />
+              </SelectTrigger>
+              <SelectContent>
+                {CATEGORIES.map((c) => (
+                  <SelectItem key={c} value={c} className="capitalize">
+                    {c}
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+          </Field>
+
+          <div className="grid gap-4 sm:grid-cols-2">
+            <Field label="Start Date & Time">
+              <Input type="datetime-local" value={startDate} onChange={(e) => setStartDate(e.target.value)} />
+            </Field>
+            <Field label="End Date & Time">
+              <Input type="datetime-local" value={endDate} onChange={(e) => setEndDate(e.target.value)} />
+            </Field>
+          </div>
+
+          <div className="flex items-center justify-between rounded-lg border border-border-warm p-3">
+            <div>
+              <p className="text-sm font-medium text-ink">Online event</p>
+              <p className="text-xs text-muted-ink">Hide venue and share a link instead</p>
+            </div>
+            <Switch checked={isOnline} onCheckedChange={setIsOnline} />
+          </div>
+
+          {isOnline ? (
+            <Field label="Online Link">
+              <Input value={onlineLink} onChange={(e) => setOnlineLink(e.target.value)} />
+            </Field>
+          ) : (
+            <>
+              <Field label="Venue Name">
+                <Input value={venueName} onChange={(e) => setVenueName(e.target.value)} />
+              </Field>
+              <Field label="Address">
+                <Input value={address} onChange={(e) => setAddress(e.target.value)} />
+              </Field>
+              <div className="grid gap-4 sm:grid-cols-2">
+                <Field label="City">
+                  <Input value={city} onChange={(e) => setCity(e.target.value)} />
+                </Field>
+                <Field label="State">
+                  <Input value={state} onChange={(e) => setState(e.target.value)} />
+                </Field>
+              </div>
+              <Field label="Country">
+                <Input value={country} onChange={(e) => setCountry(e.target.value)} />
+              </Field>
+            </>
+          )}
+
+          {submitError && <p className="text-sm text-ember">{submitError}</p>}
+
+          <div className="flex justify-end gap-3">
+            <Button variant="ghost" asChild>
+              <Link to="/organizer">Cancel</Link>
+            </Button>
+            <Button onClick={handleSubmit} disabled={submitting || !formValid} className="gap-2">
+              {submitting ? (
+                <>
+                  <Loader2 className="h-4 w-4 animate-spin" /> Saving…
+                </>
+              ) : (
+                "Save Changes"
+              )}
+            </Button>
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}
+
+function Field({
+  label,
+  hint,
+  children,
+}: {
+  label: string;
+  hint?: string;
+  children: React.ReactNode;
+}) {
+  return (
+    <div>
+      <div className="flex items-center justify-between">
+        <Label>{label}</Label>
+        {hint && <span className="text-[10px] text-muted-ink">{hint}</span>}
+      </div>
+      <div className="mt-1">{children}</div>
+    </div>
+  );
+}

@@ -23,7 +23,8 @@ export const Route = createFileRoute("/organizer/create")({
 });
 
 type EventType = "paid" | "invitation";
-type Tier = { name: string; description: string; price: string; qty: string };
+type Tier = { name: string; description: string; price: string; qty: string; salesStartDate: string;
+  salesEndDate: string; };
 
 const CATEGORIES = [
   "conference",
@@ -61,8 +62,7 @@ function CreateEventPage() {
 
   // Step 3
   const [tiers, setTiers] = useState<Tier[]>([
-    { name: "", description: "", price: "", qty: "" },
-  ]);
+{ name: "", description: "", price: "", qty: "", salesStartDate: "", salesEndDate: "" }  ]);
 
   const step1Valid =
     title.trim().length > 0 &&
@@ -137,23 +137,20 @@ function CreateEventPage() {
               description: t.description || undefined,
               price: Math.round(Number(t.price) * 100),
               totalQuantity: Number(t.qty),
+              salesStartDate: t.salesStartDate || undefined,
+              salesEndDate: t.salesEndDate || undefined,
             }),
           });
         }
       }
 
-if (eventType === "paid") {
-  await apiFetch(`/api/events/${eventId}/publish`, { method: "PATCH" });
-  toast.success("Event published and live!");
-} else {
-  toast.success("Invitation event created! Purchase a guest package to publish it.");
-}
+      if (eventType === "paid") {
+        await apiFetch(`/api/events/${eventId}/publish`, { method: "PATCH" });
+        toast.success("Event published and live!");
+      } else {
+        toast.success("Invitation event created! Purchase a guest package to publish it.");
+      }
 
-navigate({
-  to: "/organizer/events/$id/analytics",
-  params: { id: eventId },
-});
-      toast.success("Event published and live!");
       navigate({
         to: "/organizer/events/$id/analytics",
         params: { id: eventId },
@@ -390,6 +387,26 @@ navigate({
                           />
                         </Field>
                       </div>
+                      <div className="grid gap-3 sm:grid-cols-2">
+                        <Field label="Sales Start (optional)">
+                          <Input
+                            type="datetime-local"
+                            value={tier.salesStartDate}
+                            onChange={(e) =>
+                              updateTier(i, { salesStartDate: e.target.value })
+                            }
+                          />
+                        </Field>
+                        <Field label="Sales End (optional)">
+                          <Input
+                            type="datetime-local"
+                            value={tier.salesEndDate}
+                            onChange={(e) =>
+                              updateTier(i, { salesEndDate: e.target.value })
+                            }
+                          />
+                        </Field>
+                      </div>
                     </div>
                   ))}
                 </div>
@@ -399,7 +416,7 @@ navigate({
                   onClick={() =>
                     setTiers((prev) => [
                       ...prev,
-                      { name: "", description: "", price: "", qty: "" },
+                      { name: "", description: "", price: "", qty: "", salesStartDate: "", salesEndDate: "" },
                     ])
                   }
                   className="gap-2"

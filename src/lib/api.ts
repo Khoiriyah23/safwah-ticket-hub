@@ -69,6 +69,13 @@ export type ApiEvent = {
   platformFeePerTicket?: number;
   tiers?: ApiTier[];
   lowestPrice?: number; // kobo
+  isOnline?: boolean;
+  onlineLink?: string | null;
+  stats?: {
+    totalTicketsSold?: number;
+    totalRevenue?: number;
+    totalPlatformFees?: number;
+  };
 };
 
 export type ApiTier = {
@@ -84,6 +91,8 @@ export type ApiTier = {
   maxPerOrder?: number;
   minPerOrder?: number;
   perks?: string[];
+  salesStartDate?: string;
+  salesEndDate?: string;
 };
 
 export type ListEventsResponse = {

@@ -240,6 +240,16 @@ function OrganizerEventCard({
             </Button>
           )}
           {sold === 0 && (
+            <Button asChild variant="outline" size="sm">
+              <Link
+                to="/organizer/events/$id/edit"
+                params={{ id: event._id }}
+              >
+                Edit
+              </Link>
+            </Button>
+          )}
+          {sold === 0 && (
             <Button
               variant="outline"
               size="sm"

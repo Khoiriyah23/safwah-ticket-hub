@@ -34,7 +34,7 @@ export function Footer() {
             <h4 className="font-display text-sm font-semibold uppercase tracking-wider text-paper">
               Contact
             </h4>
-            <p className="mt-4 font-mono text-xs text-paper/70">hello@safwah.ng</p>
+            <p className="mt-4 font-mono text-xs text-paper/70">admin@safwahtickets.com</p>
             <div className="mt-4 flex items-center gap-3">
               <a href="#" aria-label="Email" className="rounded-md p-2 text-paper/70 hover:bg-paper/10 hover:text-paper">
                 <Mail className="h-4 w-4" />

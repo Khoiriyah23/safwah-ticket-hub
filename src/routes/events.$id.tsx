@@ -350,16 +350,36 @@ function EventDetail() {
               <section>
                 <h2 className="mb-3 font-sans text-lg font-semibold text-ink">Ticket Tiers</h2>
                 <div className="overflow-hidden rounded-xl border border-border-warm bg-surface">
-                  {tiers.map((tier, i) => {
+                {tiers.map((tier, i) => {
                     const qty = quantities[tier._id] ?? 0;
                     const soldOut = tier.isSoldOut;
+                    const now = new Date();
+                    const notYetOpen =
+                      !!tier.salesStartDate && now < new Date(tier.salesStartDate);
+                    const salesClosed =
+                      !!tier.salesEndDate && now > new Date(tier.salesEndDate);
+                    const unavailable = soldOut || notYetOpen || salesClosed;
+
+                    let statusLabel = "Available";
+                    let statusClass = "text-sage";
+                    if (soldOut) {
+                      statusLabel = "Sold Out";
+                      statusClass = "text-muted-ink";
+                    } else if (notYetOpen) {
+                      statusLabel = "Coming Soon";
+                      statusClass = "text-muted-ink";
+                    } else if (salesClosed) {
+                      statusLabel = "Sales Closed";
+                      statusClass = "text-muted-ink";
+                    }
+
                     return (
                       <div
                         key={tier._id}
                         className={cn(
                           "grid grid-cols-[minmax(0,1fr)_auto] items-center gap-4 p-5 sm:grid-cols-[minmax(0,1fr)_auto_auto]",
                           i < tiers.length - 1 && "border-b border-border-warm",
-                          soldOut && "opacity-50",
+                          unavailable && "opacity-50",
                         )}
                       >
                         <div className="min-w-0">
@@ -368,9 +388,7 @@ function EventDetail() {
                             <p className="text-sm text-muted-ink">{tier.description}</p>
                           )}
                           <p className="mt-1 font-mono text-[10px] uppercase tracking-widest">
-                            <span className={soldOut ? "text-muted-ink" : "text-sage"}>
-                              {soldOut ? "Sold Out" : "Available"}
-                            </span>
+                            <span className={statusClass}>{statusLabel}</span>
                           </p>
                         </div>
                         <div className="text-right">
@@ -379,7 +397,7 @@ function EventDetail() {
                           </p>
                         </div>
                         <div className="col-span-2 sm:col-span-1">
-                          {!soldOut && (
+                          {!unavailable && (
                             <div className="flex items-center gap-2 justify-self-end">
                               <button
                                 type="button"
