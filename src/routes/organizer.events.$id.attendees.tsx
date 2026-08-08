@@ -1,6 +1,6 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useEffect, useMemo, useState } from "react";
-import { ArrowLeft, Search } from "lucide-react";
+import { ArrowLeft, Search, Download } from "lucide-react";
 import { Input } from "@/components/ui/input";
 import {
   apiFetch,
@@ -9,6 +9,8 @@ import {
   type OrganizerEventsResponse,
 } from "@/lib/api";
 import { cn } from "@/lib/utils";
+import jsPDF from "jspdf";
+import autoTable from "jspdf-autotable";
 
 export const Route = createFileRoute("/organizer/events/$id/attendees")({
   head: () => ({ meta: [{ title: "Attendees · Safwah" }] }),
@@ -85,6 +87,60 @@ function AttendeesPage() {
     });
   }, [attendees, query]);
 
+  function downloadAttendeePdf() {
+  if (!attendees || attendees.length === 0) return;
+
+  const doc = new jsPDF();
+  doc.setFontSize(16);
+  doc.text(eventTitle, 14, 18);
+  doc.setFontSize(10);
+  doc.setTextColor(120);
+  doc.text(`Attendee list — ${total} total`, 14, 25);
+
+  // Group by tier name, then sort each group alphabetically by full name
+  const byTier = new Map<string, Attendee[]>();
+  for (const a of attendees) {
+    const tier = a.tierSnapshot?.name ?? "Unknown";
+    if (!byTier.has(tier)) byTier.set(tier, []);
+    byTier.get(tier)!.push(a);
+  }
+  for (const list of byTier.values()) {
+    list.sort((a, b) =>
+      (a.buyerSnapshot?.fullName ?? "").localeCompare(
+        b.buyerSnapshot?.fullName ?? "",
+      ),
+    );
+  }
+
+  let cursorY = 32;
+  for (const [tierName, list] of Array.from(byTier.entries()).sort((a, b) =>
+    a[0].localeCompare(b[0]),
+  )) {
+    doc.setFontSize(12);
+    doc.setTextColor(0);
+    doc.text(`${tierName} (${list.length})`, 14, cursorY);
+
+    autoTable(doc, {
+      startY: cursorY + 4,
+      head: [["#", "Name", "Email", "Ticket Code", "Checked In"]],
+      body: list.map((a, i) => [
+        String(i + 1),
+        a.buyerSnapshot?.fullName ?? "—",
+        a.buyerSnapshot?.email ?? "—",
+        a.ticketCode,
+        a.isCheckedIn ? "Yes" : "No",
+      ]),
+      styles: { fontSize: 9 },
+      headStyles: { fillColor: [30, 30, 30] },
+      margin: { left: 14, right: 14 },
+    });
+
+    cursorY = (doc as any).lastAutoTable.finalY + 12;
+  }
+
+  doc.save(`${eventTitle.replace(/[^a-z0-9]+/gi, "-")}-attendees.pdf`);
+}
+
   return (
     <div className="flex flex-col gap-6">
       <div>
@@ -105,13 +161,24 @@ function AttendeesPage() {
             {total} {total === 1 ? "attendee" : "attendees"}
           </p>
         </div>
-        <Link
-          to="/organizer/scan/$eventId"
-          params={{ eventId: id }}
-          className="inline-flex items-center gap-2 rounded-xl bg-ember px-4 py-2 text-sm font-medium text-white hover:bg-ember/90 shrink-0"
-        >
-          Scan Tickets
-        </Link>
+      <div className="flex shrink-0 gap-2">
+          <button
+            type="button"
+            onClick={downloadAttendeePdf}
+            disabled={!attendees || attendees.length === 0}
+            className="inline-flex items-center gap-2 rounded-xl border border-border-warm px-4 py-2 text-sm font-medium text-ink hover:bg-surface disabled:opacity-50"
+          >
+            <Download className="h-4 w-4" />
+            Download PDF
+          </button>
+          <Link
+            to="/organizer/scan/$eventId"
+            params={{ eventId: id }}
+            className="inline-flex items-center gap-2 rounded-xl bg-ember px-4 py-2 text-sm font-medium text-white hover:bg-ember/90"
+          >
+            Scan Tickets
+          </Link>
+        </div>
       </div>
 
       <div className="relative max-w-md">
