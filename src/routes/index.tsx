@@ -64,8 +64,7 @@ function Home() {
             </h1>
             <p className="max-w-[480px] text-base text-muted-ink md:text-lg">
               Safwah Ticketing brings paid events and private invitations onto
-              one platform — with QR tickets, real-time check-in, and a flat
-              ₦150 fee. No surprises.
+              one platform — with QR tickets, real-time check-in. No surprises.
             </p>
             <div className="mt-2 flex flex-wrap gap-3">
               <Button asChild size="lg">
