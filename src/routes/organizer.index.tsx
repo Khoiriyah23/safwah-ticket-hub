@@ -147,7 +147,10 @@ function OrganizerEventCard({
 
   return (
     <article className="flex flex-col overflow-hidden rounded-2xl border border-border-warm bg-surface shadow-sm">
-      <div className="relative aspect-[16/9] w-full bg-muted">
+          <Link
+        to="/events/$id"
+        params={{ id: event._id }}
+className="relative aspect-video w-full bg-muted block"      >
         {event.coverImage ? (
           <img
             src={event.coverImage}
@@ -167,12 +170,14 @@ function OrganizerEventCard({
         >
           {isPublished ? "Published" : "Draft"}
         </span>
-      </div>
+      </Link>
 
       <div className="flex flex-1 flex-col gap-2 p-5">
-        <h3 className="font-display text-lg font-semibold leading-tight text-ink">
-          {event.title}
-        </h3>
+       <Link to="/events/$id" params={{ id: event._id }}>
+          <h3 className="font-display text-lg font-semibold leading-tight text-ink hover:underline">
+            {event.title}
+          </h3>
+        </Link>
         <p className="font-mono text-[10px] uppercase tracking-wider text-muted-ink">
           {formatEventDate(event.startDate)}
         </p>

@@ -14,12 +14,12 @@ const navItems = [
 
 function ProfileSetupBanner() {
   const [hasProfile, setHasProfile] = useState<boolean | null>(null);
-
+  const pathname = useRouterState({ select: (s) => s.location.pathname });
   useEffect(() => {
   apiFetch<{ profile: { _id: string } }>("/api/organizers/me")
     .then((res) => setHasProfile(!!res.profile?._id))
     .catch(() => setHasProfile(false));
-}, []);
+}, [pathname]);
 
   if (hasProfile !== false) return null;
 
