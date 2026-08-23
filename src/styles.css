@@ -11,7 +11,7 @@
   --radius-xl: calc(var(--radius) + 4px);
   --radius-2xl: calc(var(--radius) + 8px);
 
-  /* Brand colors */
+   /* Brand colors */
   --color-ink: var(--ink);
   --color-ember: var(--ember);
   --color-sage: var(--sage);
@@ -20,6 +20,9 @@
   --color-charcoal: var(--charcoal);
   --color-muted-ink: var(--muted-ink);
   --color-border-warm: var(--border-warm);
+  --color-brand-purple: var(--brand-purple);
+  --color-brand-navy: var(--brand-navy);
+  --color-brand-blush: var(--brand-blush);
 
   /* Shadcn semantic tokens mapped to brand */
   --color-background: var(--background);
@@ -49,9 +52,8 @@
 
 :root {
   --radius: 0.875rem;
-
   /* Brand */
-  --ink: #1B1F3D;
+  --ink: #151F61;
   --ember: #FF6B4A;
   --sage: #2D9C8A;
   --paper: #FAFAF8;
@@ -59,6 +61,9 @@
   --charcoal: #1F1F1F;
   --muted-ink: #6B6B6B;
   --border-warm: #E5E3DD;
+  --brand-purple: #7444D9;
+  --brand-navy: #151F61;
+  --brand-blush: #E2C8C3;
 
   /* Shadcn mapping */
   --background: #FAFAF8;
@@ -67,7 +72,7 @@
   --card-foreground: #1F1F1F;
   --popover: #FFFFFF;
   --popover-foreground: #1F1F1F;
-  --primary: #1B1F3D;
+  --primary: #7444D9;
   --primary-foreground: #FAFAF8;
   --secondary: #F1EFE9;
   --secondary-foreground: #1B1F3D;

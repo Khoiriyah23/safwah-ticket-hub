@@ -9,10 +9,10 @@ const buttonVariants = cva(
   {
     variants: {
       variant: {
-        // Primary CTA — Ember
+                // Primary CTA — Brand Purple
         default:
-          "bg-ember text-white shadow-sm hover:bg-ember/90 active:translate-y-px",
-        // Secondary — Ink
+          "bg-brand-purple text-white shadow-sm hover:bg-brand-purple/90 active:translate-y-px",
+          // Secondary — Ink
         secondary:
           "bg-ink text-paper shadow-sm hover:bg-ink/90 active:translate-y-px",
         // Outline — Ink border

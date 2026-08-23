@@ -208,7 +208,12 @@ className="relative aspect-video w-full bg-muted block"      >
         </div>
 
        <div className="mt-4 grid grid-cols-2 gap-2">
-          <Button asChild variant="outline" size="sm">
+                    <Button
+            asChild
+            variant="outline"
+            size="sm"
+            className="hover:border-brand-purple hover:bg-brand-purple/10 hover:text-brand-purple"
+          >
             <Link
               to="/organizer/events/$id/analytics"
               params={{ id: event._id }}
@@ -216,7 +221,12 @@ className="relative aspect-video w-full bg-muted block"      >
               Analytics
             </Link>
           </Button>
-          <Button asChild variant="outline" size="sm">
+                    <Button
+            asChild
+            variant="outline"
+            size="sm"
+            className="hover:border-brand-purple hover:bg-brand-purple/10 hover:text-brand-purple"
+          >
             <Link
               to="/organizer/events/$id/attendees"
               params={{ id: event._id }}
