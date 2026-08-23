@@ -45,8 +45,8 @@
   --color-input: var(--input);
   --color-ring: var(--ring);
 
-  --font-display: "Clash Display", ui-sans-serif, system-ui, sans-serif;
-  --font-sans: "Satoshi", ui-sans-serif, system-ui, sans-serif;
+  --font-display: "Geist", ui-sans-serif, system-ui, sans-serif;
+  --font-sans: "Geist", ui-sans-serif, system-ui, sans-serif;
   --font-mono: "JetBrains Mono", ui-monospace, monospace;
 }
 
@@ -111,5 +111,18 @@
     font-weight: 600;
     letter-spacing: -0.02em;
     color: var(--color-ink);
+  }
+}
+
+
+@layer utilities {
+  .bg-gradient-navy {
+    background: linear-gradient(173.32deg, #0A0D5C 5.24%, #1853DD 98.7%);
+  }
+  .bg-gradient-purple {
+    background: linear-gradient(166.27deg, #7444D9 9.82%, #AB86CE 66.51%, #E2C8C3 123.21%);
+  }
+  .bg-gradient-gold {
+    background: linear-gradient(173.32deg, #EDBD89 5.24%, #151F61 98.7%);
   }
 }

@@ -1,17 +1,14 @@
 import { Link } from "@tanstack/react-router";
-import { Ticket, Mail, Instagram, Twitter } from "lucide-react";
+import { Mail, Instagram, Twitter } from "lucide-react";
 
 export function Footer() {
   return (
-    <footer className="mt-auto bg-ink text-paper">
+    <footer className="mt-auto bg-brand-navy text-paper">
       <div className="mx-auto max-w-7xl px-4 py-16 sm:px-6 lg:px-8">
         <div className="grid gap-12 md:grid-cols-3">
           <div>
-            <div className="flex items-center gap-2">
-              <span className="inline-flex h-8 w-8 items-center justify-center rounded-lg bg-paper text-ink">
-                <Ticket className="h-4 w-4" />
-              </span>
-              <span className="font-display text-2xl font-semibold">Safwah</span>
+            <div className="flex items-center">
+              <img src="/logo-dark.svg" alt="Safwah Ticketing" className="h-8 w-auto" />
             </div>
             <p className="mt-4 max-w-xs text-sm text-paper/70">
               Nigeria's home for concerts, conferences, weddings and walimah —

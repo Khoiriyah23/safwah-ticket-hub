@@ -1,6 +1,6 @@
 import { useState, type ReactNode } from "react";
 import { Link, useRouterState } from "@tanstack/react-router";
-import { LayoutGrid, Plus, Settings, Menu, X, Ticket, QrCode} from "lucide-react";
+import { LayoutGrid, Plus, Settings, Menu, X, QrCode} from "lucide-react";
 import { useAuth } from "@/lib/auth";
 import { cn } from "@/lib/utils";
 import { useEffect } from "react";
@@ -118,12 +118,7 @@ export function OrganizerLayout({ children }: { children: ReactNode }) {
                   onClick={() => setDrawerOpen(false)}
                   className="flex items-center gap-2"
                 >
-                  <span className="inline-flex h-8 w-8 items-center justify-center rounded-lg bg-ink text-paper">
-                    <Ticket className="h-4 w-4" />
-                  </span>
-                  <span className="font-display text-xl font-semibold text-ink">
-                    Safwah
-                  </span>
+                  <img src="/logo.svg" alt="Safwah Ticketing logo displaying the text Safwah Ticketing" className="h-7 w-auto" />
                 </Link>
                 <button
                   onClick={() => setDrawerOpen(false)}
@@ -146,12 +141,7 @@ export function OrganizerLayout({ children }: { children: ReactNode }) {
           <div>
             <div className="px-5 pt-5 pb-4">
               <Link to="/" className="flex items-center gap-2">
-                <span className="inline-flex h-8 w-8 items-center justify-center rounded-lg bg-ink text-paper">
-                  <Ticket className="h-4 w-4" />
-                </span>
-                <span className="font-display text-xl font-semibold text-ink">
-                  Safwah
-                </span>
+                <img src="/logo.svg" alt="Safwah Ticketing" className="h-7 w-auto" />
               </Link>
             </div>
             <NavList />
