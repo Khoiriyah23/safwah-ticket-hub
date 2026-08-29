@@ -35,11 +35,6 @@ function ScannerPage() {
   const processingRef = useRef(false);
 
   useEffect(() => {
-    apiFetch<{ event: { title: string } }>(
-      `/api/organizers/events/${eventId}/analytics`
-    )
-      .then((d) => setEventTitle(d.event.title))
-      .catch(() => {});
     fetchAnalytics();
 
     // Clean up the camera stream if the user navigates away
@@ -52,15 +47,18 @@ function ScannerPage() {
   }, [eventId]);
 
   function fetchAnalytics() {
-    apiFetch<{ summary: AnalyticsSummary }>(
-      `/api/organizers/events/${eventId}/analytics`
+    // scan-summary, not the full analytics endpoint — this one is
+    // accessible to authorized scanners too, and carries no revenue data
+    apiFetch<{ event: { title: string }; summary: AnalyticsSummary }>(
+      `/api/organizers/events/${eventId}/scan-summary`
     )
-      .then((d) =>
+      .then((d) => {
+        setEventTitle(d.event.title);
         setAnalytics({
           checkedInCount: d.summary.checkedInCount,
           totalIssued: d.summary.totalIssued,
-        })
-      )
+        });
+      })
       .catch(() => {});
   }
 
