@@ -86,6 +86,7 @@ function EventDetail() {
   const [notFound, setNotFound] = useState(false);
   const [error, setError] = useState(false);
   const [quantities, setQuantities] = useState<Record<string, number>>({});
+  const [groupSizeByTier, setGroupSizeByTier] = useState<Record<string, number>>({});
 
   // Checkout state
   const [checkoutBusy, setCheckoutBusy] = useState(false);
@@ -105,6 +106,7 @@ function EventDetail() {
     setNotFound(false);
     setError(false);
     setQuantities({});
+    setGroupSizeByTier({});
     apiFetch<EventDetailResponse>(`/api/events/${id}`)
       .then((data) => {
         if (cancelled) return;
@@ -136,9 +138,11 @@ function EventDetail() {
     setCheckoutBusy(true);
     setCheckoutError(null);
     try {
-      const items = Object.entries(quantities)
-        .filter(([, q]) => q > 0)
-        .map(([tierId, quantity]) => ({ tierId, quantity }));
+      const items = selections.map((s) => ({
+        tierId: s.tier._id,
+        quantity: s.qty,
+        groupSize: s.groupSize,
+      }));
       const orderResp = await apiFetch<CheckoutResp>("/api/orders/checkout", {
         method: "POST",
         body: JSON.stringify({ eventId: event._id, items }),
@@ -222,14 +226,21 @@ function EventDetail() {
   };
 
 
-  const selections = useMemo(() => {
+    const selections = useMemo(() => {
     return tiers
-      .map((t) => ({ tier: t, qty: quantities[t._id] ?? 0 }))
+      .map((t) => {
+        const groupSize = groupSizeByTier[t._id] ?? 1;
+        const discount =
+          groupSize > 1
+            ? t.groupDiscounts?.find((gd) => gd.groupSize === groupSize)?.discountPerPerson ?? 0
+            : 0;
+        const unitPrice = (t.price - discount) * groupSize;
+        return { tier: t, qty: quantities[t._id] ?? 0, groupSize, unitPrice };
+      })
       .filter((s) => s.qty > 0);
-  }, [tiers, quantities]);
-
+  }, [tiers, quantities, groupSizeByTier]);
   const subtotalKobo = selections.reduce(
-    (sum, s) => sum + s.tier.price * s.qty,
+    (sum, s) => sum + s.unitPrice * s.qty,
     0,
   );
   const subtotal = koboToNaira(subtotalKobo);
@@ -241,12 +252,19 @@ function EventDetail() {
       : 0;
   const total = subtotal + platformFee + paystackFee;
 
-  const updateQty = (tier: ApiTier, delta: number) => {
-    const max = Math.min(tier.maxPerOrder ?? 10, tier.availableCount ?? 10);
+    const updateQty = (tier: ApiTier, delta: number) => {
+    const groupSize = groupSizeByTier[tier._id] ?? 1;
+    const maxByStock = Math.floor((tier.availableCount ?? 0) / groupSize);
+    const max = Math.min(tier.maxPerOrder ?? 10, maxByStock);
     setQuantities((prev) => {
       const next = Math.max(0, Math.min(max, (prev[tier._id] ?? 0) + delta));
       return { ...prev, [tier._id]: next };
     });
+  };
+
+  const selectGroupSize = (tier: ApiTier, groupSize: number) => {
+    setGroupSizeByTier((prev) => ({ ...prev, [tier._id]: groupSize }));
+    setQuantities((prev) => ({ ...prev, [tier._id]: 0 })); // reset qty — stock math changes with group size
   };
 
   if (loading) return <DetailSkeleton />;
@@ -366,7 +384,8 @@ function EventDetail() {
               <section>
                 <h2 className="mb-3 font-sans text-lg font-semibold text-ink">Ticket Tiers</h2>
                 <div className="overflow-hidden rounded-xl border border-border-warm bg-surface">
-                {tiers.map((tier, i) => {
+                                {tiers.map((tier, i) => {
+                    const groupSize = groupSizeByTier[tier._id] ?? 1;
                     const qty = quantities[tier._id] ?? 0;
                     const soldOut = tier.isSoldOut;
                     const now = new Date();
@@ -375,7 +394,6 @@ function EventDetail() {
                     const salesClosed =
                       !!tier.salesEndDate && now > new Date(tier.salesEndDate);
                     const unavailable = soldOut || notYetOpen || salesClosed;
-
                     let statusLabel = "Available";
                     let statusClass = "text-sage";
                     if (soldOut) {
@@ -388,7 +406,12 @@ function EventDetail() {
                       statusLabel = "Sales Closed";
                       statusClass = "text-muted-ink";
                     }
-
+                    const discount =
+                      groupSize > 1
+                        ? tier.groupDiscounts?.find((gd) => gd.groupSize === groupSize)
+                            ?.discountPerPerson ?? 0
+                        : 0;
+                    const displayPrice = (tier.price - discount) * groupSize;
                     return (
                       <div
                         key={tier._id}
@@ -398,7 +421,7 @@ function EventDetail() {
                           unavailable && "opacity-50",
                         )}
                       >
-                        <div className="min-w-0">
+                        <div className="col-span-2 min-w-0 sm:col-span-3">
                           <p className="font-sans font-semibold text-ink">{tier.name}</p>
                           {tier.description && (
                             <p className="text-sm text-muted-ink">{tier.description}</p>
@@ -406,11 +429,47 @@ function EventDetail() {
                           <p className="mt-1 font-mono text-[10px] uppercase tracking-widest">
                             <span className={statusClass}>{statusLabel}</span>
                           </p>
+                          {!unavailable && !!tier.groupDiscounts?.length && (
+                            <div className="mt-3 flex flex-wrap gap-2">
+                              <button
+                                type="button"
+                                onClick={() => selectGroupSize(tier, 1)}
+                                className={cn(
+                                  "rounded-full border px-3 py-1 text-xs font-medium transition-colors",
+                                  groupSize === 1
+                                    ? "border-ink bg-ink text-paper"
+                                    : "border-border-warm text-ink hover:border-ink",
+                                )}
+                              >
+                                Just for me
+                              </button>
+                              {tier.groupDiscounts.map((gd) => (
+                                <button
+                                  key={gd.groupSize}
+                                  type="button"
+                                  onClick={() => selectGroupSize(tier, gd.groupSize)}
+                                  className={cn(
+                                    "rounded-full border px-3 py-1 text-xs font-medium transition-colors",
+                                    groupSize === gd.groupSize
+                                      ? "border-ink bg-ink text-paper"
+                                      : "border-border-warm text-ink hover:border-ink",
+                                  )}
+                                >
+                                  Group of {gd.groupSize}
+                                </button>
+                              ))}
+                            </div>
+                          )}
                         </div>
                         <div className="text-right">
                           <p className="font-display text-2xl font-bold text-ember">
-                            {naira(koboToNaira(tier.price))}
+                            {naira(koboToNaira(displayPrice))}
                           </p>
+                          {groupSize > 1 && (
+                            <p className="font-mono text-[10px] uppercase tracking-widest text-muted-ink">
+                              {naira(koboToNaira(tier.price - discount))}/person · Admits {groupSize}
+                            </p>
+                          )}
                         </div>
                         <div className="col-span-2 sm:col-span-1">
                           {!unavailable && (
@@ -610,8 +669,8 @@ function PaidPanel({
   holdExpiresAt,
 }: {
   title: string;
-  selections: { tier: ApiTier; qty: number }[];
-  subtotal: number;
+  selections: { tier: ApiTier; qty: number; groupSize: number; unitPrice: number }[];
+    subtotal: number;
   platformFee: number;
   paystackFee: number;
   total: number;
@@ -633,10 +692,12 @@ function PaidPanel({
           selections.map((s) => (
             <div key={s.tier._id} className="flex items-baseline justify-between text-sm">
               <span className="text-ink">
-                {s.tier.name} <span className="text-muted-ink">× {s.qty}</span>
+                {s.tier.name}
+                {s.groupSize > 1 ? ` (Group of ${s.groupSize})` : ""}{" "}
+                <span className="text-muted-ink">× {s.qty}</span>
               </span>
               <span className="font-mono text-ink">
-                {naira(koboToNaira(s.tier.price) * s.qty)}
+                {naira(koboToNaira(s.unitPrice) * s.qty)}
               </span>
             </div>
           ))
