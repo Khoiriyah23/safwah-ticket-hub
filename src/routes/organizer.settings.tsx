@@ -285,15 +285,6 @@ function OrganizerSettingsPage() {
             onChange={(e) => setPhone(e.target.value)}
           />
         </div>
-                  <div>
-          <Label>Phone <span className="text-muted-ink">(optional)</span></Label>
-          <Input
-            className="mt-1"
-            placeholder="080XXXXXXXX"
-            value={phone}
-            onChange={(e) => setPhone(e.target.value)}
-          />
-        </div>
         <div>
           <Label>Description <span className="text-muted-ink">(optional)</span></Label>
           <Input

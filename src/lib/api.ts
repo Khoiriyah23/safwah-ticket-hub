@@ -1,5 +1,5 @@
 // export const API_BASE = "https://server.safwahtickets.com";
-export const API_BASE = import.meta.env.VITE_API_BASE;
+export const API_BASE = import.meta.env.VITE_API_BASE ?? "https://server.safwahtickets.com";
 
 const TOKEN_KEY = "safwah_token";
 

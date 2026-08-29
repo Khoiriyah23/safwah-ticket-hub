@@ -1,5 +1,5 @@
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Loader2, CheckCircle } from "lucide-react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
@@ -21,6 +21,13 @@ function SetPasswordPage() {
   const [confirmPassword, setConfirmPassword] = useState("");
   const [saving, setSaving] = useState(false);
   const [done, setDone] = useState(false);
+  const redirectTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+
+  useEffect(() => {
+    return () => {
+      if (redirectTimerRef.current) clearTimeout(redirectTimerRef.current);
+    };
+  }, []);
 
   async function handleSubmit() {
     if (!token) {
@@ -43,7 +50,7 @@ function SetPasswordPage() {
       });
       setDone(true);
       toast.success("Password set! You can now log in.");
-      setTimeout(() => navigate({ to: "/login" }), 2000);
+      redirectTimerRef.current = setTimeout(() => navigate({ to: "/login" }), 2000);
     } catch (err) {
       toast.error(
         (err as { message?: string })?.message ?? "This link is invalid or has expired."

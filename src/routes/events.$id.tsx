@@ -254,7 +254,10 @@ function EventDetail() {
 
     const updateQty = (tier: ApiTier, delta: number) => {
     const groupSize = groupSizeByTier[tier._id] ?? 1;
-    const maxByStock = Math.floor((tier.availableCount ?? 0) / groupSize);
+    const maxByStock =
+      tier.availableCount != null
+        ? Math.floor(tier.availableCount / groupSize)
+        : (tier.maxPerOrder ?? 10);
     const max = Math.min(tier.maxPerOrder ?? 10, maxByStock);
     setQuantities((prev) => {
       const next = Math.max(0, Math.min(max, (prev[tier._id] ?? 0) + delta));
