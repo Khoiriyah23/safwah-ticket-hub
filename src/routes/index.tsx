@@ -52,8 +52,9 @@ function Home() {
   }, []);  return (
     <div className="flex flex-col">
       {/* SECTION 1 — HERO */}
-      <section className="mx-auto w-full max-w-7xl px-6 py-16 md:py-24">
-        <div className="grid items-center gap-12 md:grid-cols-2 md:gap-16">
+        <section className="bg-brand-blush">
+            <div className="mx-auto w-full max-w-7xl px-6 py-16 md:py-24">
+          <div className="grid items-center gap-12 md:grid-cols-2 md:gap-16">
           {/* Left */}
           <div className="flex flex-col gap-6">
             <span className="font-mono text-xs uppercase tracking-[0.2em] text-sage">
@@ -90,14 +91,15 @@ function Home() {
             {/* Front card */}
             <div className="absolute right-0 top-0 w-[85%] rotate-[3deg] md:right-2">
               <TicketCard
-  title="Lagos Tech Summit 2026"
-  date="SUN · 20 SEP 2026 · 10:00 AM"
-  city="Lagos"
-  type="paid"
-  price="₦15,000"
-/>
+                  title="Lagos Tech Summit 2026"
+                  date="SUN · 20 SEP 2026 · 10:00 AM"
+                  city="Lagos"
+                  type="paid"
+                  price="₦15,000"
+                  />
             </div>
           </div>
+        </div>
         </div>
       </section>
 
@@ -114,7 +116,7 @@ function Home() {
               steps={[
                 {
                   title: "Browse & Pick",
-body: "Find conferences, exhibitions, and community events near you.",                },
+                  body: "Find conferences, exhibitions, and community events near you.",                },
                 {
                   title: "Pay Securely",
                   body: "Card or bank transfer via Paystack, fee shown upfront.",
@@ -211,8 +213,7 @@ body: "Find conferences, exhibitions, and community events near you.",          
       </section>
 
       {/* SECTION 5 — ORGANIZER CTA BAND */}
-      <section className="bg-ink">
-        <div className="mx-auto w-full max-w-4xl px-6 py-20 text-center md:py-24">
+      <section className="bg-gradient-gold">        <div className="mx-auto w-full max-w-4xl px-6 py-20 text-center md:py-24">
           <h2 className="font-display text-3xl leading-tight text-paper md:text-5xl">
             Selling tickets shouldn't cost you a fortune.
           </h2>

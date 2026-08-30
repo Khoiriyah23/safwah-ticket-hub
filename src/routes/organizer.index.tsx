@@ -147,7 +147,10 @@ function OrganizerEventCard({
 
   return (
     <article className="flex flex-col overflow-hidden rounded-2xl border border-border-warm bg-surface shadow-sm">
-      <div className="relative aspect-[16/9] w-full bg-muted">
+          <Link
+        to="/events/$id"
+        params={{ id: event._id }}
+className="relative aspect-video w-full bg-muted block"      >
         {event.coverImage ? (
           <img
             src={event.coverImage}
@@ -167,12 +170,14 @@ function OrganizerEventCard({
         >
           {isPublished ? "Published" : "Draft"}
         </span>
-      </div>
+      </Link>
 
       <div className="flex flex-1 flex-col gap-2 p-5">
-        <h3 className="font-display text-lg font-semibold leading-tight text-ink">
-          {event.title}
-        </h3>
+       <Link to="/events/$id" params={{ id: event._id }}>
+          <h3 className="font-display text-lg font-semibold leading-tight text-ink hover:underline">
+            {event.title}
+          </h3>
+        </Link>
         <p className="font-mono text-[10px] uppercase tracking-wider text-muted-ink">
           {formatEventDate(event.startDate)}
         </p>
@@ -203,7 +208,12 @@ function OrganizerEventCard({
         </div>
 
        <div className="mt-4 grid grid-cols-2 gap-2">
-          <Button asChild variant="outline" size="sm">
+                    <Button
+            asChild
+            variant="outline"
+            size="sm"
+            className="hover:border-brand-purple hover:bg-brand-purple/10 hover:text-brand-purple"
+          >
             <Link
               to="/organizer/events/$id/analytics"
               params={{ id: event._id }}
@@ -211,7 +221,12 @@ function OrganizerEventCard({
               Analytics
             </Link>
           </Button>
-          <Button asChild variant="outline" size="sm">
+                    <Button
+            asChild
+            variant="outline"
+            size="sm"
+            className="hover:border-brand-purple hover:bg-brand-purple/10 hover:text-brand-purple"
+          >
             <Link
               to="/organizer/events/$id/attendees"
               params={{ id: event._id }}

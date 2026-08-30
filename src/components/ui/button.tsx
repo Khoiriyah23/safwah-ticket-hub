@@ -5,14 +5,13 @@ import { cva, type VariantProps } from "class-variance-authority";
 import { cn } from "@/lib/utils";
 
 const buttonVariants = cva(
-  "inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-xl text-sm font-medium cursor-pointer transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-paper disabled:pointer-events-none disabled:opacity-50 [&_svg]:pointer-events-none [&_svg]:size-4 [&_svg]:shrink-0",
-  {
+  "inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-xl text-sm font-medium cursor-pointer transition-[transform,background-color,border-color,color,box-shadow] duration-[var(--motion-base)] ease-[var(--ease-standard)] hover:-translate-y-0.5 active:translate-y-0 active:duration-[var(--motion-instant)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-paper disabled:pointer-events-none disabled:opacity-50 disabled:hover:translate-y-0 [&_svg]:pointer-events-none [&_svg]:size-4 [&_svg]:shrink-0",  {
     variants: {
       variant: {
-        // Primary CTA — Ember
+                // Primary CTA — Brand Purple
         default:
-          "bg-ember text-white shadow-sm hover:bg-ember/90 active:translate-y-px",
-        // Secondary — Ink
+          "bg-brand-purple text-white shadow-sm hover:bg-brand-purple/90 active:translate-y-px",
+          // Secondary — Ink
         secondary:
           "bg-ink text-paper shadow-sm hover:bg-ink/90 active:translate-y-px",
         // Outline — Ink border

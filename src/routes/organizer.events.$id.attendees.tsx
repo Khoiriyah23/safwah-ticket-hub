@@ -171,6 +171,13 @@ function AttendeesPage() {
             <Download className="h-4 w-4" />
             Download PDF
           </button>
+                    <Link
+            to="/organizer/events/$id/scanners"
+            params={{ id }}
+            className="inline-flex items-center gap-2 rounded-xl border border-border-warm px-4 py-2 text-sm font-medium text-ink hover:bg-surface"
+          >
+            Manage Scanners
+          </Link>
           <Link
             to="/organizer/scan/$eventId"
             params={{ eventId: id }}

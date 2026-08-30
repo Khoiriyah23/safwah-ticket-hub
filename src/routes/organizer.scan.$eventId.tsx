@@ -14,7 +14,7 @@ export const Route = createFileRoute("/organizer/scan/$eventId")({
 type OverlayState =
   | { type: "idle" }
   | { type: "loading" }
-  | { type: "success"; name: string; tier: string; event: string }
+  | { type: "success"; name: string; tier: string; event: string; groupSize: number }
   | { type: "already"; checkedInAt: string | null }
   | { type: "error"; message: string };
 
@@ -35,11 +35,6 @@ function ScannerPage() {
   const processingRef = useRef(false);
 
   useEffect(() => {
-    apiFetch<{ event: { title: string } }>(
-      `/api/organizers/events/${eventId}/analytics`
-    )
-      .then((d) => setEventTitle(d.event.title))
-      .catch(() => {});
     fetchAnalytics();
 
     // Clean up the camera stream if the user navigates away
@@ -52,15 +47,18 @@ function ScannerPage() {
   }, [eventId]);
 
   function fetchAnalytics() {
-    apiFetch<{ summary: AnalyticsSummary }>(
-      `/api/organizers/events/${eventId}/analytics`
+    // scan-summary, not the full analytics endpoint — this one is
+    // accessible to authorized scanners too, and carries no revenue data
+    apiFetch<{ event: { title: string }; summary: AnalyticsSummary }>(
+      `/api/organizers/events/${eventId}/scan-summary`
     )
-      .then((d) =>
+      .then((d) => {
+        setEventTitle(d.event.title);
         setAnalytics({
           checkedInCount: d.summary.checkedInCount,
           totalIssued: d.summary.totalIssued,
-        })
-      )
+        });
+      })
       .catch(() => {});
   }
 
@@ -105,9 +103,10 @@ function ScannerPage() {
       const res = await apiFetch<{
         success: boolean;
         ticket?: {
-          buyerSnapshot: { fullName: string };
-          tierSnapshot: { name: string };
-          eventSnapshot: { title: string };
+          buyer: { fullName: string };
+          tier: string;
+          groupSize: number;
+          event: string;
         };
       }>("/api/tickets/check-in", {
         method: "POST",
@@ -117,9 +116,10 @@ function ScannerPage() {
       if (res.ticket) {
         setOverlay({
           type: "success",
-          name: res.ticket.buyerSnapshot?.fullName ?? "Guest",
-          tier: res.ticket.tierSnapshot?.name ?? "",
-          event: res.ticket.eventSnapshot?.title ?? "",
+          name: res.ticket.buyer?.fullName ?? "Guest",
+          tier: res.ticket.tier ?? "",
+          event: res.ticket.event ?? "",
+          groupSize: res.ticket.groupSize ?? 1,
         });
       } else {
         setOverlay({ type: "already", checkedInAt: null });
@@ -321,6 +321,11 @@ function ScannerPage() {
               <span className="rounded-full border border-white px-3 py-1 text-sm text-white">
                 {overlay.tier}
               </span>
+              {overlay.groupSize > 1 && (
+                <p className="text-lg font-bold text-white">
+                  Admits {overlay.groupSize}
+                </p>
+              )}
               <p className="text-sm text-white/80">{overlay.event}</p>
               <Button
                 onClick={dismissOverlay}
