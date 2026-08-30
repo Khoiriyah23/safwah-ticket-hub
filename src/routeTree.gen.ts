@@ -18,6 +18,7 @@ import { Route as LoginRouteImport } from './routes/login'
 import { Route as MyTicketsRouteImport } from './routes/my-tickets'
 import { Route as OrganizerRouteImport } from './routes/organizer'
 import { Route as RegisterRouteImport } from './routes/register'
+import { Route as SetPasswordRouteImport } from './routes/set-password'
 import { Route as AdminIndexRouteImport } from './routes/admin.index'
 import { Route as AdminEventsRouteImport } from './routes/admin.events'
 import { Route as AdminOrganizersRouteImport } from './routes/admin.organizers'
@@ -35,6 +36,7 @@ import { Route as OrganizerEventsIdAttendeesRouteImport } from './routes/organiz
 import { Route as OrganizerEventsIdEditRouteImport } from './routes/organizer.events.$id.edit'
 import { Route as OrganizerEventsIdPackageRouteImport } from './routes/organizer.events.$id.package'
 import { Route as OrganizerEventsIdPackageVerifyRouteImport } from './routes/organizer.events.$id.package-verify'
+import { Route as OrganizerEventsIdScannersRouteImport } from './routes/organizer.events.$id.scanners'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -79,6 +81,11 @@ const OrganizerRoute = OrganizerRouteImport.update({
 const RegisterRoute = RegisterRouteImport.update({
   id: '/register',
   path: '/register',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const SetPasswordRoute = SetPasswordRouteImport.update({
+  id: '/set-password',
+  path: '/set-password',
   getParentRoute: () => rootRouteImport,
 } as any)
 const AdminIndexRoute = AdminIndexRouteImport.update({
@@ -170,6 +177,12 @@ const OrganizerEventsIdPackageVerifyRoute =
     path: '/events/$id/package-verify',
     getParentRoute: () => OrganizerRoute,
   } as any)
+const OrganizerEventsIdScannersRoute =
+  OrganizerEventsIdScannersRouteImport.update({
+    id: '/events/$id/scanners',
+    path: '/events/$id/scanners',
+    getParentRoute: () => OrganizerRoute,
+  } as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
@@ -181,6 +194,7 @@ export interface FileRoutesByFullPath {
   '/my-tickets': typeof MyTicketsRoute
   '/organizer': typeof OrganizerRouteWithChildren
   '/register': typeof RegisterRoute
+  '/set-password': typeof SetPasswordRoute
   '/admin/events': typeof AdminEventsRoute
   '/admin/organizers': typeof AdminOrganizersRoute
   '/admin/users': typeof AdminUsersRoute
@@ -198,6 +212,7 @@ export interface FileRoutesByFullPath {
   '/organizer/events/$id/edit': typeof OrganizerEventsIdEditRoute
   '/organizer/events/$id/package': typeof OrganizerEventsIdPackageRoute
   '/organizer/events/$id/package-verify': typeof OrganizerEventsIdPackageVerifyRoute
+  '/organizer/events/$id/scanners': typeof OrganizerEventsIdScannersRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
@@ -207,6 +222,7 @@ export interface FileRoutesByTo {
   '/login': typeof LoginRoute
   '/my-tickets': typeof MyTicketsRoute
   '/register': typeof RegisterRoute
+  '/set-password': typeof SetPasswordRoute
   '/admin/events': typeof AdminEventsRoute
   '/admin/organizers': typeof AdminOrganizersRoute
   '/admin/users': typeof AdminUsersRoute
@@ -224,6 +240,7 @@ export interface FileRoutesByTo {
   '/organizer/events/$id/edit': typeof OrganizerEventsIdEditRoute
   '/organizer/events/$id/package': typeof OrganizerEventsIdPackageRoute
   '/organizer/events/$id/package-verify': typeof OrganizerEventsIdPackageVerifyRoute
+  '/organizer/events/$id/scanners': typeof OrganizerEventsIdScannersRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -236,6 +253,7 @@ export interface FileRoutesById {
   '/my-tickets': typeof MyTicketsRoute
   '/organizer': typeof OrganizerRouteWithChildren
   '/register': typeof RegisterRoute
+  '/set-password': typeof SetPasswordRoute
   '/admin/events': typeof AdminEventsRoute
   '/admin/organizers': typeof AdminOrganizersRoute
   '/admin/users': typeof AdminUsersRoute
@@ -253,6 +271,7 @@ export interface FileRoutesById {
   '/organizer/events/$id/edit': typeof OrganizerEventsIdEditRoute
   '/organizer/events/$id/package': typeof OrganizerEventsIdPackageRoute
   '/organizer/events/$id/package-verify': typeof OrganizerEventsIdPackageVerifyRoute
+  '/organizer/events/$id/scanners': typeof OrganizerEventsIdScannersRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -266,6 +285,7 @@ export interface FileRouteTypes {
     | '/my-tickets'
     | '/organizer'
     | '/register'
+    | '/set-password'
     | '/admin/events'
     | '/admin/organizers'
     | '/admin/users'
@@ -283,6 +303,7 @@ export interface FileRouteTypes {
     | '/organizer/events/$id/edit'
     | '/organizer/events/$id/package'
     | '/organizer/events/$id/package-verify'
+    | '/organizer/events/$id/scanners'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
@@ -292,6 +313,7 @@ export interface FileRouteTypes {
     | '/login'
     | '/my-tickets'
     | '/register'
+    | '/set-password'
     | '/admin/events'
     | '/admin/organizers'
     | '/admin/users'
@@ -309,6 +331,7 @@ export interface FileRouteTypes {
     | '/organizer/events/$id/edit'
     | '/organizer/events/$id/package'
     | '/organizer/events/$id/package-verify'
+    | '/organizer/events/$id/scanners'
   id:
     | '__root__'
     | '/'
@@ -320,6 +343,7 @@ export interface FileRouteTypes {
     | '/my-tickets'
     | '/organizer'
     | '/register'
+    | '/set-password'
     | '/admin/events'
     | '/admin/organizers'
     | '/admin/users'
@@ -337,6 +361,7 @@ export interface FileRouteTypes {
     | '/organizer/events/$id/edit'
     | '/organizer/events/$id/package'
     | '/organizer/events/$id/package-verify'
+    | '/organizer/events/$id/scanners'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -349,6 +374,7 @@ export interface RootRouteChildren {
   MyTicketsRoute: typeof MyTicketsRoute
   OrganizerRoute: typeof OrganizerRouteWithChildren
   RegisterRoute: typeof RegisterRoute
+  SetPasswordRoute: typeof SetPasswordRoute
   EventsIdRoute: typeof EventsIdRoute
   PaymentVerifyRoute: typeof PaymentVerifyRoute
   TicketsTicketCodeRoute: typeof TicketsTicketCodeRoute
@@ -418,6 +444,13 @@ declare module '@tanstack/react-router' {
       path: '/register'
       fullPath: '/register'
       preLoaderRoute: typeof RegisterRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/set-password': {
+      id: '/set-password'
+      path: '/set-password'
+      fullPath: '/set-password'
+      preLoaderRoute: typeof SetPasswordRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/admin/': {
@@ -539,6 +572,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof OrganizerEventsIdPackageVerifyRouteImport
       parentRoute: typeof OrganizerRoute
     }
+    '/organizer/events/$id/scanners': {
+      id: '/organizer/events/$id/scanners'
+      path: '/events/$id/scanners'
+      fullPath: '/organizer/events/$id/scanners'
+      preLoaderRoute: typeof OrganizerEventsIdScannersRouteImport
+      parentRoute: typeof OrganizerRoute
+    }
   }
 }
 
@@ -568,6 +608,7 @@ interface OrganizerRouteChildren {
   OrganizerEventsIdEditRoute: typeof OrganizerEventsIdEditRoute
   OrganizerEventsIdPackageRoute: typeof OrganizerEventsIdPackageRoute
   OrganizerEventsIdPackageVerifyRoute: typeof OrganizerEventsIdPackageVerifyRoute
+  OrganizerEventsIdScannersRoute: typeof OrganizerEventsIdScannersRoute
 }
 
 const OrganizerRouteChildren: OrganizerRouteChildren = {
@@ -580,6 +621,7 @@ const OrganizerRouteChildren: OrganizerRouteChildren = {
   OrganizerEventsIdEditRoute: OrganizerEventsIdEditRoute,
   OrganizerEventsIdPackageRoute: OrganizerEventsIdPackageRoute,
   OrganizerEventsIdPackageVerifyRoute: OrganizerEventsIdPackageVerifyRoute,
+  OrganizerEventsIdScannersRoute: OrganizerEventsIdScannersRoute,
 }
 
 const OrganizerRouteWithChildren = OrganizerRoute._addFileChildren(
@@ -596,6 +638,7 @@ const rootRouteChildren: RootRouteChildren = {
   MyTicketsRoute: MyTicketsRoute,
   OrganizerRoute: OrganizerRouteWithChildren,
   RegisterRoute: RegisterRoute,
+  SetPasswordRoute: SetPasswordRoute,
   EventsIdRoute: EventsIdRoute,
   PaymentVerifyRoute: PaymentVerifyRoute,
   TicketsTicketCodeRoute: TicketsTicketCodeRoute,

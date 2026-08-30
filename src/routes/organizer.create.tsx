@@ -23,8 +23,21 @@ export const Route = createFileRoute("/organizer/create")({
 });
 
 type EventType = "paid" | "invitation";
-type Tier = { name: string; description: string; price: string; qty: string; salesStartDate: string;
-  salesEndDate: string; };
+type GroupDiscount = { enabled: boolean; discount: string };
+type Tier = {
+  name: string; description: string; price: string; qty: string;
+  salesStartDate: string; salesEndDate: string;
+  groupDiscounts: Record<3 | 5 | 7 | 10, GroupDiscount>;
+};
+const GROUP_SIZES = [3, 5, 7, 10] as const;
+function emptyGroupDiscounts(): Tier["groupDiscounts"] {
+  return {
+    3: { enabled: false, discount: "" },
+    5: { enabled: false, discount: "" },
+    7: { enabled: false, discount: "" },
+    10: { enabled: false, discount: "" },
+  };
+}
 
 const CATEGORIES = [
   "conference",
@@ -62,8 +75,8 @@ function CreateEventPage() {
 
   // Step 3
   const [tiers, setTiers] = useState<Tier[]>([
-{ name: "", description: "", price: "", qty: "", salesStartDate: "", salesEndDate: "" }  ]);
-
+    { name: "", description: "", price: "", qty: "", salesStartDate: "", salesEndDate: "", groupDiscounts: emptyGroupDiscounts() },
+  ]);
   const step1Valid =
     title.trim().length > 0 &&
     description.trim().length >= 20 &&
@@ -137,8 +150,14 @@ function CreateEventPage() {
               description: t.description || undefined,
               price: Math.round(Number(t.price) * 100),
               totalQuantity: Number(t.qty),
-              salesStartDate: t.salesStartDate || undefined,
-              salesEndDate: t.salesEndDate || undefined,
+              salesStartDate: t.salesStartDate ? new Date(t.salesStartDate).toISOString() : undefined,
+              salesEndDate: t.salesEndDate ? new Date(t.salesEndDate).toISOString() : undefined,
+              groupDiscounts: GROUP_SIZES.filter((size) => t.groupDiscounts[size].enabled).map(
+                (size) => ({
+                  groupSize: size,
+                  discountPerPerson: Math.round(Number(t.groupDiscounts[size].discount || 0) * 100),
+                }),
+              ),
             }),
           });
         }
@@ -262,14 +281,19 @@ function CreateEventPage() {
 
         {step === 2 && (
           <div className="flex flex-col gap-5">
-            <div className="flex items-center justify-between rounded-lg border border-border-warm p-3">
+            <div className="flex items-center justify-between rounded-lg border border-border-warm p-3 opacity-60">
               <div>
-                <p className="text-sm font-medium text-ink">Online event</p>
+                <p className="flex items-center gap-2 text-sm font-medium text-ink">
+                  Online event
+                  <span className="rounded-full bg-muted px-2 py-0.5 text-[10px] font-mono uppercase tracking-wider text-muted-ink">
+                    Coming Soon
+                  </span>
+                </p>
                 <p className="text-xs text-muted-ink">
                   Hide venue and share a link instead
                 </p>
               </div>
-              <Switch checked={isOnline} onCheckedChange={setIsOnline} />
+              <Switch checked={false} onCheckedChange={() => {}} disabled />
             </div>
 
             {isOnline ? (
@@ -360,7 +384,7 @@ function CreateEventPage() {
                           onChange={(e) => updateTier(i, { name: e.target.value })}
                         />
                       </Field>
-                      <Field label="Description (optional)">
+                                              <Field label="Description (optional)">
                         <Input
                           value={tier.description}
                           onChange={(e) =>
@@ -369,7 +393,7 @@ function CreateEventPage() {
                         />
                       </Field>
                       <div className="grid gap-3 sm:grid-cols-2">
-                        <Field label="Price (₦)">
+                        <Field label="Price (₦) — per person">
                           <Input
                             type="number"
                             min={1}
@@ -379,7 +403,7 @@ function CreateEventPage() {
                             }
                           />
                         </Field>
-                        <Field label="Total Quantity">
+                        <Field label="Total Quantity (seats)">
                           <Input
                             type="number"
                             min={1}
@@ -390,6 +414,64 @@ function CreateEventPage() {
                           />
                         </Field>
                       </div>
+                      <Field label="Group Discounts (optional — e.g. a discount for groups of 5 buying together)">
+                        <div className="flex flex-col gap-2">
+                          {GROUP_SIZES.map((size) => {
+                            const gd = tier.groupDiscounts[size];
+                            const perPerson = Number(tier.price) - Number(gd.discount || 0);
+                            const bundleTotal = perPerson * size;
+                            return (
+                              <div
+                                key={size}
+                                className="flex items-center gap-3 rounded-lg border border-border-warm px-3 py-2"
+                              >
+                                <label className="flex items-center gap-2 text-sm text-ink">
+                                  <input
+                                    type="checkbox"
+                                    checked={gd.enabled}
+                                    onChange={(e) =>
+                                      updateTier(i, {
+                                        groupDiscounts: {
+                                          ...tier.groupDiscounts,
+                                          [size]: { ...gd, enabled: e.target.checked },
+                                        },
+                                      })
+                                    }
+                                  />
+                                  Group of {size}
+                                </label>
+                                {gd.enabled && (
+                                  <>
+                                    <div className="flex items-center gap-1">
+                                      <span className="text-xs text-muted-ink">₦ off/person</span>
+                                      <Input
+                                        type="number"
+                                        min={0}
+                                        className="h-8 w-24"
+                                        value={gd.discount}
+                                        onChange={(e) =>
+                                          updateTier(i, {
+                                            groupDiscounts: {
+                                              ...tier.groupDiscounts,
+                                              [size]: { ...gd, discount: e.target.value },
+                                            },
+                                          })
+                                        }
+                                      />
+                                    </div>
+                                    {Number(tier.price) > 0 && (
+                                      <p className="text-xs text-muted-ink">
+                                        ₦{bundleTotal.toLocaleString()} total (₦
+                                        {perPerson.toLocaleString()}/person)
+                                      </p>
+                                    )}
+                                  </>
+                                )}
+                              </div>
+                            );
+                          })}
+                        </div>
+                      </Field>
                       <div className="grid gap-3 sm:grid-cols-2">
                         <Field label="Sales Start (optional)">
                           <Input
@@ -419,9 +501,9 @@ function CreateEventPage() {
                   onClick={() =>
                     setTiers((prev) => [
                       ...prev,
-                      { name: "", description: "", price: "", qty: "", salesStartDate: "", salesEndDate: "" },
-                    ])
-                  }
+                      { name: "", description: "", price: "", qty: "", salesStartDate: "", salesEndDate: "", groupDiscounts: emptyGroupDiscounts() },
+                      ])
+                    }
                   className="gap-2"
                 >
                   <Plus className="h-4 w-4" /> Add Another Tier

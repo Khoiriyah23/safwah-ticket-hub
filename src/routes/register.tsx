@@ -108,12 +108,11 @@ function RegisterPage() {
   }
 
   return (
-    <div className="mx-auto flex min-h-[80vh] max-w-md flex-col justify-center px-4 py-12">
+    <div className="flex min-h-[80vh] w-full flex-col items-center justify-center bg-gradient-gold px-4 py-12">
+      <div className="w-full max-w-md">
       <div className="rounded-2xl border border-border-warm bg-surface p-6 shadow-sm">
         <div className="flex flex-col items-center text-center">
-          <span className="inline-flex h-10 w-10 items-center justify-center rounded-lg bg-ink text-paper">
-            <Ticket className="h-5 w-5" />
-          </span>
+          <img src="/logo-mark-w.png" alt="Safwah" className="h-12 w-auto" />
           <h1 className="mt-4 font-display text-3xl text-ink">Create your account</h1>
           <p className="mt-1 text-sm text-muted-ink">Join Safwah Ticketing — it's free</p>
         </div>
@@ -232,6 +231,7 @@ function RegisterPage() {
           Log in
         </Link>
       </p>
+      </div>
     </div>
   );
 }

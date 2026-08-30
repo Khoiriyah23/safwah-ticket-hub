@@ -94,6 +94,7 @@ export type ApiTier = {
   perks?: string[];
   salesStartDate?: string;
   salesEndDate?: string;
+  groupDiscounts?: { groupSize: number; discountPerPerson: number }[];
 };
 
 export type ListEventsResponse = {

@@ -29,7 +29,7 @@ export function TicketCard({
   const card = (
     <article
       className={cn(
-        "group relative flex flex-col overflow-hidden rounded-2xl bg-surface border border-border-warm shadow-sm transition-shadow hover:shadow-md",
+        "group relative flex flex-col overflow-hidden rounded-2xl bg-surface border border-border-warm shadow-sm transition-[transform,box-shadow,border-color] duration-[var(--motion-base)] ease-[var(--ease-standard)] hover:-translate-y-1 hover:shadow-md hover:border-ink/15 active:translate-y-0 active:duration-[var(--motion-instant)]",
         className,
       )}
     >
@@ -39,7 +39,7 @@ export function TicketCard({
           <img
             src={image}
             alt={title}
-            className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
+            className="h-full w-full object-cover transition-transform duration-[var(--motion-base)] ease-[var(--ease-standard)] group-hover:scale-[1.02]"
           />
         ) : (
           <div className="flex h-full w-full items-center justify-center bg-gradient-to-br from-ink/10 to-ink/5 font-display text-2xl text-ink/30">
