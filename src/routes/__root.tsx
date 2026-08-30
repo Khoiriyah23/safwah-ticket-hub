@@ -1,5 +1,5 @@
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { Outlet, Link, createRootRouteWithContext } from "@tanstack/react-router";
+import { Outlet, Link, createRootRouteWithContext, useRouterState } from "@tanstack/react-router";
 import { Header } from "../components/Header";
 import { Footer } from "../components/Footer";
 import { AuthProvider } from "../lib/auth";
@@ -34,6 +34,8 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
 
 function RootComponent() {
   const { queryClient } = Route.useRouteContext();
+  const pathname = useRouterState({ select: (s) => s.location.pathname });
+  const hideFooter = pathname.startsWith("/organizer");
 
   return (
     <QueryClientProvider client={queryClient}>
@@ -43,7 +45,7 @@ function RootComponent() {
           <main>
             <Outlet />
           </main>
-          <Footer />
+          {!hideFooter && <Footer />}
         </div>
         <Toaster />
       </AuthProvider>

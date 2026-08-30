@@ -37,16 +37,16 @@ role?: "buyer" | "organizer" | "admin";}) {
 }
 
 export function RedirectIfAuthed({ children }: { children: ReactNode }) {
-  const { isAuthenticated, isLoading } = useAuth();
+  const { isAuthenticated, isLoading, user } = useAuth();
   const navigate = useNavigate();
-
   useEffect(() => {
     if (!isLoading && isAuthenticated) {
       const params = new URLSearchParams(window.location.search);
       const redirect = params.get("redirect");
-      navigate({ to: redirect || "/", replace: true });
+      const fallback = user?.role === "organizer" ? "/organizer" : "/my-tickets";
+      navigate({ to: redirect || fallback, replace: true });
     }
-  }, [isAuthenticated, isLoading, navigate]);
+  }, [isAuthenticated, isLoading, user, navigate]);
 
   if (isLoading || isAuthenticated) {
     return (
