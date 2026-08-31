@@ -22,6 +22,7 @@ type AuthContextValue = {
   isAuthenticated: boolean;
   login: (token: string, user: User) => void;
   logout: () => void;
+  refreshUser: () => Promise<void>;
 };
 
 const AuthContext = createContext<AuthContextValue | undefined>(undefined);
@@ -103,16 +104,32 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     setUser(u);
   };
 
-  const logout = () => {
+    const logout = () => {
     window.localStorage.removeItem(TOKEN_KEY);
     window.localStorage.removeItem(USER_KEY);
     setToken(null);
     setUser(null);
   };
-
+  const refreshUser = async () => {
+    const stored = readStoredToken();
+    if (!stored) return;
+    try {
+      const res = await fetch(`${API_BASE}/api/auth/me`, {
+        headers: { Authorization: `Bearer ${stored}` },
+      });
+      if (!res.ok) return;
+      const data = await res.json();
+      const u: User = data.user;
+      if (!u) return;
+      setUser(u);
+      window.localStorage.setItem(USER_KEY, JSON.stringify(u));
+    } catch {
+      // Network failure — leave the current user state as-is.
+    }
+  };
   return (
     <AuthContext.Provider
-      value={{ user, token, isLoading, isAuthenticated: !!token, login, logout }}
+      value={{ user, token, isLoading, isAuthenticated: !!token, login, logout, refreshUser }}
     >
       {children}
     </AuthContext.Provider>
