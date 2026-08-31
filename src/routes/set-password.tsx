@@ -6,6 +6,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { apiFetch } from "@/lib/api";
+import { useAuth, type User } from "@/lib/auth";
 
 export const Route = createFileRoute("/set-password")({
   head: () => ({ meta: [{ title: "Set Your Password · Safwah" }] }),
@@ -14,9 +15,10 @@ export const Route = createFileRoute("/set-password")({
 
 function SetPasswordPage() {
   const navigate = useNavigate();
+  const { login } = useAuth();
   const search = new URLSearchParams(window.location.search);
   const token = search.get("token") ?? "";
-
+  const eventId = search.get("eventId") ?? "";
   const [password, setPassword] = useState("");
   const [confirmPassword, setConfirmPassword] = useState("");
   const [saving, setSaving] = useState(false);
@@ -44,13 +46,18 @@ function SetPasswordPage() {
     }
     setSaving(true);
     try {
-      await apiFetch("/api/auth/set-password", {
+      const res = await apiFetch<{ token: string; user: User }>("/api/auth/set-password", {
         method: "POST",
         body: JSON.stringify({ token, password }),
       });
+      login(res.token, res.user);
       setDone(true);
-      toast.success("Password set! You can now log in.");
-      redirectTimerRef.current = setTimeout(() => navigate({ to: "/login" }), 2000);
+      toast.success("Password set!");
+      const destination = eventId ? `/organizer/scan/${eventId}` : "/organizer";
+      redirectTimerRef.current = setTimeout(
+        () => navigate({ to: destination as never }),
+        1500
+      );
     } catch (err) {
       toast.error(
         (err as { message?: string })?.message ?? "This link is invalid or has expired."
@@ -65,7 +72,9 @@ function SetPasswordPage() {
       <div className="mx-auto flex max-w-sm flex-col items-center gap-3 py-16 text-center">
         <CheckCircle className="h-10 w-10 text-sage" />
         <p className="font-display text-xl text-ink">Password set</p>
-        <p className="text-sm text-muted-ink">Redirecting you to log in…</p>
+        <p className="text-sm text-muted-ink">
+          {eventId ? "Taking you to the scan page…" : "Taking you to your dashboard…"}
+        </p>
       </div>
     );
   }

@@ -44,6 +44,10 @@ function ScannersPage() {
       toast.error("Please enter an email address.");
       return;
     }
+    if (!fullName.trim()) {
+      toast.error("Please enter their full name.");
+      return;
+    }
     setInviting(true);
     try {
       await apiFetch(`/api/organizers/events/${id}/scanners`, {
@@ -118,12 +122,7 @@ function ScannersPage() {
             />
           </div>
           <div className="flex-1">
-            <Label>
-              Full Name{" "}
-              <span className="text-muted-ink">
-                (only needed if they don't have a Safwah account yet)
-              </span>
-            </Label>
+            <Label>Full Name</Label>
             <Input
               className="mt-1"
               placeholder="Full name"
