@@ -1,0 +1,68 @@
+import { createFileRoute, Link } from "@tanstack/react-router";
+import { useEffect, useState } from "react";
+import { Loader2, CheckCircle, XCircle } from "lucide-react";
+import { Button } from "@/components/ui/button";
+import { apiFetch } from "@/lib/api";
+
+export const Route = createFileRoute("/verify-email")({
+  head: () => ({ meta: [{ title: "Verify Email · Safwah" }] }),
+  component: VerifyEmailPage,
+});
+
+type Status = "verifying" | "success" | "error";
+
+function VerifyEmailPage() {
+  const search = new URLSearchParams(window.location.search);
+  const token = search.get("token") ?? "";
+  const [status, setStatus] = useState<Status>("verifying");
+  const [errorMessage, setErrorMessage] = useState("");
+
+  useEffect(() => {
+    if (!token) {
+      setStatus("error");
+      setErrorMessage("This link is missing its token — please use the link from your email.");
+      return;
+    }
+    apiFetch("/api/auth/verify-email", {
+      method: "POST",
+      body: JSON.stringify({ token }),
+    })
+      .then(() => setStatus("success"))
+      .catch((err) => {
+        setStatus("error");
+        setErrorMessage(
+          (err as { message?: string })?.message ?? "This link is invalid or has expired."
+        );
+      });
+  }, [token]);
+
+  if (status === "verifying") {
+    return (
+      <div className="mx-auto flex max-w-sm flex-col items-center gap-3 py-16 text-center">
+        <Loader2 className="h-10 w-10 animate-spin text-muted-ink" />
+        <p className="font-display text-xl text-ink">Verifying your email…</p>
+      </div>
+    );
+  }
+
+  if (status === "success") {
+    return (
+      <div className="mx-auto flex max-w-sm flex-col items-center gap-3 py-16 text-center">
+        <CheckCircle className="h-10 w-10 text-sage" />
+        <p className="font-display text-xl text-ink">Email verified</p>
+        <p className="text-sm text-muted-ink">You can now buy tickets and host events.</p>
+        <Button asChild className="mt-4">
+          <Link to="/">Continue</Link>
+        </Button>
+      </div>
+    );
+  }
+
+  return (
+    <div className="mx-auto flex max-w-sm flex-col items-center gap-3 py-16 text-center">
+      <XCircle className="h-10 w-10 text-muted-ink" />
+      <p className="font-display text-xl text-ink">Verification failed</p>
+      <p className="text-sm text-muted-ink">{errorMessage}</p>
+    </div>
+  );
+}

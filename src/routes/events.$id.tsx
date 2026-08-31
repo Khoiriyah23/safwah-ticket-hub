@@ -184,6 +184,8 @@ function EventDetail() {
         display = "Your session expired. Please start again.";
       } else if (/could not init|paystack|payment/i.test(msg)) {
         display = "Could not initialize payment. Please try again.";
+      } else if (status === 403 || /verify.*email/i.test(msg)) {
+        display = "Please verify your email address before purchasing tickets. Check your inbox for the verification link.";
       }
       setCheckoutError(display);
       setCheckoutBusy(false);
