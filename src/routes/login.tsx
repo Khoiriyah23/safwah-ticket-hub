@@ -115,9 +115,16 @@ function LoginPage() {
               />
             </div>
 
-            <div>
-              <Label htmlFor="password">Password</Label>
-
+                        <div>
+              <div className="flex items-center justify-between">
+                <Label htmlFor="password">Password</Label>
+                <Link
+                  to="/forgot-password"
+                  className="text-xs text-muted-ink hover:text-ink hover:underline"
+                >
+                  Forgot password?
+                </Link>
+              </div>
               <div className="relative mt-1">
                 <Input
                   id="password"

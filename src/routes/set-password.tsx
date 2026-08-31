@@ -19,6 +19,7 @@ function SetPasswordPage() {
   const search = new URLSearchParams(window.location.search);
   const token = search.get("token") ?? "";
   const eventId = search.get("eventId") ?? "";
+  const isReset = search.get("mode") === "reset";
   const [password, setPassword] = useState("");
   const [confirmPassword, setConfirmPassword] = useState("");
   const [saving, setSaving] = useState(false);
@@ -30,6 +31,12 @@ function SetPasswordPage() {
       if (redirectTimerRef.current) clearTimeout(redirectTimerRef.current);
     };
   }, []);
+
+  function destinationFor(user: User): string {
+    if (eventId) return `/organizer/scan/${eventId}`;
+    if (user.role === "organizer") return "/organizer";
+    return "/my-tickets";
+  }
 
   async function handleSubmit() {
     if (!token) {
@@ -52,8 +59,8 @@ function SetPasswordPage() {
       });
       login(res.token, res.user);
       setDone(true);
-      toast.success("Password set!");
-      const destination = eventId ? `/organizer/scan/${eventId}` : "/organizer";
+      toast.success(isReset ? "Password reset!" : "Password set!");
+      const destination = destinationFor(res.user);
       redirectTimerRef.current = setTimeout(
         () => navigate({ to: destination as never }),
         1500
@@ -71,7 +78,9 @@ function SetPasswordPage() {
     return (
       <div className="mx-auto flex max-w-sm flex-col items-center gap-3 py-16 text-center">
         <CheckCircle className="h-10 w-10 text-sage" />
-        <p className="font-display text-xl text-ink">Password set</p>
+        <p className="font-display text-xl text-ink">
+          {isReset ? "Password reset" : "Password set"}
+        </p>
         <p className="text-sm text-muted-ink">
           {eventId ? "Taking you to the scan page…" : "Taking you to your dashboard…"}
         </p>
@@ -81,9 +90,13 @@ function SetPasswordPage() {
 
   return (
     <div className="mx-auto max-w-sm py-16">
-      <h1 className="font-display text-2xl text-ink">Set Your Password</h1>
+      <h1 className="font-display text-2xl text-ink">
+        {isReset ? "Reset Your Password" : "Set Your Password"}
+      </h1>
       <p className="mt-1 text-sm text-muted-ink">
-        Choose a password to activate your scanner account.
+        {isReset
+          ? "Choose a new password for your account."
+          : "Choose a password to activate your scanner account."}
       </p>
       <div className="mt-6 flex flex-col gap-4">
         <div>
@@ -108,7 +121,7 @@ function SetPasswordPage() {
         </div>
         <Button onClick={handleSubmit} disabled={saving} className="gap-2">
           {saving ? <Loader2 className="h-4 w-4 animate-spin" /> : null}
-          Set Password
+          {isReset ? "Reset Password" : "Set Password"}
         </Button>
       </div>
     </div>

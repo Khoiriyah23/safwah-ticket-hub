@@ -7,7 +7,8 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { Switch } from "@/components/ui/switch";
-import {
+import { DateTimeField } from "@/components/DateTimeField";
+import { ImageUpload } from "@/components/ImageUpload";import {
   Select,
   SelectContent,
   SelectItem,
@@ -63,6 +64,7 @@ function CreateEventPage() {
   const [category, setCategory] = useState<string>("conference");
   const [startDate, setStartDate] = useState("");
   const [endDate, setEndDate] = useState("");
+  const [coverImage, setCoverImage] = useState("");
 
   // Step 2
   const [isOnline, setIsOnline] = useState(false);
@@ -123,6 +125,9 @@ function CreateEventPage() {
         endDate: new Date(endDate).toISOString(),
         isOnline,
       };
+      if (coverImage) {
+        body.coverImage = coverImage;
+      }
       if (isOnline) {
         body.onlineLink = onlineLink;
       } else {
@@ -219,6 +224,12 @@ function CreateEventPage() {
               </div>
             </div>
 
+            <ImageUpload
+              value={coverImage}
+              onChange={setCoverImage}
+              folder="event-covers"
+              label="Cover Image (optional)"
+            />
             <Field label="Title">
               <Input
                 placeholder="Lagos Tech Summit 2026"
@@ -255,19 +266,11 @@ function CreateEventPage() {
             </Field>
 
             <div className="grid gap-4 sm:grid-cols-2">
-              <Field label="Start Date & Time">
-                <Input
-                  type="datetime-local"
-                  value={startDate}
-                  onChange={(e) => setStartDate(e.target.value)}
-                />
+                            <Field label="Start Date & Time">
+                <DateTimeField value={startDate} onChange={setStartDate} />
               </Field>
               <Field label="End Date & Time">
-                <Input
-                  type="datetime-local"
-                  value={endDate}
-                  onChange={(e) => setEndDate(e.target.value)}
-                />
+                <DateTimeField value={endDate} onChange={setEndDate} />
               </Field>
             </div>
 
@@ -474,21 +477,15 @@ function CreateEventPage() {
                       </Field>
                       <div className="grid gap-3 sm:grid-cols-2">
                         <Field label="Sales Start (optional)">
-                          <Input
-                            type="datetime-local"
+                          <DateTimeField
                             value={tier.salesStartDate}
-                            onChange={(e) =>
-                              updateTier(i, { salesStartDate: e.target.value })
-                            }
+                            onChange={(v) => updateTier(i, { salesStartDate: v })}
                           />
                         </Field>
                         <Field label="Sales End (optional)">
-                          <Input
-                            type="datetime-local"
+                          <DateTimeField
                             value={tier.salesEndDate}
-                            onChange={(e) =>
-                              updateTier(i, { salesEndDate: e.target.value })
-                            }
+                            onChange={(v) => updateTier(i, { salesEndDate: v })}
                           />
                         </Field>
                       </div>
