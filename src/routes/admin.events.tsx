@@ -54,6 +54,50 @@ function AdminEventsPage() {
     }
   }
 
+  async function handleDeleteEvent(id: string, title: string, revenue: number) {
+    const revenueWarning =
+      revenue > 0
+        ? `\n\nThis event has ₦${revenue.toLocaleString()} in recorded revenue. Deleting it will remove the event and its tickets, but paid order/transaction records are kept for your financial history.`
+        : "";
+    if (
+      !confirm(
+        `Permanently delete "${title}"? This cannot be undone.${revenueWarning}`
+      )
+    ) {
+      return;
+    }
+    try {
+      await apiFetch(`/api/admin/events/${id}`, { method: "DELETE" });
+      toast.success("Event deleted.");
+      setEvents((prev) => prev.filter((e) => e._id !== id));
+      setTotal((prev) => prev - 1);
+    } catch (err) {
+      toast.error((err as { message?: string })?.message ?? "Failed to delete event.");
+    }
+  }
+
+  async function handleToggleStatus(id: string, currentStatus: string) {
+    const nextStatus = currentStatus === "published" ? "draft" : "published";
+    if (
+      nextStatus === "draft" &&
+      !confirm("Move this event to draft? It will disappear from Browse Events until republished.")
+    ) {
+      return;
+    }
+    try {
+      await apiFetch(`/api/admin/events/${id}/status`, {
+        method: "PATCH",
+        body: JSON.stringify({ status: nextStatus }),
+      });
+      toast.success(nextStatus === "draft" ? "Event archived (draft)." : "Event published.");
+      setEvents((prev) =>
+        prev.map((e) => (e._id === id ? { ...e, status: nextStatus as AdminEvent["status"] } : e))
+      );
+    } catch (err) {
+      toast.error((err as { message?: string })?.message ?? "Failed to update status.");
+    }
+  }
+
   async function handleToggleFeature(id: string) {
     try {
       const res = await apiFetch<{ isFeatured: boolean }>(
@@ -152,18 +196,42 @@ function AdminEventsPage() {
                     {naira(Math.round((event.stats?.totalRevenue ?? 0) / 100))}
                   </td>
                   <td className="px-4 py-3">
-                    <Button
-                      size="sm"
-                      variant="outline"
-                      onClick={() => handleToggleFeature(event._id)}
-                      className={cn(
-                        event.isFeatured
-                          ? "border-amber-300 text-amber-700"
-                          : "border-border-warm text-muted-ink"
-                      )}
-                    >
-                      {event.isFeatured ? "Unfeature" : "Feature"}
-                    </Button>
+                    <div className="flex gap-2">
+                      <Button
+                        size="sm"
+                        variant="outline"
+                        onClick={() => handleToggleFeature(event._id)}
+                        className={cn(
+                          event.isFeatured
+                            ? "border-amber-300 text-amber-700"
+                            : "border-border-warm text-muted-ink"
+                        )}
+                      >
+                        {event.isFeatured ? "Unfeature" : "Feature"}
+                      </Button>
+                      <Button
+                        size="sm"
+                        variant="outline"
+                        onClick={() => handleToggleStatus(event._id, event.status)}
+                        className={cn(
+                          event.status === "published"
+                            ? "border-border-warm text-muted-ink"
+                            : "border-sage/30 text-sage"
+                        )}
+                      >
+                        {event.status === "published" ? "Archive" : "Publish"}
+                      </Button>
+                      <Button
+                        size="sm"
+                        variant="outline"
+                        className="border-ember/30 text-ember hover:bg-ember/5"
+                        onClick={() =>
+                          handleDeleteEvent(event._id, event.title, event.stats?.totalRevenue ?? 0)
+                        }
+                      >
+                        Delete
+                      </Button>
+                    </div>
                   </td>
                 </tr>
               ))}

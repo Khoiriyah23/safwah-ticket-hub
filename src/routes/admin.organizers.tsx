@@ -1,4 +1,5 @@
 import { createFileRoute } from "@tanstack/react-router";
+import React from "react";
 import { useEffect, useState } from "react";
 import { apiFetch } from "@/lib/api";
 import { toast } from "sonner";
@@ -18,10 +19,11 @@ type OrganizerProfile = {
   totalTicketsSold: number;
   createdAt: string;
   user: {
+    _id: string;
     fullName: string;
     email: string;
     createdAt: string;
-  };
+  } | null;
   paystack: {
     accountName: string;
     bankCode: string;
@@ -29,11 +31,25 @@ type OrganizerProfile = {
   };
 };
 
+type PayoutEvent = {
+  eventId: string;
+  title: string;
+  status: string;
+  createdAt: string;
+  lastPaidAt: string | null;
+  ticketsSold: number;
+  amountDue: number;
+  platformFee: number;
+};
+
 function AdminOrganizersPage() {
   const [organizers, setOrganizers] = useState<OrganizerProfile[]>([]);
   const [loading, setLoading] = useState(true);
   const [filter, setFilter] = useState<"" | "true" | "false">("");
   const [total, setTotal] = useState(0);
+  const [expandedId, setExpandedId] = useState<string | null>(null);
+  const [payoutDetail, setPayoutDetail] = useState<Record<string, PayoutEvent[]>>({});
+  const [payoutLoading, setPayoutLoading] = useState(false);
 
   useEffect(() => {
     fetchOrganizers();
@@ -53,6 +69,27 @@ function AdminOrganizersPage() {
       toast.error("Failed to load organizers.");
     } finally {
       setLoading(false);
+    }
+  }
+
+  async function handleTogglePayouts(userId: string) {
+    if (expandedId === userId) {
+      setExpandedId(null);
+      return;
+    }
+    setExpandedId(userId);
+    if (!payoutDetail[userId]) {
+      setPayoutLoading(true);
+      try {
+        const res = await apiFetch<{ events: PayoutEvent[] }>(
+          `/api/admin/organizers/${userId}/payouts`
+        );
+        setPayoutDetail((prev) => ({ ...prev, [userId]: res.events }));
+      } catch {
+        toast.error("Failed to load payout detail.");
+      } finally {
+        setPayoutLoading(false);
+      }
     }
   }
 
@@ -118,10 +155,21 @@ function AdminOrganizersPage() {
             </thead>
             <tbody>
               {organizers.map((org) => (
-                <tr key={org._id} className="border-b border-border-warm last:border-0">
+                <React.Fragment key={org._id}>
+                <tr className="border-b border-border-warm last:border-0">
                   <td className="px-4 py-3">
-                    <p className="font-medium text-ink">{org.user?.fullName}</p>
-                    <p className="text-xs text-muted-ink">{org.user?.email}</p>
+                    <p className="font-medium text-ink">{org.user?.fullName ?? "—"}</p>
+                    <p className="text-xs text-muted-ink">{org.user?.email ?? "No linked user account"}</p>
+                    {org.user?.createdAt && (
+                      <p className="mt-0.5 text-[10px] font-mono uppercase text-muted-ink/70">
+                        Joined{" "}
+                        {new Date(org.user.createdAt).toLocaleDateString("en-NG", {
+                          day: "numeric",
+                          month: "short",
+                          year: "numeric",
+                        })}
+                      </p>
+                    )}
                   </td>
                   <td className="px-4 py-3">
                     <p className="text-ink">{org.organizationName}</p>
@@ -148,9 +196,18 @@ function AdminOrganizersPage() {
                       {org.isApproved ? "Approved" : "Pending"}
                     </span>
                   </td>
-                  <td className="px-4 py-3">
-                    <div className="flex gap-2">
-                      {!org.isApproved ? (
+                   <td className="px-4 py-3">
+                    <div className="flexgap-2">
+                      {org.user && (
+                        <Button
+                          size="sm"
+                          variant="outline"
+                          onClick={() => handleTogglePayouts(org.user!._id)}
+                        >
+                          {expandedId === org.user._id ? "Hide Payouts" : "View Payouts"}
+                        </Button>
+                      )}
+                      {!org.isApproved ?(
                         <Button
                           size="sm"
                           variant="outline"
@@ -172,6 +229,63 @@ function AdminOrganizersPage() {
                     </div>
                   </td>
                 </tr>
+                {org.user && expandedId === org.user._id && (
+                  <tr className="border-b border-border-warm bg-ink/[0.02] last:border-0">
+                    <td colSpan={6} className="px-4 py-3">
+                      {payoutLoading && !payoutDetail[org.user._id] ? (
+                        <p className="text-xs text-muted-ink">Loading payout history...</p>
+                      ) : payoutDetail[org.user._id]?.length ? (
+                        <table className="w-full text-xs">
+                          <thead>
+                            <tr className="text-left text-muted-ink">
+                              <th className="py-1 pr-4 font-medium">Event</th>
+                              <th className="py-1 pr-4 font-medium">Created</th>
+                              <th className="py-1 pr-4 font-medium">Status</th>
+                              <th className="py-1 pr-4 font-medium">Tickets Sold</th>
+                              <th className="py-1 pr-4 font-medium">Amount Due</th>
+                              <th className="py-1 pr-4 font-medium">Platform Fee</th>
+                              <th className="py-1 pr-4 font-medium">Last Payout</th>
+                            </tr>
+                          </thead>
+                          <tbody>
+                            {payoutDetail[org.user._id].map((ev) => (
+                              <tr key={ev.eventId}>
+                                <td className="py-1 pr-4 text-ink">{ev.title}</td>
+                                <td className="py-1 pr-4 font-mono text-muted-ink">
+                                  {new Date(ev.createdAt).toLocaleDateString("en-NG", {
+                                    day: "numeric",
+                                    month: "short",
+                                    year: "numeric",
+                                  })}
+                                </td>
+                                <td className="py-1 pr-4 capitalize text-muted-ink">{ev.status}</td>
+                                <td className="py-1 pr-4 font-mono text-ink">{ev.ticketsSold}</td>
+                                <td className="py-1 pr-4 font-mono text-ink">
+                                  ₦{(ev.amountDue / 100).toLocaleString()}
+                                </td>
+                                <td className="py-1 pr-4 font-mono text-ink">
+                                  ₦{(ev.platformFee / 100).toLocaleString()}
+                                </td>
+                                <td className="py-1 pr-4 font-mono text-muted-ink">
+                                  {ev.lastPaidAt
+                                    ? new Date(ev.lastPaidAt).toLocaleDateString("en-NG", {
+                                        day: "numeric",
+                                        month: "short",
+                                        year: "numeric",
+                                      })
+                                    : "—"}
+                                </td>
+                              </tr>
+                            ))}
+                          </tbody>
+                        </table>
+                      ) : (
+                        <p className="text-xs text-muted-ink">No paid orders for this organizer yet.</p>
+                      )}
+                    </td>
+                                   </tr>
+                )}
+                </React.Fragment>
               ))}
             </tbody>
           </table>
