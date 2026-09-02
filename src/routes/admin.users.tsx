@@ -5,6 +5,7 @@ import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { apiFetch } from "@/lib/api";
 import { useConfirmDialog } from "@/hooks/use-confirm-dialog";
+import { StatusBadge } from "@/components/StatusBadge";
 import { toast } from "sonner";
 import { cn } from "@/lib/utils";
 
@@ -89,15 +90,6 @@ function AdminUsersPage() {
     }
   }
 
-  const roleBadge = (role: string) => {
-    const map: Record<string, string> = {
-      admin: "bg-ember/10 text-ember",
-      organizer: "bg-sage/10 text-sage",
-      buyer: "bg-ink/10 text-ink",
-    };
-    return map[role] ?? "bg-ink/10 text-ink";
-  };
-
   return (
     <div className="flex flex-col gap-6">
       <div className="flex items-center justify-between gap-4">
@@ -143,27 +135,25 @@ function AdminUsersPage() {
           ))}
         </div>
       ) : (
-        <div className="overflow-x-auto rounded-2xl border border-border-warm bg-surface">
+        <div className="overflow-hidden rounded-2xl border border-[--hairline] bg-surface shadow-sm">
           <table className="w-full text-sm">
             <thead>
-              <tr className="border-b border-border-warm text-left">
-                <th className="px-4 py-3 font-medium text-muted-ink">User</th>
-                <th className="px-4 py-3 font-medium text-muted-ink">Role</th>
-                <th className="px-4 py-3 font-medium text-muted-ink">Joined</th>
-                <th className="px-4 py-3 font-medium text-muted-ink">Actions</th>
+              <tr className="bg-navy-050 text-left">
+                <th className="px-4 py-3 text-[11px] font-semibold uppercase tracking-[0.06em] text-muted-ink">User</th>
+                <th className="px-4 py-3 text-[11px] font-semibold uppercase tracking-[0.06em] text-muted-ink">Role</th>
+                <th className="px-4 py-3 text-[11px] font-semibold uppercase tracking-[0.06em] text-muted-ink">Joined</th>
+                <th className="px-4 py-3 text-[11px] font-semibold uppercase tracking-[0.06em] text-muted-ink">Actions</th>
               </tr>
             </thead>
             <tbody>
               {users.map((user) => (
-                <tr key={user._id} className="border-b border-border-warm last:border-0">
+                <tr key={user._id} className="h-[52px] border-b border-[--hairline] last:border-0 hover:bg-navy-025">
                   <td className="px-4 py-3">
                     <p className="font-medium text-ink">{user.fullName}</p>
                     <p className="text-xs text-muted-ink">{user.email}</p>
                   </td>
                   <td className="px-4 py-3">
-                    <span className={cn("rounded-full px-2 py-0.5 text-xs font-medium capitalize", roleBadge(user.role))}>
-                      {user.role}
-                    </span>
+                    <StatusBadge status={user.role} />
                   </td>
                   <td className="px-4 py-3 font-mono text-xs text-muted-ink">
                     {new Date(user.createdAt).toLocaleDateString("en-NG", { day: "numeric", month: "short", year: "numeric" })}

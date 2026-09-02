@@ -3,6 +3,8 @@ import { useEffect, useState } from "react";
 import { Users, Calendar, Ticket, TrendingUp } from "lucide-react";
 import { apiFetch, naira } from "@/lib/api";
 import { cn } from "@/lib/utils";
+import { SparklineChart } from "@/components/SparklineChart";
+import { RevenueOverTimeChart, TicketMixChart } from "@/components/AdminCharts";
 
 export const Route = createFileRoute("/admin/")({
   head: () => ({ meta: [{ title: "Admin Dashboard · Safwah" }] }),
@@ -18,27 +20,44 @@ type Stats = {
   totalPlatformRevenue: number;
 };
 
+type Timeseries = {
+  days: string[];
+  users: number[];
+  events: number[];
+  revenue: number[];
+  ticketsSold: number[];
+  ticketMix: { type: string; count: number }[];
+};
+
 function AdminDashboard() {
   const [stats, setStats] = useState<Stats | null>(null);
+  const [timeseries, setTimeseries] = useState<Timeseries | null>(null);
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    apiFetch<{ stats: Stats }>("/api/admin/stats")
-      .then((res) => setStats(res.stats))
+    Promise.all([
+      apiFetch<{ stats: Stats }>("/api/admin/stats"),
+      apiFetch<Timeseries>("/api/admin/stats/timeseries"),
+    ])
+      .then(([statsRes, tsRes]) => {
+        setStats(statsRes.stats);
+        setTimeseries(tsRes);
+      })
       .catch(() => {})
       .finally(() => setLoading(false));
   }, []);
 
   const cards = stats
     ? [
-        { label: "Total Users", value: stats.totalUsers, icon: Users, hero: false },
-        { label: "Total Events", value: stats.totalEvents, icon: Calendar, hero: false },
-        { label: "Tickets Issued", value: stats.totalTickets, icon: Ticket, hero: false },
+        { label: "Total Users", value: stats.totalUsers, icon: Users, hero: false, spark: timeseries?.users },
+        { label: "Total Events", value: stats.totalEvents, icon: Calendar, hero: false, spark: timeseries?.events },
+        { label: "Tickets Issued", value: stats.totalTickets, icon: Ticket, hero: false, spark: timeseries?.ticketsSold },
         {
           label: "Platform Revenue",
           value: naira(Math.round(stats.totalPlatformRevenue / 100)),
           icon: TrendingUp,
           hero: true,
+          spark: timeseries?.revenue,
         },
       ]
     : [];
@@ -101,9 +120,35 @@ function AdminDashboard() {
                 >
                   {card.value}
                 </p>
+                {card.spark && card.spark.some((v) => v > 0) && (
+                  <div className={card.hero ? "text-white/70" : "text-purple-600"}>
+                    <SparklineChart data={card.spark} />
+                  </div>
+                )}
               </div>
             );
           })}
+        </div>
+      )}
+
+      {!loading && timeseries && (
+        <div className="grid gap-4 lg:grid-cols-3">
+          <div className="rounded-2xl border border-[--hairline] bg-surface p-5 shadow-sm lg:col-span-2">
+            <p className="mb-1 text-sm font-semibold text-navy-900">Revenue over time</p>
+            <p className="mb-4 text-xs text-muted-ink">Last 30 days, platform fee earned</p>
+            <RevenueOverTimeChart
+              data={timeseries.days.map((d, i) => ({ date: d, revenue: timeseries.revenue[i] }))}
+            />
+          </div>
+          <div className="rounded-2xl border border-[--hairline] bg-surface p-5 shadow-sm">
+            <p className="mb-1 text-sm font-semibold text-navy-900">Ticket mix</p>
+            <p className="mb-4 text-xs text-muted-ink">Paid vs. invitation, all time</p>
+            {timeseries.ticketMix.length > 0 ? (
+              <TicketMixChart data={timeseries.ticketMix} />
+            ) : (
+              <p className="py-16 text-center text-xs text-muted-ink">No paid orders yet.</p>
+            )}
+          </div>
         </div>
       )}
 

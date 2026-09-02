@@ -2,6 +2,7 @@ import { createFileRoute } from "@tanstack/react-router";
 import React from "react";
 import { useEffect, useState } from "react";
 import { apiFetch } from "@/lib/api";
+import { StatusBadge } from "@/components/StatusBadge";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
@@ -141,22 +142,22 @@ function AdminOrganizersPage() {
           ))}
         </div>
       ) : (
-        <div className="overflow-x-auto rounded-2xl border border-border-warm bg-surface">
+        <div className="overflow-hidden rounded-2xl border border-[--hairline] bg-surface shadow-sm">
           <table className="w-full text-sm">
             <thead>
-              <tr className="border-b border-border-warm text-left">
-                <th className="px-4 py-3 font-medium text-muted-ink">Organizer</th>
-                <th className="px-4 py-3 font-medium text-muted-ink">Organization</th>
-                <th className="px-4 py-3 font-medium text-muted-ink">Bank</th>
-                <th className="px-4 py-3 font-medium text-muted-ink">Events</th>
-                <th className="px-4 py-3 font-medium text-muted-ink">Status</th>
-                <th className="px-4 py-3 font-medium text-muted-ink">Actions</th>
+              <tr className="bg-navy-050 text-left">
+                <th className="px-4 py-3 text-[11px] font-semibold uppercase tracking-[0.06em] text-muted-ink">Organizer</th>
+                <th className="px-4 py-3 text-[11px] font-semibold uppercase tracking-[0.06em] text-muted-ink">Organization</th>
+                <th className="px-4 py-3 text-[11px] font-semibold uppercase tracking-[0.06em] text-muted-ink">Bank</th>
+                <th className="px-4 py-3 text-right text-[11px] font-semibold uppercase tracking-[0.06em] text-muted-ink">Events</th>
+                <th className="px-4 py-3 text-[11px] font-semibold uppercase tracking-[0.06em] text-muted-ink">Status</th>
+                <th className="px-4 py-3 text-[11px] font-semibold uppercase tracking-[0.06em] text-muted-ink">Actions</th>
               </tr>
             </thead>
             <tbody>
               {organizers.map((org) => (
-                <React.Fragment key={org._id}>
-                <tr className="border-b border-border-warm last:border-0">
+               <React.Fragment key={org._id}>
+                <tr className="h-[52px] border-b border-[--hairline] last:border-0 hover:bg-navy-025">
                   <td className="px-4 py-3">
                     <p className="font-medium text-ink">{org.user?.fullName ?? "—"}</p>
                     <p className="text-xs text-muted-ink">{org.user?.email ?? "No linked user account"}</p>
@@ -183,18 +184,11 @@ function AdminOrganizersPage() {
                       {org.paystack?.isVerified ? "Verified ✓" : "Unverified"}
                     </span>
                   </td>
-                  <td className="px-4 py-3 font-mono text-xs text-ink">
+                  <td className="px-4 py-3 text-right font-mono text-xs text-ink [font-variant-numeric:tabular-nums]">
                     {org.totalEventsCreated}
                   </td>
                   <td className="px-4 py-3">
-                    <span className={cn(
-                      "rounded-full px-2 py-0.5 text-xs font-medium",
-                      org.isApproved
-                        ? "bg-sage/10 text-sage"
-                        : "bg-amber-100 text-amber-700"
-                    )}>
-                      {org.isApproved ? "Approved" : "Pending"}
-                    </span>
+                    <StatusBadge status={org.isApproved ? "approved" : "pending"} />
                   </td>
                    <td className="px-4 py-3">
                     <div className="flexgap-2">

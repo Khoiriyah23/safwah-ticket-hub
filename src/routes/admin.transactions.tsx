@@ -5,6 +5,7 @@ import { Button } from "@/components/ui/button";
 import { apiFetch, naira } from "@/lib/api";
 import { toast } from "sonner";
 import { cn } from "@/lib/utils";
+import { StatusBadge } from "@/components/StatusBadge";
 
 export const Route = createFileRoute("/admin/transactions")({
   head: () => ({ meta: [{ title: "Transactions · Admin · Safwah" }] }),
@@ -24,13 +25,13 @@ type Transaction = {
   createdAt: string;
 };
 
-const statusStyle: Record<string, string> = {
-  paid: "bg-sage/10 text-sage",
-  pending: "bg-amber-50 text-amber-700",
-  failed: "bg-ember/10 text-ember",
-  cancelled: "bg-muted-ink/10 text-muted-ink",
-  refunded: "bg-muted-ink/10 text-muted-ink",
-};
+// const statusStyle: Record<string, string> = {
+//   paid: "bg-sage/10 text-sage",
+//   pending: "bg-amber-50 text-amber-700",
+//   failed: "bg-ember/10 text-ember",
+//   cancelled: "bg-muted-ink/10 text-muted-ink",
+//   refunded: "bg-muted-ink/10 text-muted-ink",
+// };
 
 function AdminTransactionsPage() {
   const [orders, setOrders] = useState<Transaction[]>([]);
@@ -134,22 +135,22 @@ function AdminTransactionsPage() {
           ))}
         </div>
       ) : (
-        <div className="overflow-x-auto rounded-2xl border border-border-warm bg-surface">
+        <div className="overflow-hidden rounded-2xl border border-[--hairline] bg-surface shadow-sm">
           <table className="w-full text-sm">
             <thead>
-              <tr className="border-b border-border-warm text-left">
-                <th className="px-4 py-3 font-medium text-muted-ink">Event / Organizer</th>
-                <th className="px-4 py-3 font-medium text-muted-ink">Buyer</th>
-                <th className="px-4 py-3 font-medium text-muted-ink">Organizer Due</th>
-                <th className="px-4 py-3 font-medium text-muted-ink">Platform Fee</th>
-                <th className="px-4 py-3 font-medium text-muted-ink">Total Charged</th>
-                <th className="px-4 py-3 font-medium text-muted-ink">Status</th>
-                <th className="px-4 py-3 font-medium text-muted-ink">Date</th>
+              <tr className="bg-navy-050 text-left">
+                <th className="px-4 py-3 text-[11px] font-semibold uppercase tracking-[0.06em] text-muted-ink">Event / Organizer</th>
+                <th className="px-4 py-3 text-[11px] font-semibold uppercase tracking-[0.06em] text-muted-ink">Buyer</th>
+                <th className="px-4 py-3 text-right text-[11px] font-semibold uppercase tracking-[0.06em] text-muted-ink">Organizer Due</th>
+                <th className="px-4 py-3 text-right text-[11px] font-semibold uppercase tracking-[0.06em] text-muted-ink">Platform Fee</th>
+                <th className="px-4 py-3 text-right text-[11px] font-semibold uppercase tracking-[0.06em] text-muted-ink">Total Charged</th>
+                <th className="px-4 py-3 text-[11px] font-semibold uppercase tracking-[0.06em] text-muted-ink">Status</th>
+                <th className="px-4 py-3 text-[11px] font-semibold uppercase tracking-[0.06em] text-muted-ink">Date</th>
               </tr>
             </thead>
             <tbody>
               {orders.map((order) => (
-                <tr key={order._id} className="border-b border-border-warm last:border-0">
+                <tr key={order._id} className="h-[52px] border-b border-[--hairline] last:border-0 hover:bg-navy-025">
                   <td className="px-4 py-3">
                     <p className="font-medium text-ink">{order.event?.title ?? "—"}</p>
                     <p className="text-xs text-muted-ink">{order.event?.organizer?.fullName ?? "—"}</p>
@@ -158,24 +159,17 @@ function AdminTransactionsPage() {
                     <p className="text-ink">{order.buyer?.fullName ?? "—"}</p>
                     <p className="text-xs text-muted-ink">{order.buyer?.email ?? ""}</p>
                   </td>
-                  <td className="px-4 py-3 font-mono text-xs text-ink">
+                  <td className="px-4 py-3 text-right font-mono text-xs text-ink [font-variant-numeric:tabular-nums]">
                     {naira(Math.round(order.subtotal / 100))}
                   </td>
-                  <td className="px-4 py-3 font-mono text-xs text-ink">
+                  <td className="px-4 py-3 text-right font-mono text-xs text-ink [font-variant-numeric:tabular-nums]">
                     {naira(Math.round(order.platformFee / 100))}
                   </td>
-                  <td className="px-4 py-3 font-mono text-xs text-ink">
+                  <td className="px-4 py-3 text-right font-mono text-xs text-ink [font-variant-numeric:tabular-nums]">
                     {naira(Math.round(order.totalAmount / 100))}
                   </td>
                   <td className="px-4 py-3">
-                    <span
-                      className={cn(
-                        "rounded-full px-2 py-0.5 text-xs font-medium capitalize",
-                        statusStyle[order.status]
-                      )}
-                    >
-                      {order.status}
-                    </span>
+                    <StatusBadge status={order.status} />
                   </td>
                   <td className="px-4 py-3 font-mono text-xs text-muted-ink">
                     {new Date(order.createdAt).toLocaleDateString("en-NG", {

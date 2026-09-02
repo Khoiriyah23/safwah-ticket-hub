@@ -5,6 +5,7 @@ import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { apiFetch, formatEventDate, naira } from "@/lib/api";
 import { useConfirmDialog } from "@/hooks/use-confirm-dialog";
+import { StatusBadge } from "@/components/StatusBadge";
 import { toast } from "sonner";
 import { cn } from "@/lib/utils";
 
@@ -160,21 +161,21 @@ function AdminEventsPage() {
           ))}
         </div>
       ) : (
-        <div className="overflow-x-auto rounded-2xl border border-border-warm bg-surface">
+        <div className="overflow-hidden rounded-2xl border border-[--hairline] bg-surface shadow-sm">
           <table className="w-full text-sm">
             <thead>
-              <tr className="border-b border-border-warm text-left">
-                <th className="px-4 py-3 font-medium text-muted-ink">Event</th>
-                <th className="px-4 py-3 font-medium text-muted-ink">Organizer</th>
-                <th className="px-4 py-3 font-medium text-muted-ink">Status</th>
-                <th className="px-4 py-3 font-medium text-muted-ink">Sold</th>
-                <th className="px-4 py-3 font-medium text-muted-ink">Revenue</th>
-                <th className="px-4 py-3 font-medium text-muted-ink">Actions</th>
+              <tr className="bg-navy-050 text-left">
+                <th className="px-4 py-3 text-[11px] font-semibold uppercase tracking-[0.06em] text-muted-ink">Event</th>
+                <th className="px-4 py-3 text-[11px] font-semibold uppercase tracking-[0.06em] text-muted-ink">Organizer</th>
+                <th className="px-4 py-3 text-[11px] font-semibold uppercase tracking-[0.06em] text-muted-ink">Status</th>
+                <th className="px-4 py-3 text-right text-[11px] font-semibold uppercase tracking-[0.06em] text-muted-ink">Sold</th>
+                <th className="px-4 py-3 text-right text-[11px] font-semibold uppercase tracking-[0.06em] text-muted-ink">Revenue</th>
+                <th className="px-4 py-3 text-[11px] font-semibold uppercase tracking-[0.06em] text-muted-ink">Actions</th>
               </tr>
             </thead>
             <tbody>
               {events.map((event) => (
-                <tr key={event._id} className="border-b border-border-warm last:border-0">
+                <tr key={event._id} className="h-[52px] border-b border-[--hairline] last:border-0 hover:bg-navy-025">
                   <td className="px-4 py-3">
                     <p className="font-medium text-ink">{event.title}</p>
                     <p className="font-mono text-[10px] uppercase text-muted-ink">
@@ -186,17 +187,12 @@ function AdminEventsPage() {
                     <p className="text-xs text-muted-ink">{event.organizer?.email}</p>
                   </td>
                   <td className="px-4 py-3">
-                    <span className={cn(
-                      "rounded-full px-2 py-0.5 text-xs font-medium",
-                      event.status === "published" ? "bg-sage/10 text-sage" : "bg-muted-ink/10 text-muted-ink"
-                    )}>
-                      {event.status}
-                    </span>
+                    <StatusBadge status={event.status} />
                   </td>
-                  <td className="px-4 py-3 font-mono text-xs text-ink">
+                  <td className="px-4 py-3 text-right font-mono text-xs text-ink [font-variant-numeric:tabular-nums]">
                     {event.stats?.totalTicketsSold ?? 0}
                   </td>
-                  <td className="px-4 py-3 font-mono text-xs text-ink">
+                  <td className="px-4 py-3 text-right font-mono text-xs text-ink [font-variant-numeric:tabular-nums]">
                     {naira(Math.round((event.stats?.totalRevenue ?? 0) / 100))}
                   </td>
                   <td className="px-4 py-3">
