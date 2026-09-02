@@ -20,9 +20,26 @@
   --color-charcoal: var(--charcoal);
   --color-muted-ink: var(--muted-ink);
   --color-border-warm: var(--border-warm);
-  --color-brand-purple: var(--brand-purple);
+   --color-brand-purple: var(--brand-purple);
   --color-brand-navy: var(--brand-navy);
   --color-brand-blush: var(--brand-blush);
+
+  /* Tint scale for the visual refinement pass */
+  --color-navy-950: var(--navy-950);
+  --color-navy-900: var(--ink);
+  --color-navy-800: var(--navy-800);
+  --color-navy-050: var(--navy-050);
+  --color-navy-025: var(--navy-025);
+  --color-purple-600: var(--brand-purple);
+  --color-purple-500: var(--purple-500);
+  --color-purple-050: var(--purple-050);
+  --color-blush-200: var(--brand-blush);
+  --color-blush-050: var(--blush-050);
+  --shadow-xs: var(--shadow-xs);
+  --shadow-sm: var(--shadow-sm);
+  --shadow-md: var(--shadow-md);
+  --shadow-lg: var(--shadow-lg);
+  --shadow-purple: var(--shadow-purple);
 
   /* Shadcn semantic tokens mapped to brand */
   --color-background: var(--background);
@@ -72,9 +89,31 @@
   --charcoal: #1F1F1F;
   --muted-ink: #6B6B6B;
   --border-warm: #E5E3DD;
-  --brand-purple: #7444D9;
+    --brand-purple: #7444D9;
   --brand-navy: #151F61;
   --brand-blush: #E2C8C3;
+
+  /* Tints for the visual refinement pass — navy-900/purple-600/blush-200
+     are aliases of --ink/--brand-purple/--brand-blush above, kept in this
+     naming scheme for consistency with the rest of the scale. */
+  --navy-950: #0B1145;
+  --navy-800: #1E2B7D;
+  --navy-050: #F2F3F9;
+  --navy-025: #F8F9FC;
+  --purple-500: #8B62E2;
+  --purple-050: #F3EDFD;
+  --blush-050: #FBF5F3;
+
+  /* Elevation — navy-tinted, never black */
+  --shadow-xs: 0 1px 2px rgba(21,31,97,.05);
+  --shadow-sm: 0 2px 6px rgba(21,31,97,.06);
+  --shadow-md: 0 8px 20px -6px rgba(21,31,97,.12);
+  --shadow-lg: 0 18px 40px -12px rgba(21,31,97,.18);
+  --shadow-purple: 0 10px 26px -10px rgba(116,68,217,.45);
+
+  /* Hairline borders — navy-tinted, replaces warm gray */
+  --hairline: rgba(21,31,97,.08);
+  --hairline-strong: rgba(21,31,97,.14);
 
   /* Shadcn mapping */
   --background: #FAFAF8;
@@ -147,3 +186,103 @@
     scroll-behavior: auto !important;
   }
 }
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 1ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 1ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+
+/* Ticket card shimmer border — see TicketCard.tsx */
+@property --sheen {
+  syntax: "<angle>";
+  inherits: false;
+  initial-value: 0deg;
+}
+
+.ticket-shine {
+  position: relative;
+  border-radius: 1rem;
+  background: var(--color-surface);
+  isolation: isolate;
+}
+
+.ticket-shine::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  padding: 1.5px;
+  background: conic-gradient(
+    from var(--sheen),
+    rgba(21, 31, 97, 0.1) 0deg,
+    rgba(116, 68, 217, 0.85) 70deg,
+    rgba(226, 200, 195, 0.95) 105deg,
+    rgba(116, 68, 217, 0.85) 140deg,
+    rgba(21, 31, 97, 0.1) 220deg,
+    rgba(21, 31, 97, 0.1) 360deg
+  );
+  -webkit-mask:
+    linear-gradient(#000 0 0) content-box,
+    linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask-composite: exclude;
+  animation: sheen-rotate 6s linear infinite;
+  pointer-events: none;
+}
+
+@keyframes sheen-rotate {
+  to {
+    --sheen: 360deg;
+  }
+}
+
+.ticket-shine::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: linear-gradient(
+    105deg,
+    transparent 40%,
+    rgba(255, 255, 255, 0.55) 50%,
+    transparent 60%
+  );
+  transform: translateX(-120%);
+  opacity: 0;
+  pointer-events: none;
+}
+
+.ticket-shine:hover::after {
+  animation: sweep 900ms var(--ease-standard);
+}
+
+@keyframes sweep {
+  0% {
+    opacity: 0;
+    transform: translateX(-120%);
+  }
+  20% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    transform: translateX(120%);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ticket-shine::before {
+    animation: none;
+  }
+  .ticket-shine:hover::after {
+    animation: none;
+  }
+}
+

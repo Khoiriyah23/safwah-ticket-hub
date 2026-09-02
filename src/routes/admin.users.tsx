@@ -4,6 +4,7 @@ import { Search } from "lucide-react";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { apiFetch } from "@/lib/api";
+import { useConfirmDialog } from "@/hooks/use-confirm-dialog";
 import { toast } from "sonner";
 import { cn } from "@/lib/utils";
 
@@ -22,6 +23,7 @@ type User = {
 };
 
 function AdminUsersPage() {
+  const { confirm, ConfirmDialog } = useConfirmDialog();
   const [users, setUsers] = useState<User[]>([]);
   const [loading, setLoading] = useState(true);
   const [query, setQuery] = useState("");
@@ -51,7 +53,11 @@ function AdminUsersPage() {
   }
 
   async function handleRoleChange(id: string, role: string) {
-    if (!confirm(`Change this user's role to ${role}?`)) return;
+    const ok = await confirm({
+      title: `Change this user's role to ${role}?`,
+      confirmLabel: "Change Role",
+    });
+    if (!ok) return;
     try {
       await apiFetch(`/api/admin/users/${id}/role`, {
         method: "PATCH",
@@ -67,7 +73,13 @@ function AdminUsersPage() {
   }
 
   async function handleDelete(id: string) {
-    if (!confirm("Permanently delete this user? This cannot be undone.")) return;
+    const ok = await confirm({
+      title: "Permanently delete this user?",
+      description: "This cannot be undone.",
+      confirmLabel: "Delete",
+      destructive: true,
+    });
+    if (!ok) return;
     try {
       await apiFetch(`/api/admin/users/${id}`, { method: "DELETE" });
       toast.success("User deleted.");
@@ -189,6 +201,7 @@ function AdminUsersPage() {
           </table>
         </div>
       )}
+      {ConfirmDialog}
     </div>
   );
 }

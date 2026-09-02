@@ -4,6 +4,7 @@ import { Search } from "lucide-react";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { apiFetch, formatEventDate, naira } from "@/lib/api";
+import { useConfirmDialog } from "@/hooks/use-confirm-dialog";
 import { toast } from "sonner";
 import { cn } from "@/lib/utils";
 
@@ -26,6 +27,7 @@ type AdminEvent = {
 };
 
 function AdminEventsPage() {
+  const { confirm, ConfirmDialog } = useConfirmDialog();
   const [events, setEvents] = useState<AdminEvent[]>([]);
   const [loading, setLoading] = useState(true);
   const [query, setQuery] = useState("");
@@ -59,13 +61,13 @@ function AdminEventsPage() {
       revenue > 0
         ? `\n\nThis event has ₦${revenue.toLocaleString()} in recorded revenue. Deleting it will remove the event and its tickets, but paid order/transaction records are kept for your financial history.`
         : "";
-    if (
-      !confirm(
-        `Permanently delete "${title}"? This cannot be undone.${revenueWarning}`
-      )
-    ) {
-      return;
-    }
+    const ok = await confirm({
+      title: `Permanently delete "${title}"?`,
+      description: `This cannot be undone.${revenueWarning}`,
+      confirmLabel: "Delete",
+      destructive: true,
+    });
+    if (!ok) return;
     try {
       await apiFetch(`/api/admin/events/${id}`, { method: "DELETE" });
       toast.success("Event deleted.");
@@ -78,11 +80,13 @@ function AdminEventsPage() {
 
   async function handleToggleStatus(id: string, currentStatus: string) {
     const nextStatus = currentStatus === "published" ? "draft" : "published";
-    if (
-      nextStatus === "draft" &&
-      !confirm("Move this event to draft? It will disappear from Browse Events until republished.")
-    ) {
-      return;
+        if (nextStatus === "draft") {
+      const ok = await confirm({
+        title: "Move this event to draft?",
+        description: "It will disappear from Browse Events until republished.",
+        confirmLabel: "Archive",
+      });
+      if (!ok) return;
     }
     try {
       await apiFetch(`/api/admin/events/${id}/status`, {
@@ -239,6 +243,7 @@ function AdminEventsPage() {
           </table>
         </div>
       )}
+      {ConfirmDialog}
     </div>
   );
 }

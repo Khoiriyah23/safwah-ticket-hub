@@ -29,7 +29,7 @@ export function TicketCard({
   const card = (
     <article
       className={cn(
-        "group relative flex flex-col overflow-hidden rounded-2xl bg-surface border border-border-warm shadow-sm transition-[transform,box-shadow,border-color] duration-[var(--motion-base)] ease-[var(--ease-standard)] hover:-translate-y-1 hover:shadow-md hover:border-ink/15 active:translate-y-0 active:duration-[var(--motion-instant)]",
+        "ticket-shine group relative flex flex-col overflow-hidden rounded-2xl bg-surface shadow-sm transition-[transform,box-shadow] duration-[var(--motion-base)] ease-[var(--ease-standard)] hover:-translate-y-1 hover:shadow-md active:translate-y-0 active:duration-[var(--motion-instant)]",
         className,
       )}
     >
@@ -86,7 +86,7 @@ export function TicketCard({
               {isPaid ? "From" : "Entry"}
             </p>
             <p className="font-display text-2xl font-bold text-ink">
-              {isPaid ? price ?? "₦0" : "Free RSVP"}
+              {isPaid ? (price ?? "Free") : "Free RSVP"}
             </p>
           </div>
           <span
@@ -107,7 +107,7 @@ export function TicketCard({
       <Link
         to="/events/$id"
         params={{ id: eventId }}
-        className="block focus:outline-none focus-visible:ring-2 focus-visible:ring-ember rounded-2xl"
+        className="block focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-purple rounded-2xl"
       >
         {card}
       </Link>

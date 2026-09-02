@@ -10,7 +10,7 @@ import {
   BookOpen,
 } from "lucide-react";
 import { useEffect, useState } from "react";
-import { apiFetch } from "@/lib/api";
+import { apiFetch, formatEventDate } from "@/lib/api";
 
 export const Route = createFileRoute("/")({
   head: () => ({
@@ -169,7 +169,7 @@ function Home() {
           key={ev._id}
           eventId={ev._id}
           title={ev.title}
-          date={ev.startDate}
+          date={formatEventDate(ev.startDate)}
           city={ev.venue?.city ?? ""}
           type={ev.eventType === "invitation" ? "invitation" : "paid"}
           price={

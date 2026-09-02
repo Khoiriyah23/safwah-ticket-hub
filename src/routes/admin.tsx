@@ -44,11 +44,11 @@ function AdminLayout({ children }: { children: ReactNode }) {
             onClick={onNavigate}
             className={cn(
               "relative flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium transition-colors",
-              active ? "bg-ink/5 text-ink" : "text-charcoal hover:bg-ink/5 hover:text-ink",
+              active ? "bg-white/8 text-white" : "text-white/62 hover:bg-white/8 hover:text-white",
             )}
           >
             {active && (
-              <span className="absolute left-0 top-1/2 h-6 w-[3px] -translate-y-1/2 rounded-r bg-ember" />
+              <span className="absolute left-0 top-1/2 h-6 w-[3px] -translate-y-1/2 rounded-r bg-purple-500" />
             )}
             <Icon className="h-4 w-4" />
             {item.label}
@@ -59,7 +59,7 @@ function AdminLayout({ children }: { children: ReactNode }) {
   );
 
   return (
-    <div className="mx-auto w-full max-w-7xl md:px-6 md:py-6">
+    <div className="mx-auto w-full max-w-7xl bg-navy-025 md:px-6 md:py-6">
       {/* Mobile top bar */}
       <div className="flex items-center justify-between border-b border-border-warm bg-surface px-4 py-3 md:hidden">
         <button onClick={() => setDrawerOpen(true)} className="inline-flex items-center gap-2 text-sm font-medium text-ink">
@@ -98,21 +98,21 @@ function AdminLayout({ children }: { children: ReactNode }) {
 
       <div className="flex gap-6">
         {/* Desktop sidebar */}
-        <aside className="sticky top-20 hidden h-[calc(100vh-6rem)] w-60 shrink-0 flex-col justify-between overflow-y-auto rounded-2xl border border-border-warm bg-surface md:flex">
+        <aside className="sticky top-20 hidden h-[calc(100vh-6rem)] w-60 shrink-0 flex-col justify-between overflow-y-auto rounded-2xl bg-[linear-gradient(180deg,#151F61,#0B1145)] md:flex">
           <div>
             <div className="px-5 pt-5 pb-4">
               <Link to="/" className="flex items-center gap-2">
-                <span className="inline-flex h-8 w-8 items-center justify-center rounded-lg bg-ink text-paper">
+                <span className="inline-flex h-8 w-8 items-center justify-center rounded-lg bg-white/10 text-white">
                   <Ticket className="h-4 w-4" />
                 </span>
-                <span className="font-display text-xl font-semibold text-ink">Safwah</span>
+                <span className="font-display text-xl font-semibold text-white">Safwah</span>
               </Link>
             </div>
             <NavList />
           </div>
-          <div className="border-t border-border-warm px-5 py-4">
-            <p className="text-sm font-semibold text-ink">{user?.fullName}</p>
-            <span className="mt-1 inline-block rounded-full bg-ember/10 px-2 py-0.5 font-mono text-[10px] uppercase tracking-widest text-ember">Admin</span>
+          <div className="border-t border-white/10 px-5 py-4">
+            <p className="text-sm font-semibold text-white">{user?.fullName}</p>
+            <span className="mt-1 inline-block rounded-full bg-purple-500/20 px-2 py-0.5 font-mono text-[10px] uppercase tracking-widest text-purple-050">Admin</span>
           </div>
         </aside>
 

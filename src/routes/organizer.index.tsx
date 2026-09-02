@@ -11,6 +11,7 @@ import {
   type OrganizerEventsResponse,
 } from "@/lib/api";
 import { cn } from "@/lib/utils";
+import { useConfirmDialog } from "@/hooks/use-confirm-dialog";
 
 export const Route = createFileRoute("/organizer/")({
   head: () => ({ meta: [{ title: "My Events · Safwah" }] }),
@@ -18,6 +19,7 @@ export const Route = createFileRoute("/organizer/")({
 });
 
 function MyEventsPage() {
+  const { confirm, ConfirmDialog } = useConfirmDialog();
   const [events, setEvents] = useState<OrganizerEvent[] | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(false);
@@ -42,7 +44,12 @@ function MyEventsPage() {
   }, []);
 
   async function handleUnpublish(id: string) {
-    if (!confirm("Unpublish this event? It will be hidden from the public.")) return;
+    const ok = await confirm({
+      title: "Unpublish this event?",
+      description: "It will be hidden from the public.",
+      confirmLabel: "Unpublish",
+    });
+    if (!ok) return;
     try {
       await apiFetch(`/api/events/${id}/unpublish`, { method: "PATCH" });
       toast.success("Event unpublished.");
@@ -62,7 +69,13 @@ function MyEventsPage() {
     }
   }
  async function handleDelete(id: string) {
-    if (!confirm("Permanently delete this event? This cannot be undone.")) return;
+    const ok = await confirm({
+      title: "Permanently delete this event?",
+      description: "This cannot be undone.",
+      confirmLabel: "Delete",
+      destructive: true,
+    });
+    if (!ok) return;
     try {
       await apiFetch(`/api/events/${id}`, { method: "DELETE" });
       toast.success("Event deleted.");
@@ -122,12 +135,12 @@ function MyEventsPage() {
               onDelete={handleDelete}
             />
           ))}
-        </div>
+               </div>
       )}
+      {ConfirmDialog}
     </div>
   );
 }
-
 function OrganizerEventCard({
   event,
   onPublish,
