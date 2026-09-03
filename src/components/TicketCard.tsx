@@ -92,7 +92,7 @@ export function TicketCard({
           <span
             className={cn(
               "font-mono text-[10px] uppercase tracking-widest",
-              isPaid ? "text-ember" : "text-sage",
+              isPaid ? "text-brand-purple" : "text-sage",
             )}
           >
             {isPaid ? "Buy Ticket →" : "RSVP →"}

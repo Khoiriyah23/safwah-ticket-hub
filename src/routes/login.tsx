@@ -157,7 +157,7 @@ function LoginPage() {
             <div className="flex justify-end">
               <Link
                 to="/forgot-password"
-                className="text-xs font-medium text-ember hover:underline"
+                className="text-xs font-medium text-brand-purple hover:underline"
               >
                 Forgot password?
               </Link>
@@ -192,7 +192,7 @@ function LoginPage() {
                 ? { redirect: search.redirect }
                 : undefined
             }
-            className="font-medium text-ember hover:underline"
+            className="font-medium text-brand-purple hover:underline"
           >
             Sign up
           </Link>

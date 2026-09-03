@@ -179,7 +179,7 @@ function AdminOrganizersPage() {
                     <p className="text-xs text-ink">{org.paystack?.accountName}</p>
                     <span className={cn(
                       "text-[10px] font-mono uppercase",
-                      org.paystack?.isVerified ? "text-sage" : "text-ember"
+                      org.paystack?.isVerified ? "text-sage" : "text-amber-600"
                     )}>
                       {org.paystack?.isVerified ? "Verified ✓" : "Unverified"}
                     </span>

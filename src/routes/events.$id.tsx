@@ -467,7 +467,7 @@ function EventDetail() {
                           )}
                         </div>
                         <div className="text-right">
-                          <p className="font-display text-2xl font-bold text-ember">
+                          <p className="font-display text-2xl font-bold text-brand-purple">
                             {naira(koboToNaira(displayPrice))}
                           </p>
                           {groupSize > 1 && (

@@ -436,7 +436,7 @@ function FiltersPanel(props: {
           <TypeChip
             label="Paid"
             active={eventType === "paid"}
-            activeClass="bg-ember text-white border-ember"
+            activeClass="bg-brand-purple text-white border-brand-purple"
             onClick={() => setEventType("paid")}
           />
           <TypeChip
@@ -500,8 +500,7 @@ function FiltersPanel(props: {
 
       <button
         onClick={onClear}
-        className="self-start text-sm font-medium text-ember hover:underline"
-      >
+        className="self-start text-sm font-medium text-brand-purple hover:underline"      >
         Clear All Filters
       </button>
     </div>

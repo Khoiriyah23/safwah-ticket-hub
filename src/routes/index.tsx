@@ -111,7 +111,7 @@ function Home() {
           </h2>
           <div className="grid gap-12 md:grid-cols-2 md:gap-16">
             <HowTrack
-              accent="ember"
+              accent="purple"
               header="For Paid Events"
               steps={[
                 {
@@ -157,7 +157,7 @@ function Home() {
           </h2>
           <Link
             to="/events"
-            className="font-mono text-xs uppercase tracking-widest text-ember hover:underline"
+            className="font-mono text-xs uppercase tracking-widest text-brand-purple hover:underline"
           >
             See all events →
           </Link>
@@ -202,9 +202,9 @@ function Home() {
                 key={label}
                 to="/events"
                 search={{ category: value }}
-                className="group inline-flex items-center gap-2 rounded-xl border border-border-warm bg-surface px-4 py-3 text-sm text-ink shadow-sm transition-all hover:-translate-y-0.5 hover:border-ember hover:shadow-md"
+                className="group inline-flex items-center gap-2 rounded-xl border border-border-warm bg-surface px-4 py-3 text-sm text-ink shadow-sm transition-all hover:-translate-y-0.5 hover:border-brand-purple hover:shadow-md"
               >
-                <Icon className="h-4 w-4 text-muted-ink transition-colors group-hover:text-ember" />
+                <Icon className="h-4 w-4 text-muted-ink transition-colors group-hover:text-brand-purple" />
                 <span>{label}</span>
               </Link>
             ))}
@@ -238,11 +238,11 @@ function HowTrack({
   steps,
 }: {
   header: string;
-  accent: "ember" | "sage";
+  accent: "purple" | "sage";
   steps: Array<{ title: string; body: string }>;
 }) {
-  const accentText = accent === "ember" ? "text-ember" : "text-sage";
-  const accentBg = accent === "ember" ? "bg-ember" : "bg-sage";
+  const accentText = accent === "purple" ? "text-brand-purple" : "text-sage";
+  const accentBg = accent === "purple" ? "bg-brand-purple" : "bg-sage";
   return (
     <div>
       <h3 className={`mb-8 font-display text-2xl ${accentText}`}>{header}</h3>

@@ -227,7 +227,7 @@ function AttendeesPage() {
           <Link
             to="/organizer/scan/$eventId"
             params={{ eventId: id }}
-            className="inline-flex items-center gap-2 rounded-xl bg-ember px-4 py-2 text-sm font-medium text-white hover:bg-ember/90"
+            className="inline-flex items-center gap-2 rounded-xl bg-brand-purple px-4 py-2 text-sm font-medium text-white hover:bg-brand-purple/90"
           >
             Scan Tickets
           </Link>

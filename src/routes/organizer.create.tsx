@@ -375,7 +375,7 @@ function CreateEventPage() {
                           onClick={() =>
                             setTiers((prev) => prev.filter((_, idx) => idx !== i))
                           }
-                          className="absolute right-3 top-3 text-muted-ink hover:text-ember"
+                          className="absolute right-3 top-3 text-muted-ink hover:text-brand-purple"
                         >
                           <X className="h-4 w-4" />
                         </button>
@@ -565,7 +565,7 @@ function StepIndicator({ step }: { step: 1 | 2 | 3 }) {
               <span
                 className={cn(
                   "inline-block h-2 w-2 rounded-full",
-                  active ? "bg-ember" : done ? "bg-ink" : "bg-border-warm",
+                  active ? "bg-brand-purple" : done ? "bg-ink" : "bg-border-warm",
                 )}
               />
               {label}

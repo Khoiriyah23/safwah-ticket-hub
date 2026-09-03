@@ -179,7 +179,7 @@ function ScannerPage() {
             </p>
             <Button
               onClick={startScanning}
-              className="bg-ember text-white hover:bg-ember/90"
+              className="bg-brand-purple text-white hover:bg-brand-purple/90"
             >
               Start Scanning
             </Button>
@@ -200,7 +200,7 @@ function ScannerPage() {
             <p className="text-sm text-muted-ink max-w-xs">{cameraErrorMessage}</p>
             <Button
               onClick={startScanning}
-              className="bg-ember text-white hover:bg-ember/90"
+              className="bg-brand-purple text-white hover:bg-brand-purple/90"
             >
               Try Again
             </Button>
