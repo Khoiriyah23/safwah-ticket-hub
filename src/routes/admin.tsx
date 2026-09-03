@@ -102,10 +102,7 @@ function AdminLayout({ children }: { children: ReactNode }) {
           <div>
             <div className="px-5 pt-5 pb-4">
               <Link to="/" className="flex items-center gap-2">
-                <span className="inline-flex h-8 w-8 items-center justify-center rounded-lg bg-white/10 text-white">
-                  <Ticket className="h-4 w-4" />
-                </span>
-                <span className="font-display text-xl font-semibold text-white">Safwah</span>
+                <img src="/logo-dark.svg" alt="Safwah Ticketing" className="h-8 w-auto" />
               </Link>
             </div>
             <NavList />

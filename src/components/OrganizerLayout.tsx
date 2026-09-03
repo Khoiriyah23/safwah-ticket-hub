@@ -1,6 +1,6 @@
 import { useState, type ReactNode } from "react";
 import { Link, useRouterState } from "@tanstack/react-router";
-import { LayoutGrid, Plus, Settings, Menu, X, QrCode} from "lucide-react";
+import { LayoutGrid, Plus, Settings, Menu, X, QrCode, Ticket } from "lucide-react";
 import { useAuth } from "@/lib/auth";
 import { cn } from "@/lib/utils";
 import { useEffect } from "react";
@@ -57,14 +57,14 @@ export function OrganizerLayout({ children }: { children: ReactNode }) {
             className={cn(
               "relative flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium transition-colors",
               active
-                ? "bg-ink/5 text-ink"
-                : "text-charcoal hover:bg-ink/5 hover:text-ink",
+                ? "bg-white/8 text-white"
+                : "text-white/62 hover:bg-white/8 hover:text-white",
             )}
           >
             {active && (
               <span
                 aria-hidden
-                className="absolute left-0 top-1/2 h-6 w-[3px] -translate-y-1/2 rounded-r bg-ember"
+                className="absolute left-0 top-1/2 h-6 w-[3px] -translate-y-1/2 rounded-r bg-purple-500"
               />
             )}
             <Icon className="h-4 w-4" />
@@ -75,12 +75,12 @@ export function OrganizerLayout({ children }: { children: ReactNode }) {
     </nav>
   );
 
-  const OrganizerFoot = () => (
-    <div className="border-t border-border-warm px-5 py-4">
-      <p className="truncate font-sans text-sm font-semibold text-ink">
+    const OrganizerFoot = () => (
+    <div className="border-t border-white/10 px-5 py-4">
+      <p className="truncate font-sans text-sm font-semibold text-white">
         {user?.fullName ?? "Organizer"}
       </p>
-      <span className="mt-1 inline-block rounded-full bg-ember/10 px-2 py-0.5 font-mono text-[10px] uppercase tracking-widest text-ember">
+      <span className="mt-1 inline-block rounded-full bg-purple-500/20 px-2 py-0.5 font-mono text-[10px] uppercase tracking-widest text-purple-050">
         Organizer
       </span>
     </div>
@@ -98,7 +98,7 @@ export function OrganizerLayout({ children }: { children: ReactNode }) {
         >
           <Menu className="h-5 w-5" /> Organizer
         </button>
-        <span className="rounded-full bg-ember/10 px-2 py-0.5 font-mono text-[10px] uppercase tracking-widest text-ember">
+        <span className="rounded-full bg-brand-purple/10 px-2 py-0.5 font-mono text-[10px] uppercase tracking-widest text-brand-purple">
           Organizer
         </span>
       </div>
@@ -137,11 +137,11 @@ export function OrganizerLayout({ children }: { children: ReactNode }) {
 
       <div className="flex gap-6">
         {/* Desktop sidebar */}
-        <aside className="sticky top-20 hidden h-[calc(100vh-6rem)] w-60 shrink-0 flex-col justify-between overflow-y-auto rounded-2xl border border-border-warm bg-surface md:flex">
+        <aside className="sticky top-20 hidden h-[calc(100vh-6rem)] w-60 shrink-0 flex-col justify-between overflow-y-auto rounded-2xl bg-[linear-gradient(180deg,#151F61,#0B1145)] md:flex">
           <div>
             <div className="px-5 pt-5 pb-4">
               <Link to="/" className="flex items-center gap-2">
-                <img src="/logo.svg" alt="Safwah Ticketing" className="h-7 w-auto" />
+                <img src="/logo-dark.svg" alt="Safwah Ticketing" className="h-8 w-auto" />
               </Link>
             </div>
             <NavList />

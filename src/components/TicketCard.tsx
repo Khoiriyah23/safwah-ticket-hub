@@ -5,15 +5,19 @@ import { cn } from "@/lib/utils";
 export interface TicketCardProps {
   title: string;
   image?: string;
-  date: string; // mono — e.g. "SAT · 15 MAR 2026 · 7:00 PM"
+  date: string; // mono — e.g. "SAT · 15MAR 2026 · 7:00 PM"
   city: string;
   type: "paid" | "invitation";
   price?: string; // e.g. "₦15,000" — required when type === "paid"
   className?: string;
   /** When provided, the entire card links to /events/:eventId */
   eventId?: string;
+  /** Background the perforation notches should match — defaults to the
+   * page's base background. Pass the section's own bg color (e.g.
+   * "bg-brand-blush") when placing a card on a tinted section, or the
+   * notch circles will show as a mismatched dot. */
+  notchColor?: string;
 }
-
 export function TicketCard({
   title,
   image,
@@ -23,6 +27,7 @@ export function TicketCard({
   price,
   className,
   eventId,
+  notchColor = "bg-paper",
 }: TicketCardProps) {
   const isPaid = type === "paid";
 
@@ -58,12 +63,12 @@ export function TicketCard({
         {/* Left notch */}
         <span
           aria-hidden
-          className="absolute -left-2 top-1/2 h-4 w-4 -translate-y-1/2 rounded-full bg-paper"
+          className={cn("absolute -left-2 top-1/2 h-4 w-4 -translate-y-1/2 rounded-full", notchColor)}
         />
         {/* Right notch */}
         <span
           aria-hidden
-          className="absolute -right-2 top-1/2 h-4 w-4 -translate-y-1/2 rounded-full bg-paper"
+          className={cn("absolute -right-2 top-1/2 h-4 w-4 -translate-y-1/2 rounded-full", notchColor)}
         />
         {/* Dashed line */}
         <div
