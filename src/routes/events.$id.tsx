@@ -467,7 +467,7 @@ function EventDetail() {
                           )}
                         </div>
                         <div className="text-right">
-                          <p className="font-display text-2xl font-bold text-ember">
+                          <p className="font-display text-2xl font-bold text-brand-purple">
                             {naira(koboToNaira(displayPrice))}
                           </p>
                           {groupSize > 1 && (
@@ -586,14 +586,14 @@ function EventDetail() {
       </div>
 
 
-      <div className="sticky bottom-0 z-40 border-t border-border-warm bg-surface/95 backdrop-blur px-4 py-3 shadow-lg lg:hidden">
+      <div className="sticky bottom-0 z-40 border-t border-[--hairline] bg-surface/95 backdrop-blur px-4 py-3 shadow-lg lg:hidden">
         {isPaid ? (
           <div className="flex items-center gap-3">
             <div className="min-w-0 flex-1">
               {totalQty > 0 ? (
                 <>
                   <p className="font-mono text-[10px] uppercase tracking-widest text-muted-ink">Total</p>
-                  <p className="font-display text-xl font-bold text-ink">{naira(total)}</p>
+                  <p className="font-display text-xl font-bold text-navy-900 [font-variant-numeric:tabular-nums]">{naira(total)}</p>
                 </>
               ) : (
                 <p className="font-sans text-sm font-medium text-muted-ink">Select tickets above</p>
@@ -686,22 +686,22 @@ function PaidPanel({
   holdExpiresAt: number | null;
 }) {
   return (
-    <div className="rounded-2xl border border-border-warm bg-surface p-6 shadow-sm">
-      <h3 className="font-display text-2xl text-ink">Get Tickets</h3>
+        <div className="rounded-3xl border border-[--hairline] bg-surface p-6 shadow-lg">
+      <h3 className="font-display text-2xl text-navy-900">Get Tickets</h3>
       <p className="mt-1 text-sm text-muted-ink">{title}</p>
+      <div className="mt-5 space-y-2 border-t border-[--hairline] pt-5">
 
-      <div className="mt-5 space-y-2 border-t border-border-warm pt-5">
         {selections.length === 0 ? (
           <p className="text-sm italic text-muted-ink">Select ticket quantities above.</p>
         ) : (
           selections.map((s) => (
             <div key={s.tier._id} className="flex items-baseline justify-between text-sm">
-              <span className="text-ink">
+              <span className="text-navy-900">
                 {s.tier.name}
                 {s.groupSize > 1 ? ` (Group of ${s.groupSize})` : ""}{" "}
                 <span className="text-muted-ink">× {s.qty}</span>
               </span>
-              <span className="font-mono text-ink">
+              <span className="font-mono text-navy-900 [font-variant-numeric:tabular-nums]">
                 {naira(koboToNaira(s.unitPrice) * s.qty)}
               </span>
             </div>
@@ -709,21 +709,22 @@ function PaidPanel({
         )}
       </div>
 
-      <div className="mt-5 space-y-2 border-t border-border-warm pt-5 text-sm">
+      <div className="mt-5 space-y-2 border-t border-[--hairline] pt-5 text-sm">
         <Row label="Tickets subtotal" value={naira(subtotal)} />
         <Row label={`Platform fee (₦150 × ${totalQty})`} value={naira(platformFee)} />
         <Row label="Paystack processing fee" value={naira(paystackFee)} />
-        <div className="my-3 border-t border-dashed border-border-warm" />
+        <div className="my-3 border-t border-[--hairline]" />
         <div className="flex items-baseline justify-between">
-          <span className="font-sans text-sm font-semibold text-ink">Total</span>
-          <span className="font-display text-2xl font-bold text-ink">{naira(total)}</span>
+          <span className="font-sans text-sm font-semibold text-navy-900">Total</span>
+          <span className="font-display text-2xl font-bold text-navy-900 [font-variant-numeric:tabular-nums]">{naira(total)}</span>
         </div>
       </div>
 
       <Button
         onClick={onCheckout}
         disabled={totalQty === 0 || busy}
-        className="mt-5 h-12 w-full text-base"
+        size="lg"
+        className="mt-5 w-full"
       >
         {busy ? (
           <>
@@ -887,8 +888,8 @@ function InvitationPanel({
 function Row({ label, value }: { label: string; value: string }) {
   return (
     <div className="flex items-baseline justify-between">
-      <span className="text-muted-ink">{label}</span>
-      <span className="font-mono text-ink">{value}</span>
+      <span className="text-[13px] text-muted-ink">{label}</span>
+      <span className="font-mono text-navy-900 [font-variant-numeric:tabular-nums]">{value}</span>
     </div>
   );
 }

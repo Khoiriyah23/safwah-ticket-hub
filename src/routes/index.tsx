@@ -10,7 +10,7 @@ import {
   BookOpen,
 } from "lucide-react";
 import { useEffect, useState } from "react";
-import { apiFetch } from "@/lib/api";
+import { apiFetch, formatEventDate } from "@/lib/api";
 
 export const Route = createFileRoute("/")({
   head: () => ({
@@ -53,7 +53,7 @@ function Home() {
     <div className="flex flex-col">
       {/* SECTION 1 — HERO */}
         <section className="bg-brand-blush">
-            <div className="mx-auto w-full max-w-7xl px-6 py-16 md:py-24">
+          <div className="mx-auto w-full max-w-7xl px-6 py-16 md:py-24">
           <div className="grid items-center gap-12 md:grid-cols-2 md:gap-16">
           {/* Left */}
           <div className="flex flex-col gap-6">
@@ -86,17 +86,19 @@ function Home() {
                 date="SUN · 22 MAR 2026 · 2:00 PM"
                 city="Abuja"
                 type="invitation"
+                notchColor="bg-brand-blush"
               />
             </div>
             {/* Front card */}
             <div className="absolute right-0 top-0 w-[85%] rotate-[3deg] md:right-2">
               <TicketCard
-                  title="Lagos Tech Summit 2026"
-                  date="SUN · 20 SEP 2026 · 10:00 AM"
-                  city="Lagos"
-                  type="paid"
-                  price="₦15,000"
-                  />
+                title="Lagos Tech Summit 2026"
+                date="SUN · 20 SEP 2026 · 10:00 AM"
+                city="Lagos"
+                type="paid"
+                price="₦15,000"
+                notchColor="bg-brand-blush"
+              />
             </div>
           </div>
         </div>
@@ -104,14 +106,14 @@ function Home() {
       </section>
 
       {/* SECTION 2 — HOW IT WORKS */}
-      <section id="how-it-works" className="scroll-mt-16 border-y border-border-warm bg-surface">
-        <div className="mx-auto w-full max-w-7xl px-6 py-16 md:py-20">
+      <section id="how-it-works" className="scroll-mt-16 bg-navy-025">
+        <div className="mx-auto w-full max-w-7xl px-6 py-16 md:py-24">
           <h2 className="mb-12 font-display text-3xl text-ink md:text-4xl">
             How it works
           </h2>
           <div className="grid gap-12 md:grid-cols-2 md:gap-16">
             <HowTrack
-              accent="ember"
+              accent="purple"
               header="For Paid Events"
               steps={[
                 {
@@ -150,14 +152,15 @@ function Home() {
       </section>
 
       {/* SECTION 3 — HAPPENING SOON */}
-      <section className="mx-auto w-full max-w-7xl px-6 py-16 md:py-20">
+      <section className="bg-paper">
+        <div className="mx-auto w-full max-w-7xl px-6 py-16 md:py-24">
         <div className="mb-10 flex items-end justify-between gap-4">
           <h2 className="font-display text-3xl text-ink md:text-4xl">
             Happening Soon
           </h2>
           <Link
             to="/events"
-            className="font-mono text-xs uppercase tracking-widest text-ember hover:underline"
+            className="font-mono text-xs uppercase tracking-widest text-brand-purple hover:underline"
           >
             See all events →
           </Link>
@@ -169,7 +172,7 @@ function Home() {
           key={ev._id}
           eventId={ev._id}
           title={ev.title}
-          date={ev.startDate}
+          date={formatEventDate(ev.startDate)}
           city={ev.venue?.city ?? ""}
           type={ev.eventType === "invitation" ? "invitation" : "paid"}
           price={
@@ -185,14 +188,14 @@ function Home() {
           key={i}
           className="h-80 animate-pulse rounded-2xl bg-border-warm"
         />
-      ))}
-</div>
-
+           ))}
+          </div>
+        </div>
       </section>
 
-      {/* SECTION 4 — BROWSE BY CATEGORY */}
-      <section className="border-t border-border-warm bg-surface">
-        <div className="mx-auto w-full max-w-7xl px-6 py-16 md:py-20">
+            {/* SECTION 4 — BROWSE BY CATEGORY */}
+      <section className="bg-blush-050">
+        <div className="mx-auto w-full max-w-7xl px-6 py-16 md:py-24">
           <h2 className="mb-10 font-display text-3xl text-ink md:text-4xl">
             Find Your Kind of Event
           </h2>
@@ -202,9 +205,9 @@ function Home() {
                 key={label}
                 to="/events"
                 search={{ category: value }}
-                className="group inline-flex items-center gap-2 rounded-xl border border-border-warm bg-surface px-4 py-3 text-sm text-ink shadow-sm transition-all hover:-translate-y-0.5 hover:border-ember hover:shadow-md"
+                className="group inline-flex items-center gap-2 rounded-xl border border-border-warm bg-surface px-4 py-3 text-sm text-ink shadow-sm transition-all hover:-translate-y-0.5 hover:border-brand-purple hover:shadow-md"
               >
-                <Icon className="h-4 w-4 text-muted-ink transition-colors group-hover:text-ember" />
+                <Icon className="h-4 w-4 text-muted-ink transition-colors group-hover:text-brand-purple" />
                 <span>{label}</span>
               </Link>
             ))}
@@ -213,7 +216,8 @@ function Home() {
       </section>
 
       {/* SECTION 5 — ORGANIZER CTA BAND */}
-      <section className="bg-gradient-gold">        <div className="mx-auto w-full max-w-4xl px-6 py-20 text-center md:py-24">
+      <section className="bg-gradient-gold">
+        <div className="mx-auto w-full max-w-4xl px-6 py-20 text-center md:py-24">
           <h2 className="font-display text-3xl leading-tight text-paper md:text-5xl">
             Selling tickets shouldn't cost you a fortune.
           </h2>
@@ -238,11 +242,11 @@ function HowTrack({
   steps,
 }: {
   header: string;
-  accent: "ember" | "sage";
+  accent: "purple" | "sage";
   steps: Array<{ title: string; body: string }>;
 }) {
-  const accentText = accent === "ember" ? "text-ember" : "text-sage";
-  const accentBg = accent === "ember" ? "bg-ember" : "bg-sage";
+  const accentText = accent === "purple" ? "text-brand-purple" : "text-sage";
+  const accentBg = accent === "purple" ? "bg-brand-purple" : "bg-sage";
   return (
     <div>
       <h3 className={`mb-8 font-display text-2xl ${accentText}`}>{header}</h3>

@@ -3,6 +3,7 @@ import { useEffect, useState } from "react";
 import { Loader2, CheckCircle, XCircle } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { apiFetch } from "@/lib/api";
+import { useAuth } from "@/lib/auth";
 
 export const Route = createFileRoute("/verify-email")({
   head: () => ({ meta: [{ title: "Verify Email · Safwah" }] }),
@@ -12,6 +13,7 @@ export const Route = createFileRoute("/verify-email")({
 type Status = "verifying" | "success" | "error";
 
 function VerifyEmailPage() {
+  const { refreshUser } = useAuth();
   const search = new URLSearchParams(window.location.search);
   const token = search.get("token") ?? "";
   const [status, setStatus] = useState<Status>("verifying");
@@ -27,13 +29,17 @@ function VerifyEmailPage() {
       method: "POST",
       body: JSON.stringify({ token }),
     })
-      .then(() => setStatus("success"))
+      .then(async () => {
+        await refreshUser();
+        setStatus("success");
+      })
       .catch((err) => {
         setStatus("error");
         setErrorMessage(
           (err as { message?: string })?.message ?? "This link is invalid or has expired."
         );
       });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [token]);
 
   if (status === "verifying") {

@@ -7,6 +7,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { Switch } from "@/components/ui/switch";
+import { DateTimeField } from "@/components/DateTimeField";
 import {
   Select,
   SelectContent,
@@ -206,10 +207,10 @@ function EditEventPage() {
 
           <div className="grid gap-4 sm:grid-cols-2">
             <Field label="Start Date & Time">
-              <Input type="datetime-local" value={startDate} onChange={(e) => setStartDate(e.target.value)} />
+              <DateTimeField value={startDate} onChange={setStartDate} />
             </Field>
             <Field label="End Date & Time">
-              <Input type="datetime-local" value={endDate} onChange={(e) => setEndDate(e.target.value)} />
+              <DateTimeField value={endDate} onChange={setEndDate} />
             </Field>
           </div>
 

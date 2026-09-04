@@ -5,15 +5,19 @@ import { cn } from "@/lib/utils";
 export interface TicketCardProps {
   title: string;
   image?: string;
-  date: string; // mono — e.g. "SAT · 15 MAR 2026 · 7:00 PM"
+  date: string; // mono — e.g. "SAT · 15MAR 2026 · 7:00 PM"
   city: string;
   type: "paid" | "invitation";
   price?: string; // e.g. "₦15,000" — required when type === "paid"
   className?: string;
   /** When provided, the entire card links to /events/:eventId */
   eventId?: string;
+  /** Background the perforation notches should match — defaults to the
+   * page's base background. Pass the section's own bg color (e.g.
+   * "bg-brand-blush") when placing a card on a tinted section, or the
+   * notch circles will show as a mismatched dot. */
+  notchColor?: string;
 }
-
 export function TicketCard({
   title,
   image,
@@ -23,13 +27,14 @@ export function TicketCard({
   price,
   className,
   eventId,
+  notchColor = "bg-paper",
 }: TicketCardProps) {
   const isPaid = type === "paid";
 
   const card = (
     <article
       className={cn(
-        "group relative flex flex-col overflow-hidden rounded-2xl bg-surface border border-border-warm shadow-sm transition-[transform,box-shadow,border-color] duration-[var(--motion-base)] ease-[var(--ease-standard)] hover:-translate-y-1 hover:shadow-md hover:border-ink/15 active:translate-y-0 active:duration-[var(--motion-instant)]",
+        "ticket-shine group relative flex flex-col overflow-hidden rounded-2xl bg-surface shadow-sm transition-[transform,box-shadow] duration-[var(--motion-base)] ease-[var(--ease-standard)] hover:-translate-y-1 hover:shadow-md active:translate-y-0 active:duration-[var(--motion-instant)]",
         className,
       )}
     >
@@ -58,12 +63,12 @@ export function TicketCard({
         {/* Left notch */}
         <span
           aria-hidden
-          className="absolute -left-2 top-1/2 h-4 w-4 -translate-y-1/2 rounded-full bg-paper"
+          className={cn("absolute -left-2 top-1/2 h-4 w-4 -translate-y-1/2 rounded-full", notchColor)}
         />
         {/* Right notch */}
         <span
           aria-hidden
-          className="absolute -right-2 top-1/2 h-4 w-4 -translate-y-1/2 rounded-full bg-paper"
+          className={cn("absolute -right-2 top-1/2 h-4 w-4 -translate-y-1/2 rounded-full", notchColor)}
         />
         {/* Dashed line */}
         <div
@@ -86,13 +91,13 @@ export function TicketCard({
               {isPaid ? "From" : "Entry"}
             </p>
             <p className="font-display text-2xl font-bold text-ink">
-              {isPaid ? price ?? "₦0" : "Free RSVP"}
+              {isPaid ? (price ?? "Free") : "Free RSVP"}
             </p>
           </div>
           <span
             className={cn(
               "font-mono text-[10px] uppercase tracking-widest",
-              isPaid ? "text-ember" : "text-sage",
+              isPaid ? "text-brand-purple" : "text-sage",
             )}
           >
             {isPaid ? "Buy Ticket →" : "RSVP →"}
@@ -107,7 +112,7 @@ export function TicketCard({
       <Link
         to="/events/$id"
         params={{ id: eventId }}
-        className="block focus:outline-none focus-visible:ring-2 focus-visible:ring-ember rounded-2xl"
+        className="block focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-purple rounded-2xl"
       >
         {card}
       </Link>

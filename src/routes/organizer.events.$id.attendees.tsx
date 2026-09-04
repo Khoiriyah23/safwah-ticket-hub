@@ -52,8 +52,22 @@ function AttendeesPage() {
     setLoading(true);
     setError(false);
 
+    const fetchAllAttendees = async (): Promise<AttendeesResponse> => {
+      const first = await apiFetch<AttendeesResponse>(
+        `/api/organizers/events/${id}/attendees?limit=100&page=1`,
+      );
+      const totalPages = first.totalPages ?? 1;
+      let all = first.attendees ?? [];
+      for (let page = 2; page <= totalPages; page++) {
+        const next = await apiFetch<AttendeesResponse>(
+          `/api/organizers/events/${id}/attendees?limit=100&page=${page}`,
+        );
+        all = all.concat(next.attendees ?? []);
+      }
+      return { ...first, attendees: all };
+    };
     Promise.all([
-      apiFetch<AttendeesResponse>(`/api/organizers/events/${id}/attendees`),
+      fetchAllAttendees(),
       apiFetch<OrganizerEventsResponse>("/api/organizers/events").catch(
         () => null,
       ),
@@ -140,6 +154,29 @@ function AttendeesPage() {
 
   doc.save(`${eventTitle.replace(/[^a-z0-9]+/gi, "-")}-attendees.pdf`);
 }
+  function downloadAttendeeCsv() {
+  if (!attendees || attendees.length === 0) return;
+  const escapeCsv = (value: string) => `"${value.replace(/"/g, '""')}"`;
+  const header = ["Name", "Email", "Tier", "Ticket Code", "Checked In"];
+  const rows = attendees.map((a) => [
+    a.buyerSnapshot?.fullName ?? "",
+    a.buyerSnapshot?.email ?? "",
+    a.tierSnapshot?.name ?? "",
+    a.ticketCode ?? "",
+    a.isCheckedIn ? "Yes" : "No",
+  ]);
+  const csv = [header, ...rows]
+    .map((row) => row.map(escapeCsv).join(","))
+    .join("\r\n");
+  // Prepend a UTF-8 BOM so Excel renders special characters correctly
+  const blob = new Blob(["\uFEFF" + csv], { type: "text/csv;charset=utf-8;" });
+  const url = URL.createObjectURL(blob);
+  const link = document.createElement("a");
+  link.href = url;
+  link.download = `${eventTitle.replace(/[^a-z0-9]+/gi, "-")}-attendees.csv`;
+  link.click();
+  URL.revokeObjectURL(url);
+}
 
   return (
     <div className="flex flex-col gap-6">
@@ -171,6 +208,15 @@ function AttendeesPage() {
             <Download className="h-4 w-4" />
             Download PDF
           </button>
+          <button
+            type="button"
+            onClick={downloadAttendeeCsv}
+            disabled={!attendees || attendees.length === 0}
+            className="inline-flex items-center gap-2 rounded-xl border border-border-warm px-4 py-2 text-sm font-medium text-ink hover:bg-surface disabled:opacity-50"
+          >
+            <Download className="h-4 w-4" />
+            Download CSV
+          </button>
                     <Link
             to="/organizer/events/$id/scanners"
             params={{ id }}
@@ -181,7 +227,7 @@ function AttendeesPage() {
           <Link
             to="/organizer/scan/$eventId"
             params={{ eventId: id }}
-            className="inline-flex items-center gap-2 rounded-xl bg-ember px-4 py-2 text-sm font-medium text-white hover:bg-ember/90"
+            className="inline-flex items-center gap-2 rounded-xl bg-brand-purple px-4 py-2 text-sm font-medium text-white hover:bg-brand-purple/90"
           >
             Scan Tickets
           </Link>

@@ -6,6 +6,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { apiFetch } from "@/lib/api";
+import { ImageUpload } from "@/components/ImageUpload";
 
 export const Route = createFileRoute("/organizer/settings")({
   head: () => ({ meta: [{ title: "Settings · Organizer · Safwah" }] }),
@@ -23,6 +24,7 @@ type ProfileStatus = {
   bankName?: string;
   accountNumber?: string;
   accountName?: string;
+  logo?: string;
 };
 
 function OrganizerSettingsPage() {
@@ -35,6 +37,7 @@ function OrganizerSettingsPage() {
   const [bankCode, setBankCode] = useState("");
   const [accountNumber, setAccountNumber] = useState("");
   const [organizationName, setOrganizationName] = useState("");
+  const [logo, setLogo] = useState("");
   const [businessEmail, setBusinessEmail] = useState("");
   const [phone, setPhone] = useState("");
 
@@ -62,6 +65,7 @@ function OrganizerSettingsPage() {
         website?: string;
         businessEmail?: string;
         phone?: string;
+        logo?: string;
         paystack: { bankName: string; accountNumber: string; accountName: string };
       };
     }>("/api/organizers/me")
@@ -73,6 +77,7 @@ function OrganizerSettingsPage() {
           website: d.profile.website,
           businessEmail: d.profile.businessEmail,
           phone: d.profile.phone,
+          logo: d.profile.logo,
           bankName: d.profile.paystack?.bankName,
           accountNumber: d.profile.paystack?.accountNumber,
           accountName: d.profile.paystack?.accountName,
@@ -136,6 +141,7 @@ function OrganizerSettingsPage() {
             website?: string;
             businessEmail?: string;
             phone?: string;
+            logo?: string;
             paystack: { bankName: string; accountNumber: string; accountName: string };
           };
         }>("/api/organizers/profile", {
@@ -146,6 +152,7 @@ function OrganizerSettingsPage() {
             website: website || undefined,
             businessEmail: businessEmail || undefined,
             phone: phone || undefined,
+            logo: logo || undefined,
             ...bankFields,
           }),
         });
@@ -156,6 +163,7 @@ function OrganizerSettingsPage() {
           website: res.profile.website,
           businessEmail: res.profile.businessEmail,
           phone: res.profile.phone,
+          logo: res.profile.logo,
           bankName: res.profile.paystack?.bankName,
           accountNumber: res.profile.paystack?.accountNumber,
           accountName: res.profile.paystack?.accountName,
@@ -171,6 +179,7 @@ function OrganizerSettingsPage() {
             website: website || undefined,
             businessEmail: businessEmail || undefined,
             phone: phone || undefined,
+            logo: logo || undefined,
             ...bankFields,
           }),
         });
@@ -222,6 +231,7 @@ function OrganizerSettingsPage() {
               setOrganizationName(profileStatus.organizationName ?? "");
               setDescription(profileStatus.description ?? "");
               setWebsite(profileStatus.website ?? "");
+              setLogo(profileStatus.logo ?? "");
               setBusinessEmail(profileStatus.businessEmail ?? "");
               setPhone(profileStatus.phone ?? "");
               setBankCode("");
@@ -252,8 +262,13 @@ function OrganizerSettingsPage() {
           : "Complete your organizer profile to start creating events and receiving payments."}
       </p>
 
-      <div className="mt-6 flex flex-col gap-5 rounded-2xl border border-border-warm bg-surface p-6">
-
+           <div className="mt-6 flex flex-col gap-5 rounded-2xl border border-border-warm bg-surface p-6">
+        <ImageUpload
+          value={logo}
+          onChange={setLogo}
+          folder="organizer-logos"
+          label="Organization Logo (optional)"
+        />
         {/* Organization details */}
         <div>
           <Label>Organization Name</Label>

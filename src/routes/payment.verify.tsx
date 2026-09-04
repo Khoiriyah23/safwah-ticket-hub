@@ -195,7 +195,8 @@ function PaymentVerify() {
       <CheckCircle2 className="h-16 w-16 text-sage" strokeWidth={1.5} />
       <h1 className="mt-6 font-display text-4xl text-ink">You're in!</h1>
       <p className="mt-2 max-w-md text-sm text-muted-ink">
-        Your tickets have been sent to {user?.email ?? "your inbox"}. Check your inbox.
+        Your {count === 1 ? "ticket is" : "tickets are"} ready below — no need to wait for email.
+        We've also sent a copy to {user?.email ?? "your inbox"}.
       </p>
       <div className="mt-6 w-full max-w-md rounded-xl border border-border-warm bg-surface px-5 py-4 text-left">
         <p className="font-display text-lg text-ink">{eventTitle}</p>
@@ -209,8 +210,10 @@ function PaymentVerify() {
         </p>
       </div>
       <div className="mt-6 flex flex-col gap-3 sm:flex-row">
-        <Link to="/my-tickets">
-          <Button className="h-12 px-6 text-base">View My Tickets</Button>
+        <Link to="/tickets/$ticketCode" params={{ ticketCode: first?.ticketCode ?? "" }}>
+          <Button className="h-12 px-6 text-base">
+            {count === 1 ? "View Ticket" : "View Tickets"}
+          </Button>
         </Link>
         <Link to="/events">
           <Button variant="outline" className="h-12 px-6 text-base">

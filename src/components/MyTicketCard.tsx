@@ -9,8 +9,7 @@ export function MyTicketCard({ ticket }: { ticket: ApiTicket }) {
   const priceNaira = Math.round((tier?.price ?? 0) / 100);
 
   return (
-    <article className="flex overflow-hidden rounded-2xl border border-border-warm bg-surface shadow-sm transition-shadow hover:shadow-md">
-      {/* Left image */}
+    <article className="ticket-shine flex overflow-hidden rounded-2xl bg-surface shadow-sm transition-shadow hover:shadow-md">      {/* Left image */}
       <div className="relative w-[30%] shrink-0 bg-muted">
         {ev.coverImage ? (
           <img src={ev.coverImage} alt={ev.title} className="h-full w-full object-cover" />
@@ -23,7 +22,7 @@ export function MyTicketCard({ ticket }: { ticket: ApiTicket }) {
           <span
             className={cn(
               "rounded-md px-2 py-1 font-mono text-[9px] uppercase tracking-widest text-white shadow-sm",
-              isPaid ? "bg-ember" : "bg-sage",
+              isPaid ? "bg-brand-purple" : "bg-sage",
             )}
           >
             {isPaid ? "Paid Ticket" : "Invitation"}

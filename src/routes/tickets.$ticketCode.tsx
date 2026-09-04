@@ -239,7 +239,7 @@ function TicketStub({
           <InfoCell
             label="Status"
             value={statusLabel}
-            valueClass={isCheckedIn ? "text-ember" : "text-sage"}
+            valueClass={isCheckedIn ? "text-sage" : "text-muted-ink"}
           />
           <InfoCell label="Attendee" value={buyer?.fullName ?? "—"} />
           <InfoCell
