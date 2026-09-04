@@ -9,7 +9,7 @@ const badgeVariants = cva(
     variants: {
       variant: {
         default: "bg-ink text-paper",
-        paid: "bg-ember text-white",
+        paid: "bg-brand-purple text-white",
         invitation: "bg-sage text-white",
         outline: "border border-border text-ink",
         muted: "bg-muted text-muted-foreground",

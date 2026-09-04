@@ -9,10 +9,11 @@ export async function apiFetch<T = unknown>(
 ): Promise<T> {
   const token =
     typeof window !== "undefined" ? window.localStorage.getItem(TOKEN_KEY) : null;
+  const isFormData = typeof FormData !== "undefined" && options.body instanceof FormData;
   const res = await fetch(`${API_BASE}${path}`, {
     ...options,
     headers: {
-      "Content-Type": "application/json",
+      ...(isFormData ? {} : { "Content-Type": "application/json" }),
       ...(token ? { Authorization: `Bearer ${token}` } : {}),
       ...(options.headers ?? {}),
     },
@@ -252,6 +253,7 @@ export type AttendeesResponse = {
   success?: boolean;
   count: number;
   total: number;
+  totalPages?: number;
   attendees: Attendee[];
 };
 

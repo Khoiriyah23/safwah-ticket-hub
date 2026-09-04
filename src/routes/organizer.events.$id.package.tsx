@@ -141,8 +141,8 @@ function PackagePage() {
               onClick={() => setSelected(pkg.guests)}
               className={`flex items-center justify-between rounded-xl border p-4 text-left transition-colors ${
                 selected === pkg.guests
-                  ? "border-ember bg-ember/5"
-                  : "border-border-warm bg-surface hover:border-ember/50"
+                   ? "border-brand-purple bg-brand-purple/5"
+                    : "border-border-warm bg-surface hover:border-brand-purple/50"
               }`}
             >
               <div>
@@ -153,7 +153,7 @@ function PackagePage() {
               </div>
               <div className="flex items-center gap-3">
                 <p className="font-mono text-sm text-ink">{formatNaira(pkg.totalCostKobo)}</p>
-                {selected === pkg.guests && <Check className="h-5 w-5 text-ember" />}
+                {selected === pkg.guests && <Check className="h-5 w-5 text-brand-purple" />}
               </div>
             </button>
           ))}

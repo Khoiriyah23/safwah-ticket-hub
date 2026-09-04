@@ -88,7 +88,7 @@ function PackageVerifyPage() {
   if (state.kind === "verifying") {
     return (
       <Wrapper>
-        <Loader2 className="h-10 w-10 animate-spin text-ember" />
+        <Loader2 className="h-10 w-10 animate-spin text-brand-purple" />
         <h1 className="mt-6 font-display text-2xl text-ink">Confirming your payment…</h1>
         <p className="mt-2 text-sm text-muted-ink">This should only take a moment.</p>
       </Wrapper>

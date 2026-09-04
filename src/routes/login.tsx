@@ -115,9 +115,16 @@ function LoginPage() {
               />
             </div>
 
-            <div>
-              <Label htmlFor="password">Password</Label>
-
+                        <div>
+              <div className="flex items-center justify-between">
+                <Label htmlFor="password">Password</Label>
+                <Link
+                  to="/forgot-password"
+                  className="text-xs text-muted-ink hover:text-ink hover:underline"
+                >
+                  Forgot password?
+                </Link>
+              </div>
               <div className="relative mt-1">
                 <Input
                   id="password"
@@ -150,7 +157,7 @@ function LoginPage() {
             <div className="flex justify-end">
               <Link
                 to="/forgot-password"
-                className="text-xs font-medium text-ember hover:underline"
+                className="text-xs font-medium text-brand-purple hover:underline"
               >
                 Forgot password?
               </Link>
@@ -185,7 +192,7 @@ function LoginPage() {
                 ? { redirect: search.redirect }
                 : undefined
             }
-            className="font-medium text-ember hover:underline"
+            className="font-medium text-brand-purple hover:underline"
           >
             Sign up
           </Link>

@@ -6,6 +6,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { apiFetch } from "@/lib/api";
+import { useAuth, type User } from "@/lib/auth";
 
 export const Route = createFileRoute("/set-password")({
   head: () => ({ meta: [{ title: "Set Your Password · Safwah" }] }),
@@ -14,9 +15,11 @@ export const Route = createFileRoute("/set-password")({
 
 function SetPasswordPage() {
   const navigate = useNavigate();
+  const { login } = useAuth();
   const search = new URLSearchParams(window.location.search);
   const token = search.get("token") ?? "";
-
+  const eventId = search.get("eventId") ?? "";
+  const isReset = search.get("mode") === "reset";
   const [password, setPassword] = useState("");
   const [confirmPassword, setConfirmPassword] = useState("");
   const [saving, setSaving] = useState(false);
@@ -28,6 +31,12 @@ function SetPasswordPage() {
       if (redirectTimerRef.current) clearTimeout(redirectTimerRef.current);
     };
   }, []);
+
+  function destinationFor(user: User): string {
+    if (eventId) return `/organizer/scan/${eventId}`;
+    if (user.role === "organizer") return "/organizer";
+    return "/my-tickets";
+  }
 
   async function handleSubmit() {
     if (!token) {
@@ -44,13 +53,18 @@ function SetPasswordPage() {
     }
     setSaving(true);
     try {
-      await apiFetch("/api/auth/set-password", {
+      const res = await apiFetch<{ token: string; user: User }>("/api/auth/set-password", {
         method: "POST",
         body: JSON.stringify({ token, password }),
       });
+      login(res.token, res.user);
       setDone(true);
-      toast.success("Password set! You can now log in.");
-      redirectTimerRef.current = setTimeout(() => navigate({ to: "/login" }), 2000);
+      toast.success(isReset ? "Password reset!" : "Password set!");
+      const destination = destinationFor(res.user);
+      redirectTimerRef.current = setTimeout(
+        () => navigate({ to: destination as never }),
+        1500
+      );
     } catch (err) {
       toast.error(
         (err as { message?: string })?.message ?? "This link is invalid or has expired."
@@ -64,17 +78,25 @@ function SetPasswordPage() {
     return (
       <div className="mx-auto flex max-w-sm flex-col items-center gap-3 py-16 text-center">
         <CheckCircle className="h-10 w-10 text-sage" />
-        <p className="font-display text-xl text-ink">Password set</p>
-        <p className="text-sm text-muted-ink">Redirecting you to log in…</p>
+        <p className="font-display text-xl text-ink">
+          {isReset ? "Password reset" : "Password set"}
+        </p>
+        <p className="text-sm text-muted-ink">
+          {eventId ? "Taking you to the scan page…" : "Taking you to your dashboard…"}
+        </p>
       </div>
     );
   }
 
   return (
     <div className="mx-auto max-w-sm py-16">
-      <h1 className="font-display text-2xl text-ink">Set Your Password</h1>
+      <h1 className="font-display text-2xl text-ink">
+        {isReset ? "Reset Your Password" : "Set Your Password"}
+      </h1>
       <p className="mt-1 text-sm text-muted-ink">
-        Choose a password to activate your scanner account.
+        {isReset
+          ? "Choose a new password for your account."
+          : "Choose a password to activate your scanner account."}
       </p>
       <div className="mt-6 flex flex-col gap-4">
         <div>
@@ -99,7 +121,7 @@ function SetPasswordPage() {
         </div>
         <Button onClick={handleSubmit} disabled={saving} className="gap-2">
           {saving ? <Loader2 className="h-4 w-4 animate-spin" /> : null}
-          Set Password
+          {isReset ? "Reset Password" : "Set Password"}
         </Button>
       </div>
     </div>

@@ -271,7 +271,7 @@ function BrowseEvents() {
               value={search}
               onChange={(e) => setSearch(e.target.value)}
               placeholder="Search events, artists, venues…"
-              className="h-12 rounded-xl border-border-warm bg-surface pl-10 text-base focus-visible:border-ink focus-visible:ring-ink/10"
+              className="h-12 rounded-xl border-[--hairline-strong] bg-surface pl-10 text-base focus-visible:border-ink focus-visible:ring-ink/10"
             />
           </div>
 
@@ -305,7 +305,7 @@ function BrowseEvents() {
                 Sort by:
               </span>
               <Select value={sort} onValueChange={(v) => setSort(v as SortKey)}>
-                <SelectTrigger className="h-9 w-[200px] border-border-warm bg-surface">
+                <SelectTrigger className="h-9 w-[200px] border-[--hairline-strong] bg-surface">
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent>
@@ -369,7 +369,7 @@ function SkeletonGrid() {
       {Array.from({ length: 9 }).map((_, i) => (
         <div
           key={i}
-          className="flex flex-col overflow-hidden rounded-2xl border border-border-warm bg-surface"
+          className="flex flex-col overflow-hidden rounded-2xl border border-[--hairline-strong] bg-surface"
         >
           <div className="aspect-[16/10] w-full animate-pulse bg-ink/10" />
           <div className="space-y-3 p-5">
@@ -385,7 +385,7 @@ function SkeletonGrid() {
 
 function ErrorState({ onRetry }: { onRetry: () => void }) {
   return (
-    <div className="mt-16 flex flex-col items-center justify-center rounded-2xl border border-dashed border-border-warm bg-surface px-6 py-20 text-center">
+    <div className="mt-16 flex flex-col items-center justify-center rounded-2xl border border-dashed border-[--hairline-strong] bg-surface px-6 py-20 text-center">
       <AlertTriangle className="h-16 w-16 text-muted-ink" strokeWidth={1.25} />
       <h3 className="mt-6 font-display text-2xl text-ink">Couldn't load events</h3>
       <p className="mt-2 max-w-sm text-sm text-muted-ink">
@@ -436,7 +436,7 @@ function FiltersPanel(props: {
           <TypeChip
             label="Paid"
             active={eventType === "paid"}
-            activeClass="bg-ember text-white border-ember"
+            activeClass="bg-brand-purple text-white border-brand-purple"
             onClick={() => setEventType("paid")}
           />
           <TypeChip
@@ -500,8 +500,7 @@ function FiltersPanel(props: {
 
       <button
         onClick={onClear}
-        className="self-start text-sm font-medium text-ember hover:underline"
-      >
+        className="self-start text-sm font-medium text-brand-purple hover:underline"      >
         Clear All Filters
       </button>
     </div>
@@ -516,7 +515,7 @@ function FilterSection({
   children: React.ReactNode;
 }) {
   return (
-    <Collapsible defaultOpen className="border-b border-border-warm pb-5">
+    <Collapsible defaultOpen className="border-b border-[--hairline-strong] pb-5">
       <CollapsibleTrigger className="group flex w-full items-center justify-between text-left">
         <span className="font-display text-sm font-semibold uppercase tracking-wider text-ink">
           {title}
@@ -546,7 +545,7 @@ function TypeChip({
         "rounded-lg border px-2 py-2 text-xs font-medium transition-colors",
         active
           ? activeClass
-          : "border-border-warm bg-surface text-ink hover:bg-ink/5",
+          : "border-[--hairline-strong] bg-surface text-ink hover:bg-ink/5",
       )}
     >
       {label}
@@ -556,7 +555,7 @@ function TypeChip({
 
 function EmptyState({ onClear }: { onClear: () => void }) {
   return (
-    <div className="mt-16 flex flex-col items-center justify-center rounded-2xl border border-dashed border-border-warm bg-surface px-6 py-20 text-center">
+    <div className="mt-16 flex flex-col items-center justify-center rounded-2xl border border-dashed border-[--hairline-strong] bg-surface px-6 py-20 text-center">
       <Ticket className="h-16 w-16 text-muted-ink" strokeWidth={1.25} />
       <h3 className="mt-6 font-display text-2xl text-ink">No events found</h3>
       <p className="mt-2 max-w-sm text-sm text-muted-ink">
@@ -585,7 +584,7 @@ function Pagination({
       <button
         onClick={() => onChange(Math.max(1, page - 1))}
         disabled={page === 1}
-        className="rounded-lg border border-border-warm bg-surface px-4 py-2 text-sm text-ink transition-colors hover:bg-ink/5 disabled:opacity-40"
+        className="rounded-lg border border-[--hairline-strong] bg-surface px-4 py-2 text-sm text-ink transition-colors hover:bg-ink/5 disabled:opacity-40"
       >
         Previous
       </button>
@@ -597,7 +596,7 @@ function Pagination({
             "h-10 w-10 rounded-lg border text-sm font-medium transition-colors",
             page === p
               ? "border-ink bg-ink text-paper"
-              : "border-border-warm bg-surface text-ink hover:bg-ink/5",
+              : "border-[--hairline-strong] bg-surface text-ink hover:bg-ink/5",
           )}
         >
           {p}
@@ -606,7 +605,7 @@ function Pagination({
       <button
         onClick={() => onChange(Math.min(totalPages, page + 1))}
         disabled={page === totalPages}
-        className="rounded-lg border border-border-warm bg-surface px-4 py-2 text-sm text-ink transition-colors hover:bg-ink/5 disabled:opacity-40"
+        className="rounded-lg border border-[--hairline-strong] bg-surface px-4 py-2 text-sm text-ink transition-colors hover:bg-ink/5 disabled:opacity-40"
       >
         Next
       </button>

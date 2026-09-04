@@ -4,6 +4,8 @@ import { Search } from "lucide-react";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { apiFetch, formatEventDate, naira } from "@/lib/api";
+import { useConfirmDialog } from "@/hooks/use-confirm-dialog";
+import { StatusBadge } from "@/components/StatusBadge";
 import { toast } from "sonner";
 import { cn } from "@/lib/utils";
 
@@ -26,6 +28,7 @@ type AdminEvent = {
 };
 
 function AdminEventsPage() {
+  const { confirm, ConfirmDialog } = useConfirmDialog();
   const [events, setEvents] = useState<AdminEvent[]>([]);
   const [loading, setLoading] = useState(true);
   const [query, setQuery] = useState("");
@@ -51,6 +54,52 @@ function AdminEventsPage() {
       toast.error("Failed to load events.");
     } finally {
       setLoading(false);
+    }
+  }
+
+  async function handleDeleteEvent(id: string, title: string, revenue: number) {
+    const revenueWarning =
+      revenue > 0
+        ? `\n\nThis event has ₦${revenue.toLocaleString()} in recorded revenue. Deleting it will remove the event and its tickets, but paid order/transaction records are kept for your financial history.`
+        : "";
+    const ok = await confirm({
+      title: `Permanently delete "${title}"?`,
+      description: `This cannot be undone.${revenueWarning}`,
+      confirmLabel: "Delete",
+      destructive: true,
+    });
+    if (!ok) return;
+    try {
+      await apiFetch(`/api/admin/events/${id}`, { method: "DELETE" });
+      toast.success("Event deleted.");
+      setEvents((prev) => prev.filter((e) => e._id !== id));
+      setTotal((prev) => prev - 1);
+    } catch (err) {
+      toast.error((err as { message?: string })?.message ?? "Failed to delete event.");
+    }
+  }
+
+  async function handleToggleStatus(id: string, currentStatus: string) {
+    const nextStatus = currentStatus === "published" ? "draft" : "published";
+        if (nextStatus === "draft") {
+      const ok = await confirm({
+        title: "Move this event to draft?",
+        description: "It will disappear from Browse Events until republished.",
+        confirmLabel: "Archive",
+      });
+      if (!ok) return;
+    }
+    try {
+      await apiFetch(`/api/admin/events/${id}/status`, {
+        method: "PATCH",
+        body: JSON.stringify({ status: nextStatus }),
+      });
+      toast.success(nextStatus === "draft" ? "Event archived (draft)." : "Event published.");
+      setEvents((prev) =>
+        prev.map((e) => (e._id === id ? { ...e, status: nextStatus as AdminEvent["status"] } : e))
+      );
+    } catch (err) {
+      toast.error((err as { message?: string })?.message ?? "Failed to update status.");
     }
   }
 
@@ -112,21 +161,21 @@ function AdminEventsPage() {
           ))}
         </div>
       ) : (
-        <div className="overflow-x-auto rounded-2xl border border-border-warm bg-surface">
+        <div className="overflow-hidden rounded-2xl border border-[--hairline] bg-surface shadow-sm">
           <table className="w-full text-sm">
             <thead>
-              <tr className="border-b border-border-warm text-left">
-                <th className="px-4 py-3 font-medium text-muted-ink">Event</th>
-                <th className="px-4 py-3 font-medium text-muted-ink">Organizer</th>
-                <th className="px-4 py-3 font-medium text-muted-ink">Status</th>
-                <th className="px-4 py-3 font-medium text-muted-ink">Sold</th>
-                <th className="px-4 py-3 font-medium text-muted-ink">Revenue</th>
-                <th className="px-4 py-3 font-medium text-muted-ink">Actions</th>
+              <tr className="bg-navy-050 text-left">
+                <th className="px-4 py-3 text-[11px] font-semibold uppercase tracking-[0.06em] text-muted-ink">Event</th>
+                <th className="px-4 py-3 text-[11px] font-semibold uppercase tracking-[0.06em] text-muted-ink">Organizer</th>
+                <th className="px-4 py-3 text-[11px] font-semibold uppercase tracking-[0.06em] text-muted-ink">Status</th>
+                <th className="px-4 py-3 text-right text-[11px] font-semibold uppercase tracking-[0.06em] text-muted-ink">Sold</th>
+                <th className="px-4 py-3 text-right text-[11px] font-semibold uppercase tracking-[0.06em] text-muted-ink">Revenue</th>
+                <th className="px-4 py-3 text-[11px] font-semibold uppercase tracking-[0.06em] text-muted-ink">Actions</th>
               </tr>
             </thead>
             <tbody>
               {events.map((event) => (
-                <tr key={event._id} className="border-b border-border-warm last:border-0">
+                <tr key={event._id} className="h-[52px] border-b border-[--hairline] last:border-0 hover:bg-navy-025">
                   <td className="px-4 py-3">
                     <p className="font-medium text-ink">{event.title}</p>
                     <p className="font-mono text-[10px] uppercase text-muted-ink">
@@ -138,32 +187,51 @@ function AdminEventsPage() {
                     <p className="text-xs text-muted-ink">{event.organizer?.email}</p>
                   </td>
                   <td className="px-4 py-3">
-                    <span className={cn(
-                      "rounded-full px-2 py-0.5 text-xs font-medium",
-                      event.status === "published" ? "bg-sage/10 text-sage" : "bg-muted-ink/10 text-muted-ink"
-                    )}>
-                      {event.status}
-                    </span>
+                    <StatusBadge status={event.status} />
                   </td>
-                  <td className="px-4 py-3 font-mono text-xs text-ink">
+                  <td className="px-4 py-3 text-right font-mono text-xs text-ink [font-variant-numeric:tabular-nums]">
                     {event.stats?.totalTicketsSold ?? 0}
                   </td>
-                  <td className="px-4 py-3 font-mono text-xs text-ink">
+                  <td className="px-4 py-3 text-right font-mono text-xs text-ink [font-variant-numeric:tabular-nums]">
                     {naira(Math.round((event.stats?.totalRevenue ?? 0) / 100))}
                   </td>
                   <td className="px-4 py-3">
-                    <Button
-                      size="sm"
-                      variant="outline"
-                      onClick={() => handleToggleFeature(event._id)}
-                      className={cn(
-                        event.isFeatured
-                          ? "border-amber-300 text-amber-700"
-                          : "border-border-warm text-muted-ink"
-                      )}
-                    >
-                      {event.isFeatured ? "Unfeature" : "Feature"}
-                    </Button>
+                    <div className="flex gap-2">
+                      <Button
+                        size="sm"
+                        variant="outline"
+                        onClick={() => handleToggleFeature(event._id)}
+                        className={cn(
+                          event.isFeatured
+                            ? "border-amber-300 text-amber-700"
+                            : "border-border-warm text-muted-ink"
+                        )}
+                      >
+                        {event.isFeatured ? "Unfeature" : "Feature"}
+                      </Button>
+                      <Button
+                        size="sm"
+                        variant="outline"
+                        onClick={() => handleToggleStatus(event._id, event.status)}
+                        className={cn(
+                          event.status === "published"
+                            ? "border-border-warm text-muted-ink"
+                            : "border-sage/30 text-sage"
+                        )}
+                      >
+                        {event.status === "published" ? "Archive" : "Publish"}
+                      </Button>
+                      <Button
+                        size="sm"
+                        variant="outline"
+                        className="border-ember/30 text-ember hover:bg-ember/5"
+                        onClick={() =>
+                          handleDeleteEvent(event._id, event.title, event.stats?.totalRevenue ?? 0)
+                        }
+                      >
+                        Delete
+                      </Button>
+                    </div>
                   </td>
                 </tr>
               ))}
@@ -171,6 +239,7 @@ function AdminEventsPage() {
           </table>
         </div>
       )}
+      {ConfirmDialog}
     </div>
   );
 }

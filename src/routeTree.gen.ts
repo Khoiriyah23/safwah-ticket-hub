@@ -23,6 +23,7 @@ import { Route as VerifyEmailRouteImport } from './routes/verify-email'
 import { Route as AdminIndexRouteImport } from './routes/admin.index'
 import { Route as AdminEventsRouteImport } from './routes/admin.events'
 import { Route as AdminOrganizersRouteImport } from './routes/admin.organizers'
+import { Route as AdminTransactionsRouteImport } from './routes/admin.transactions'
 import { Route as AdminUsersRouteImport } from './routes/admin.users'
 import { Route as EventsIndexRouteImport } from './routes/events.index'
 import { Route as EventsIdRouteImport } from './routes/events.$id'
@@ -107,6 +108,11 @@ const AdminEventsRoute = AdminEventsRouteImport.update({
 const AdminOrganizersRoute = AdminOrganizersRouteImport.update({
   id: '/organizers',
   path: '/organizers',
+  getParentRoute: () => AdminRoute,
+} as any)
+const AdminTransactionsRoute = AdminTransactionsRouteImport.update({
+  id: '/transactions',
+  path: '/transactions',
   getParentRoute: () => AdminRoute,
 } as any)
 const AdminUsersRoute = AdminUsersRouteImport.update({
@@ -204,6 +210,7 @@ export interface FileRoutesByFullPath {
   '/verify-email': typeof VerifyEmailRoute
   '/admin/events': typeof AdminEventsRoute
   '/admin/organizers': typeof AdminOrganizersRoute
+  '/admin/transactions': typeof AdminTransactionsRoute
   '/admin/users': typeof AdminUsersRoute
   '/events/$id': typeof EventsIdRoute
   '/organizer/create': typeof OrganizerCreateRoute
@@ -233,6 +240,7 @@ export interface FileRoutesByTo {
   '/verify-email': typeof VerifyEmailRoute
   '/admin/events': typeof AdminEventsRoute
   '/admin/organizers': typeof AdminOrganizersRoute
+  '/admin/transactions': typeof AdminTransactionsRoute
   '/admin/users': typeof AdminUsersRoute
   '/events/$id': typeof EventsIdRoute
   '/organizer/create': typeof OrganizerCreateRoute
@@ -265,6 +273,7 @@ export interface FileRoutesById {
   '/verify-email': typeof VerifyEmailRoute
   '/admin/events': typeof AdminEventsRoute
   '/admin/organizers': typeof AdminOrganizersRoute
+  '/admin/transactions': typeof AdminTransactionsRoute
   '/admin/users': typeof AdminUsersRoute
   '/events/$id': typeof EventsIdRoute
   '/organizer/create': typeof OrganizerCreateRoute
@@ -298,6 +307,7 @@ export interface FileRouteTypes {
     | '/verify-email'
     | '/admin/events'
     | '/admin/organizers'
+    | '/admin/transactions'
     | '/admin/users'
     | '/events/$id'
     | '/organizer/create'
@@ -327,6 +337,7 @@ export interface FileRouteTypes {
     | '/verify-email'
     | '/admin/events'
     | '/admin/organizers'
+    | '/admin/transactions'
     | '/admin/users'
     | '/events/$id'
     | '/organizer/create'
@@ -358,6 +369,7 @@ export interface FileRouteTypes {
     | '/verify-email'
     | '/admin/events'
     | '/admin/organizers'
+    | '/admin/transactions'
     | '/admin/users'
     | '/events/$id'
     | '/organizer/create'
@@ -494,6 +506,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AdminOrganizersRouteImport
       parentRoute: typeof AdminRoute
     }
+    '/admin/transactions': {
+      id: '/admin/transactions'
+      path: '/transactions'
+      fullPath: '/admin/transactions'
+      preLoaderRoute: typeof AdminTransactionsRouteImport
+      parentRoute: typeof AdminRoute
+    }
     '/admin/users': {
       id: '/admin/users'
       path: '/users'
@@ -605,6 +624,7 @@ declare module '@tanstack/react-router' {
 interface AdminRouteChildren {
   AdminEventsRoute: typeof AdminEventsRoute
   AdminOrganizersRoute: typeof AdminOrganizersRoute
+  AdminTransactionsRoute: typeof AdminTransactionsRoute
   AdminUsersRoute: typeof AdminUsersRoute
   AdminIndexRoute: typeof AdminIndexRoute
 }
@@ -612,6 +632,7 @@ interface AdminRouteChildren {
 const AdminRouteChildren: AdminRouteChildren = {
   AdminEventsRoute: AdminEventsRoute,
   AdminOrganizersRoute: AdminOrganizersRoute,
+  AdminTransactionsRoute: AdminTransactionsRoute,
   AdminUsersRoute: AdminUsersRoute,
   AdminIndexRoute: AdminIndexRoute,
 }

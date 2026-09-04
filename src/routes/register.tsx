@@ -226,7 +226,7 @@ function RegisterPage() {
         <Link
           to="/login"
           search={search.redirect ? { redirect: search.redirect } : undefined}
-          className="font-medium text-ember hover:underline"
+          className="font-medium text-brand-purple hover:underline"
         >
           Log in
         </Link>
