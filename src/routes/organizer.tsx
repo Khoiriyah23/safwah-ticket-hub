@@ -5,7 +5,7 @@ import { OrganizerLayout } from "@/components/OrganizerLayout";
 export const Route = createFileRoute("/organizer")({
   head: () => ({ meta: [{ title: "Organizer Dashboard · Safwah" }] }),
   component: () => (
-    <RequireAuth role="organizer">
+    <RequireAuth role={["organizer"]}>
       <OrganizerLayout>
         <Outlet />
       </OrganizerLayout>
