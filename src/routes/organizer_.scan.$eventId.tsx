@@ -1,6 +1,7 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useEffect, useRef, useState } from "react";
 import { Link } from "@tanstack/react-router";
+import { RequireAuth } from "@/components/RequireAuth";
 import { Html5Qrcode } from "html5-qrcode";
 import { CheckCircle, XCircle, AlertTriangle, Camera, Loader2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -8,7 +9,11 @@ import { Input } from "@/components/ui/input";
 import { apiFetch } from "@/lib/api";
 
 export const Route = createFileRoute("/organizer/scan/$eventId")({
-  component: ScannerPage,
+  component: () => (
+    <RequireAuth role={["scanner", "organizer", "admin"]}>
+      <ScannerPage />
+    </RequireAuth>
+  ),
 });
 
 type OverlayState =
