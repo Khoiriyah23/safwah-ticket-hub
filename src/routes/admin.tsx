@@ -8,7 +8,7 @@ import { cn } from "@/lib/utils";
 
 export const Route = createFileRoute("/admin")({
   component: () => (
-    <RequireAuth role="admin">
+    <RequireAuth role={["admin"]}>
       <AdminLayout>
         <Outlet />
       </AdminLayout>

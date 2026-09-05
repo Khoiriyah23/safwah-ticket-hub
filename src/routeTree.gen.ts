@@ -32,7 +32,7 @@ import { Route as OrganizerCreateRouteImport } from './routes/organizer.create'
 import { Route as OrganizerSettingsRouteImport } from './routes/organizer.settings'
 import { Route as PaymentVerifyRouteImport } from './routes/payment.verify'
 import { Route as TicketsTicketCodeRouteImport } from './routes/tickets.$ticketCode'
-import { Route as OrganizerScanEventIdRouteImport } from './routes/organizer.scan.$eventId'
+import { Route as OrganizerScanEventIdRouteImport } from './routes/organizer_.scan.$eventId'
 import { Route as OrganizerEventsIdAnalyticsRouteImport } from './routes/organizer.events.$id.analytics'
 import { Route as OrganizerEventsIdAttendeesRouteImport } from './routes/organizer.events.$id.attendees'
 import { Route as OrganizerEventsIdEditRouteImport } from './routes/organizer.events.$id.edit'
@@ -156,9 +156,9 @@ const TicketsTicketCodeRoute = TicketsTicketCodeRouteImport.update({
   getParentRoute: () => rootRouteImport,
 } as any)
 const OrganizerScanEventIdRoute = OrganizerScanEventIdRouteImport.update({
-  id: '/scan/$eventId',
-  path: '/scan/$eventId',
-  getParentRoute: () => OrganizerRoute,
+  id: '/organizer_/scan/$eventId',
+  path: '/organizer/scan/$eventId',
+  getParentRoute: () => rootRouteImport,
 } as any)
 const OrganizerEventsIdAnalyticsRoute =
   OrganizerEventsIdAnalyticsRouteImport.update({
@@ -283,7 +283,7 @@ export interface FileRoutesById {
   '/admin/': typeof AdminIndexRoute
   '/events/': typeof EventsIndexRoute
   '/organizer/': typeof OrganizerIndexRoute
-  '/organizer/scan/$eventId': typeof OrganizerScanEventIdRoute
+  '/organizer_/scan/$eventId': typeof OrganizerScanEventIdRoute
   '/organizer/events/$id/analytics': typeof OrganizerEventsIdAnalyticsRoute
   '/organizer/events/$id/attendees': typeof OrganizerEventsIdAttendeesRoute
   '/organizer/events/$id/edit': typeof OrganizerEventsIdEditRoute
@@ -379,7 +379,7 @@ export interface FileRouteTypes {
     | '/admin/'
     | '/events/'
     | '/organizer/'
-    | '/organizer/scan/$eventId'
+    | '/organizer_/scan/$eventId'
     | '/organizer/events/$id/analytics'
     | '/organizer/events/$id/attendees'
     | '/organizer/events/$id/edit'
@@ -404,6 +404,7 @@ export interface RootRouteChildren {
   PaymentVerifyRoute: typeof PaymentVerifyRoute
   TicketsTicketCodeRoute: typeof TicketsTicketCodeRoute
   EventsIndexRoute: typeof EventsIndexRoute
+  OrganizerScanEventIdRoute: typeof OrganizerScanEventIdRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -569,12 +570,12 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof TicketsTicketCodeRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/organizer/scan/$eventId': {
-      id: '/organizer/scan/$eventId'
-      path: '/scan/$eventId'
+    '/organizer_/scan/$eventId': {
+      id: '/organizer_/scan/$eventId'
+      path: '/organizer/scan/$eventId'
       fullPath: '/organizer/scan/$eventId'
       preLoaderRoute: typeof OrganizerScanEventIdRouteImport
-      parentRoute: typeof OrganizerRoute
+      parentRoute: typeof rootRouteImport
     }
     '/organizer/events/$id/analytics': {
       id: '/organizer/events/$id/analytics'
@@ -643,7 +644,6 @@ interface OrganizerRouteChildren {
   OrganizerCreateRoute: typeof OrganizerCreateRoute
   OrganizerSettingsRoute: typeof OrganizerSettingsRoute
   OrganizerIndexRoute: typeof OrganizerIndexRoute
-  OrganizerScanEventIdRoute: typeof OrganizerScanEventIdRoute
   OrganizerEventsIdAnalyticsRoute: typeof OrganizerEventsIdAnalyticsRoute
   OrganizerEventsIdAttendeesRoute: typeof OrganizerEventsIdAttendeesRoute
   OrganizerEventsIdEditRoute: typeof OrganizerEventsIdEditRoute
@@ -656,7 +656,6 @@ const OrganizerRouteChildren: OrganizerRouteChildren = {
   OrganizerCreateRoute: OrganizerCreateRoute,
   OrganizerSettingsRoute: OrganizerSettingsRoute,
   OrganizerIndexRoute: OrganizerIndexRoute,
-  OrganizerScanEventIdRoute: OrganizerScanEventIdRoute,
   OrganizerEventsIdAnalyticsRoute: OrganizerEventsIdAnalyticsRoute,
   OrganizerEventsIdAttendeesRoute: OrganizerEventsIdAttendeesRoute,
   OrganizerEventsIdEditRoute: OrganizerEventsIdEditRoute,
@@ -685,6 +684,7 @@ const rootRouteChildren: RootRouteChildren = {
   PaymentVerifyRoute: PaymentVerifyRoute,
   TicketsTicketCodeRoute: TicketsTicketCodeRoute,
   EventsIndexRoute: EventsIndexRoute,
+  OrganizerScanEventIdRoute: OrganizerScanEventIdRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
