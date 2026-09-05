@@ -169,18 +169,19 @@ function Home() {
   {events.length > 0
     ? events.map((ev) => (
         <TicketCard
-          key={ev._id}
-          eventId={ev._id}
-          title={ev.title}
-          date={formatEventDate(ev.startDate)}
-          city={ev.venue?.city ?? ""}
-          type={ev.eventType === "invitation" ? "invitation" : "paid"}
-          price={
-            ev.eventType === "paid" && ev.tiers?.[0]?.price
-              ? `₦${(ev.tiers[0].price / 100).toLocaleString()}`
-              : undefined
-          }
-        />
+  key={ev._id}
+  eventId={ev._id}
+  title={ev.title}
+  date={formatEventDate(ev.startDate)}
+  city={ev.venue?.city ?? ""}
+  image={ev.coverImage}
+  type={ev.eventType === "invitation" ? "invitation" : "paid"}
+  price={
+    ev.eventType === "paid" && ev.tiers?.[0]?.price
+      ? `₦${(ev.tiers[0].price / 100).toLocaleString()}`
+      : undefined
+  }
+/>
       ))
     : // fallback skeleton while loading
       Array.from({ length: 6 }).map((_, i) => (
