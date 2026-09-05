@@ -1,6 +1,6 @@
 import { createFileRoute, Outlet, Link } from "@tanstack/react-router";
 import { useState, type ReactNode } from "react";
-import { LayoutDashboard, Users, Calendar, Building2, Menu, X, Ticket, Receipt } from "lucide-react";
+import { LayoutDashboard, Users, Calendar, Building2, Menu, X, Ticket, Receipt, Gift } from "lucide-react";
 import { useRouterState } from "@tanstack/react-router";
 import { RequireAuth } from "@/components/RequireAuth";
 import { useAuth } from "@/lib/auth";
@@ -22,6 +22,7 @@ const navItems = [
   { to: "/admin/events" as const, label: "Events", icon: Calendar },
   { to: "/admin/organizers" as const, label: "Organizers", icon: Building2 },
   { to: "/admin/transactions" as const, label: "Transactions", icon: Receipt },
+  { to: "/admin/guest-packages" as const, label: "Guest Packages", icon: Gift },
 ];
 
 function AdminLayout({ children }: { children: ReactNode }) {
