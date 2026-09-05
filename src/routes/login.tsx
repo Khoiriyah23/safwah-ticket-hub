@@ -69,7 +69,11 @@ function LoginPage() {
 
       const redirect =
         search.redirect ||
-        (data.user.role === "organizer" ? "/organizer" : "/my-tickets");
+        (data.user.role === "admin"
+          ? "/admin"
+          : data.user.role === "organizer"
+            ? "/organizer"
+            : "/my-tickets");
 
       navigate({
         to: redirect,
