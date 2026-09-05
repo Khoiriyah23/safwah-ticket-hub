@@ -8,7 +8,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { apiFetch } from "@/lib/api";
 
-export const Route = createFileRoute("/organizer/scan/$eventId")({
+export const Route = createFileRoute("/organizer_/scan/$eventId")({
   component: () => (
     <RequireAuth role={["scanner", "organizer", "admin"]}>
       <ScannerPage />
