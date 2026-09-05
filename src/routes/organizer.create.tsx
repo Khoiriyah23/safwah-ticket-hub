@@ -1,5 +1,5 @@
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { Ticket, Mail, Plus, X, Loader2 } from "lucide-react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
@@ -57,6 +57,17 @@ function CreateEventPage() {
   const [submitting, setSubmitting] = useState(false);
   const [submitError, setSubmitError] = useState<string | null>(null);
 
+    const [cheapestPackage, setCheapestPackage] = useState<{ guests: number; totalCostKobo: number } | null>(null);
+
+  useEffect(() => {
+    apiFetch<{ packages: { guests: number; totalCostKobo: number }[] }>("/api/invitations/packages")
+      .then((res) => {
+        if (res.packages.length > 0) setCheapestPackage(res.packages[0]);
+      })
+      .catch(() => {
+        // Non-critical — falls back to generic copy below
+      });
+  }, []);
   // Step 1
   const [eventType, setEventType] = useState<EventType>("paid");
   const [title, setTitle] = useState("");
@@ -509,7 +520,8 @@ function CreateEventPage() {
             ) : (
               <div className="rounded-xl bg-sage/10 p-4 text-sm text-ink">
                 You'll purchase guest capacity after creating the event.
-                Packages start at 150 guests for ₦7,500.
+                {cheapestPackage &&
+                  ` Packages start at ${cheapestPackage.guests} guests for ₦${(cheapestPackage.totalCostKobo / 100).toLocaleString()}.`}
               </div>
             )}
 
