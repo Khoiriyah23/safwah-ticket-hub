@@ -8,7 +8,8 @@ import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { Switch } from "@/components/ui/switch";
 import { DateTimeField } from "@/components/DateTimeField";
-import { ImageUpload } from "@/components/ImageUpload";import {
+import { ImageUpload } from "@/components/ImageUpload";
+import {
   Select,
   SelectContent,
   SelectItem,
@@ -85,6 +86,37 @@ function CreateEventPage() {
   const [city, setCity] = useState("");
   const [state, setState] = useState("");
   const [country, setCountry] = useState("Nigeria");
+  const [countryIso, setCountryIso] = useState("");
+  const [stateIso, setStateIso] = useState("");
+  const [csc, setCsc] = useState<typeof import("country-state-city") | null>(null);
+
+  useEffect(() => {
+    import("country-state-city").then((mod) => {
+      setCsc(mod);
+      const nigeria = mod.Country.getAllCountries().find((c) => c.isoCode === "NG");
+      if (nigeria) setCountryIso(nigeria.isoCode);
+    });
+  }, []);
+
+  const countries = csc ? csc.Country.getAllCountries() : [];
+  const states = csc && countryIso ? csc.State.getStatesOfCountry(countryIso) : [];
+  const cities = csc && countryIso && stateIso ? csc.City.getCitiesOfState(countryIso, stateIso) : [];
+
+  function handleCountryChange(iso: string) {
+    const selected = countries.find((c) => c.isoCode === iso);
+    setCountryIso(iso);
+    setCountry(selected?.name ?? "");
+    setStateIso("");
+    setState("");
+    setCity("");
+  }
+
+  function handleStateChange(iso: string) {
+    const selected = states.find((s) => s.isoCode === iso);
+    setStateIso(iso);
+    setState(selected?.name ?? "");
+    setCity("");
+  }
 
   // Step 3
   const [tiers, setTiers] = useState<Tier[]>([
@@ -97,6 +129,38 @@ function CreateEventPage() {
     !!startDate &&
     !!endDate &&
     new Date(endDate) > new Date(startDate);
+
+  function handleStep1Next() {
+    if (title.trim().length === 0) {
+      toast.error("Please enter a title for your event.");
+      return;
+    }
+    if (description.trim().length < 20) {
+      toast.error("Description must be at least 20 characters.");
+      return;
+    }
+    if (!category) {
+      toast.error("Please select a category.");
+      return;
+    }
+    if (!startDate) {
+      toast.error("Please choose a start date.");
+      return;
+    }
+    if (new Date(startDate) < new Date()) {
+      toast.error("You can't pick a date in the past.");
+      return;
+    }
+    if (!endDate) {
+      toast.error("Please choose an end date.");
+      return;
+    }
+    if (new Date(endDate) <= new Date(startDate)) {
+      toast.error("End date must be after the start date.");
+      return;
+    }
+    setStep(2);
+  }
 
   const step2Valid = isOnline
     ? onlineLink.trim().length > 0
@@ -286,7 +350,7 @@ function CreateEventPage() {
             </div>
 
             <div className="flex justify-end">
-              <Button disabled={!step1Valid} onClick={() => setStep(2)}>
+              <Button onClick={handleStep1Next}>
                 Next →
               </Button>
             </div>
@@ -332,23 +396,54 @@ function CreateEventPage() {
                     onChange={(e) => setAddress(e.target.value)}
                   />
                 </Field>
+                <Field label="Country">
+                  <Select value={countryIso} onValueChange={handleCountryChange}>
+                    <SelectTrigger>
+                      <SelectValue placeholder="Select country" />
+                    </SelectTrigger>
+                    <SelectContent>
+                      {countries.map((c) => (
+                        <SelectItem key={c.isoCode} value={c.isoCode}>
+                          {c.name}
+                        </SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
+                </Field>
                 <div className="grid gap-4 sm:grid-cols-2">
-                  <Field label="City">
-                    <Input value={city} onChange={(e) => setCity(e.target.value)} />
-                  </Field>
                   <Field label="State">
-                    <Input
-                      value={state}
-                      onChange={(e) => setState(e.target.value)}
-                    />
+                    <Select
+                      value={stateIso}
+                      onValueChange={handleStateChange}
+                      disabled={!countryIso}
+                    >
+                      <SelectTrigger>
+                        <SelectValue placeholder="Select state" />
+                      </SelectTrigger>
+                      <SelectContent>
+                        {states.map((s) => (
+                          <SelectItem key={s.isoCode} value={s.isoCode}>
+                            {s.name}
+                          </SelectItem>
+                        ))}
+                      </SelectContent>
+                    </Select>
+                  </Field>
+                  <Field label="City">
+                    <Select value={city} onValueChange={setCity} disabled={!stateIso}>
+                      <SelectTrigger>
+                        <SelectValue placeholder="Select city" />
+                      </SelectTrigger>
+                      <SelectContent>
+                        {cities.map((c, i) => (
+                          <SelectItem key={`${c.name}-${i}`} value={c.name}>
+                            {c.name}
+                          </SelectItem>
+                        ))}
+                      </SelectContent>
+                    </Select>
                   </Field>
                 </div>
-                <Field label="Country">
-                  <Input
-                    value={country}
-                    onChange={(e) => setCountry(e.target.value)}
-                  />
-                </Field>
               </>
             )}
 
