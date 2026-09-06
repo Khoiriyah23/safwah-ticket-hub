@@ -154,6 +154,7 @@ function OrganizerEventCard({
 }) {
   const stats = event.stats ?? {};
   const sold = stats.totalTicketsSold ?? 0;
+  const claimed = event.invitation?.claimedCount ?? 0;
   const revenue = Math.round((stats.totalRevenue ?? 0) / 100);
   const isPaid = event.eventType === "paid";
   const isPublished = event.status === "published";
@@ -162,7 +163,7 @@ function OrganizerEventCard({
     <article className="flex flex-col overflow-hidden rounded-2xl border border-border-warm bg-surface shadow-sm">
           <Link
         to="/events/$id"
-        params={{ id: event._id }}
+        params={{ id: event.slug ?? event._id }}
 className="relative aspect-video w-full bg-muted block"      >
         {event.coverImage ? (
           <img
@@ -186,7 +187,7 @@ className="relative aspect-video w-full bg-muted block"      >
       </Link>
 
       <div className="flex flex-1 flex-col gap-2 p-5">
-       <Link to="/events/$id" params={{ id: event._id }}>
+       <Link to="/events/$id" params={{ id: event.slug ?? event._id }}>
           <h3 className="font-display text-lg font-semibold leading-tight text-ink hover:underline">
             {event.title}
           </h3>
@@ -200,8 +201,8 @@ className="relative aspect-video w-full bg-muted block"      >
 
         <div className="mt-3 grid grid-cols-3 gap-2 border-t border-border-warm pt-3 text-sm font-semibold text-ink">
           <div>
-            <p className="text-xs font-normal text-muted-ink">Sold</p>
-            <p>{sold}</p>
+            <p className="text-xs font-normal text-muted-ink">{isPaid ? "Sold" : "Claimed"}</p>
+            <p>{isPaid ? sold : claimed}</p>
           </div>
           <div>
             <p className="text-xs font-normal text-muted-ink">Revenue</p>

@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Link, useNavigate } from "@tanstack/react-router";
+import { Link, useNavigate, useRouterState } from "@tanstack/react-router";
 import { Button } from "@/components/ui/button";
 import {Menu, X } from "lucide-react";
 import {
@@ -23,6 +23,8 @@ export function Header() {
   const close = () => setOpen(false);
   const { isAuthenticated, user, logout } = useAuth();
   const navigate = useNavigate();
+  const pathname = useRouterState({ select: (s) => s.location.pathname });
+  const inDashboard = pathname.startsWith("/organizer") || pathname.startsWith("/admin");
 
   function handleLogout() {
     logout();
@@ -101,18 +103,20 @@ export function Header() {
           )}
         </div>
 
-        <button
-          type="button"
-          aria-label={open ? "Close menu" : "Open menu"}
-          aria-expanded={open}
-          onClick={() => setOpen((v) => !v)}
-          className="inline-flex h-10 w-10 items-center justify-center rounded-lg text-ink hover:bg-ink/5 md:hidden"
-        >
-          {open ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
-        </button>
+        {!inDashboard && (
+          <button
+            type="button"
+            aria-label={open ? "Close menu" : "Open menu"}
+            aria-expanded={open}
+            onClick={() => setOpen((v) => !v)}
+            className="inline-flex h-10 w-10 items-center justify-center rounded-lg text-ink hover:bg-ink/5 md:hidden"
+          >
+            {open ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
+          </button>
+        )}
       </div>
 
-      {open && (
+      {open && !inDashboard && (
         <div className="border-t border-border-warm bg-paper md:hidden">
           <nav className="mx-auto flex max-w-7xl flex-col gap-1 px-4 py-4 sm:px-6">
             <Link
@@ -132,6 +136,10 @@ export function Header() {
             </Link>
             {isAuthenticated && user ? (
               <>
+                <div className="mb-1 border-b border-border-warm px-3 pb-3">
+                  <p className="truncate text-sm font-medium text-ink">{user.fullName}</p>
+                  <p className="truncate text-xs text-muted-ink">{user.email}</p>
+                </div>
                 <Link
                   to="/my-tickets"
                   onClick={close}

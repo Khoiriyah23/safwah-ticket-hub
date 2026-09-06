@@ -108,7 +108,7 @@ function RegisterPage() {
   }
 
   return (
-    <div className="flex min-h-[80vh] w-full flex-col items-center justify-center bg-gradient-gold px-4 py-12">
+    <div className="flex min-h-[80vh] w-full flex-col items-center justify-center bg-gradient-purple px-4 py-12">
       <div className="w-full max-w-md">
       <div className="rounded-2xl border border-border-warm bg-surface p-6 shadow-sm">
         <div className="flex flex-col items-center text-center">

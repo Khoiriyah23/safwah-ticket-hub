@@ -334,7 +334,7 @@ function BrowseEvents() {
                   return (
                     <TicketCard
                       key={e._id}
-                      eventId={e._id}
+                      eventId={e.slug ?? e._id}
                       title={e.title}
                       image={e.coverImage ?? undefined}
                       date={formatEventDate(e.startDate)}

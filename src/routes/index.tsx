@@ -170,7 +170,7 @@ function Home() {
     ? events.map((ev) => (
         <TicketCard
   key={ev._id}
-  eventId={ev._id}
+  eventId={ev.slug ?? ev._id}
   title={ev.title}
   date={formatEventDate(ev.startDate)}
   city={ev.venue?.city ?? ""}
