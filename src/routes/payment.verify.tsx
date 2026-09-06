@@ -93,23 +93,51 @@ function PaymentVerify() {
       return !!orderId && tOrderId === orderId;
     };
 
+       const isPackageRef = reference.startsWith("safwah_pkg_");
+
     const run = async (attempt: number) => {
       try {
-        const resp = await apiFetch<MyTicketsResp>("/api/tickets/my-tickets");
-        const list = resp.tickets ?? resp.data ?? [];
-        if (cancelledRef.current) return;
-        const match = list.find(matchesPending);
-        if (match) {
-          const related = list.filter(matchesPending);
-          try {
-            window.localStorage.removeItem("safwah_pending_reference");
-            window.localStorage.removeItem("safwah_pending_order_id");
-          } catch {
-            /* ignore */
+        if (reference && !isPackageRef) {
+          // Fast path — verify directly with Paystack right now instead of
+          // waiting for the webhook to arrive.
+          const resp = await apiFetch<{ success: boolean; status: string; tickets: TicketItem[] }>(
+            `/api/orders/verify/${reference}`,
+            { method: "POST" },
+          );
+          if (cancelledRef.current) return;
+          if (resp.status === "paid" && resp.tickets && resp.tickets.length > 0) {
+            try {
+              window.localStorage.removeItem("safwah_pending_reference");
+              window.localStorage.removeItem("safwah_pending_order_id");
+            } catch {
+              /* ignore */
+            }
+            setState({ kind: "success", tickets: resp.tickets });
+            return;
           }
-          setState({ kind: "success", tickets: related.length ? related : [match] });
-
-          return;
+          if (["failed", "abandoned", "cancelled"].includes(resp.status)) {
+            setState({ kind: "cancelled" });
+            return;
+          }
+          // Still pending (e.g. bank transfer/USSD clearing) — fall through to retry below
+        } else {
+          // Invitation-package purchase or no reference at all — unchanged
+          // original behavior, matching against my-tickets.
+          const resp = await apiFetch<MyTicketsResp>("/api/tickets/my-tickets");
+          const list = resp.tickets ?? resp.data ?? [];
+          if (cancelledRef.current) return;
+          const match = list.find(matchesPending);
+          if (match) {
+            const related = list.filter(matchesPending);
+            try {
+              window.localStorage.removeItem("safwah_pending_reference");
+              window.localStorage.removeItem("safwah_pending_order_id");
+            } catch {
+              /* ignore */
+            }
+            setState({ kind: "success", tickets: related.length ? related : [match] });
+            return;
+          }
         }
         if (attempt >= maxAttempts) {
           setState({ kind: "pending" });
