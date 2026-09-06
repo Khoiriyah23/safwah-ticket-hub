@@ -1,4 +1,4 @@
-import { createFileRoute, Outlet, Link } from "@tanstack/react-router";
+import { createFileRoute, Outlet, Link, useNavigate } from "@tanstack/react-router";
 import { useState, type ReactNode } from "react";
 import { LayoutDashboard, Users, Calendar, Building2, Menu, X, Ticket, Receipt, Gift } from "lucide-react";
 import { useRouterState } from "@tanstack/react-router";
@@ -26,8 +26,15 @@ const navItems = [
 ];
 
 function AdminLayout({ children }: { children: ReactNode }) {
-  const { user } = useAuth();
+  const { user, logout } = useAuth();
   const [drawerOpen, setDrawerOpen] = useState(false);
+  const navigate = useNavigate();
+
+  function handleLogout() {
+    logout();
+    setDrawerOpen(false);
+    navigate({ to: "/" });
+  }
   const pathname = useRouterState({ select: (s) => s.location.pathname });
 
   const isActive = (to: string, exact?: boolean) =>
@@ -74,24 +81,55 @@ function AdminLayout({ children }: { children: ReactNode }) {
       {drawerOpen && (
         <div className="fixed inset-0 z-50 flex md:hidden">
           <button className="absolute inset-0 bg-ink/40" onClick={() => setDrawerOpen(false)} />
-          <div className="relative flex h-full w-64 flex-col justify-between bg-surface shadow-xl">
+          <div className="relative flex h-full w-64 flex-col justify-between bg-[linear-gradient(180deg,#151F61,#0B1145)] shadow-xl">
             <div>
               <div className="flex items-center justify-between px-5 pt-5 pb-4">
                 <Link to="/" onClick={() => setDrawerOpen(false)} className="flex items-center gap-2">
-                  <span className="inline-flex h-8 w-8 items-center justify-center rounded-lg bg-ink text-paper">
-                    <Ticket className="h-4 w-4" />
-                  </span>
-                  <span className="font-display text-xl font-semibold text-ink">Safwah</span>
+                  <img src="/logo-dark.svg" alt="Safwah Ticketing" className="h-8 w-auto" />
                 </Link>
                 <button onClick={() => setDrawerOpen(false)}>
-                  <X className="h-5 w-5 text-muted-ink" />
+                  <X className="h-5 w-5 text-white/62" />
                 </button>
               </div>
+              <div className="mx-3 mb-3 border-b border-white/10 pb-3">
+                <p className="truncate text-sm font-medium text-white">{user?.fullName}</p>
+                <p className="truncate text-xs text-white/62">{user?.email}</p>
+              </div>
               <NavList onNavigate={() => setDrawerOpen(false)} />
+              <div className="mx-3 mt-3 flex flex-col gap-1 border-t border-white/10 pt-3">
+                <Link
+                  to="/events"
+                  onClick={() => setDrawerOpen(false)}
+                  className="rounded-lg px-3 py-2.5 text-sm font-medium text-white/62 hover:bg-white/8 hover:text-white"
+                >
+                  Browse Events
+                </Link>
+                <Link
+                  to="/my-tickets"
+                  onClick={() => setDrawerOpen(false)}
+                  className="rounded-lg px-3 py-2.5 text-sm font-medium text-white/62 hover:bg-white/8 hover:text-white"
+                >
+                  My Tickets
+                </Link>
+                <Link
+                  to="/account"
+                  onClick={() => setDrawerOpen(false)}
+                  className="rounded-lg px-3 py-2.5 text-sm font-medium text-white/62 hover:bg-white/8 hover:text-white"
+                >
+                  My Account
+                </Link>
+                <button
+                  type="button"
+                  onClick={handleLogout}
+                  className="rounded-lg px-3 py-2.5 text-left text-sm font-medium text-ember hover:bg-ember/10"
+                >
+                  Log Out
+                </button>
+              </div>
             </div>
-            <div className="border-t border-border-warm px-5 py-4">
-              <p className="text-sm font-semibold text-ink">{user?.fullName}</p>
-              <span className="mt-1 inline-block rounded-full bg-ember/10 px-2 py-0.5 font-mono text-[10px] uppercase tracking-widest text-ember">Admin</span>
+            <div className="border-t border-white/10 px-5 py-4">
+              <p className="text-sm font-semibold text-white">{user?.fullName}</p>
+              <span className="mt-1 inline-block rounded-full bg-purple-500/20 px-2 py-0.5 font-mono text-[10px] uppercase tracking-widest text-purple-050">Admin</span>
             </div>
           </div>
         </div>

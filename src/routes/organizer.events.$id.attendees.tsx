@@ -189,7 +189,7 @@ function AttendeesPage() {
         </Link>
       </div>
 
-      <div className="flex items-start justify-between gap-4">
+      <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
         <div>
           <h1 className="font-display text-3xl text-ink sm:text-4xl">
             {eventTitle}
@@ -198,7 +198,7 @@ function AttendeesPage() {
             {total} {total === 1 ? "attendee" : "attendees"}
           </p>
         </div>
-      <div className="flex shrink-0 gap-2">
+      <div className="flex flex-wrap gap-2">
           <button
             type="button"
             onClick={downloadAttendeePdf}

@@ -1,5 +1,5 @@
 import { useState, type ReactNode } from "react";
-import { Link, useRouterState } from "@tanstack/react-router";
+import { Link, useNavigate, useRouterState } from "@tanstack/react-router";
 import { LayoutGrid, Plus, Settings, Menu, X, QrCode, Ticket } from "lucide-react";
 import { useAuth } from "@/lib/auth";
 import { cn } from "@/lib/utils";
@@ -37,9 +37,16 @@ function ProfileSetupBanner() {
 }
 
 export function OrganizerLayout({ children }: { children: ReactNode }) {
-  const { user } = useAuth();
+  const { user, logout } = useAuth();
   const [drawerOpen, setDrawerOpen] = useState(false);
   const pathname = useRouterState({ select: (s) => s.location.pathname });
+  const navigate = useNavigate();
+
+  function handleLogout() {
+    logout();
+    setDrawerOpen(false);
+    navigate({ to: "/" });
+  }
 
   const isActive = (to: string, exact?: boolean) =>
     exact ? pathname === to : pathname === to || pathname.startsWith(to + "/");
@@ -110,7 +117,7 @@ export function OrganizerLayout({ children }: { children: ReactNode }) {
             className="absolute inset-0 bg-ink/40"
             onClick={() => setDrawerOpen(false)}
           />
-          <div className="relative flex h-full w-64 flex-col justify-between bg-surface shadow-xl">
+          <div className="relative flex h-full w-64 flex-col justify-between bg-[linear-gradient(180deg,#151F61,#0B1145)] shadow-xl">
             <div>
               <div className="flex items-center justify-between px-5 pt-5 pb-4">
                 <Link
@@ -118,17 +125,51 @@ export function OrganizerLayout({ children }: { children: ReactNode }) {
                   onClick={() => setDrawerOpen(false)}
                   className="flex items-center gap-2"
                 >
-                  <img src="/logo.svg" alt="Safwah Ticketing logo displaying the text Safwah Ticketing" className="h-7 w-auto" />
+                  <img src="/logo-dark.svg" alt="Safwah Ticketing" className="h-7 w-auto" />
                 </Link>
                 <button
                   onClick={() => setDrawerOpen(false)}
                   aria-label="Close menu"
-                  className="text-muted-ink hover:text-ink"
+                  className="text-white/62 hover:text-white"
                 >
                   <X className="h-5 w-5" />
                 </button>
               </div>
+              <div className="mx-3 mb-3 border-b border-white/10 pb-3">
+                <p className="truncate text-sm font-medium text-white">{user?.fullName}</p>
+                <p className="truncate text-xs text-white/62">{user?.email}</p>
+              </div>
               <NavList onNavigate={() => setDrawerOpen(false)} />
+              <div className="mx-3 mt-3 flex flex-col gap-1 border-t border-white/10 pt-3">
+                <Link
+                  to="/events"
+                  onClick={() => setDrawerOpen(false)}
+                  className="rounded-lg px-3 py-2.5 text-sm font-medium text-white/62 hover:bg-white/8 hover:text-white"
+                >
+                  Browse Events
+                </Link>
+                <Link
+                  to="/my-tickets"
+                  onClick={() => setDrawerOpen(false)}
+                  className="rounded-lg px-3 py-2.5 text-sm font-medium text-white/62 hover:bg-white/8 hover:text-white"
+                >
+                  My Tickets
+                </Link>
+                <Link
+                  to="/account"
+                  onClick={() => setDrawerOpen(false)}
+                  className="rounded-lg px-3 py-2.5 text-sm font-medium text-white/62 hover:bg-white/8 hover:text-white"
+                >
+                  My Account
+                </Link>
+                <button
+                  type="button"
+                  onClick={handleLogout}
+                  className="rounded-lg px-3 py-2.5 text-left text-sm font-medium text-ember hover:bg-ember/10"
+                >
+                  Log Out
+                </button>
+              </div>
             </div>
             <OrganizerFoot />
           </div>

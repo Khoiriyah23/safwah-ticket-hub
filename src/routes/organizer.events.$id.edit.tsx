@@ -15,7 +15,8 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-import { apiFetch, type ApiEvent } from "@/lib/api";
+import { apiFetch, type ApiEvent, type ApiTier } from "@/lib/api";
+import { ImageUpload } from "@/components/ImageUpload";
 
 export const Route = createFileRoute("/organizer/events/$id/edit")({
   head: () => ({ meta: [{ title: "Edit Event · Safwah" }] }),
@@ -54,21 +55,35 @@ function EditEventPage() {
   const [city, setCity] = useState("");
   const [state, setState] = useState("");
   const [country, setCountry] = useState("Nigeria");
-
+  const [coverImage, setCoverImage] = useState("");
+  const [tiers, setTiers] = useState<ApiTier[]>([]);
+  const [tierDates, setTierDates] = useState<Record<string, { start: string; end: string }>>({});
+  const [tierSaving, setTierSaving] = useState<Record<string, boolean>>({});
   useEffect(() => {
     let cancelled = false;
     setLoading(true);
     setError(false);
-    apiFetch<{ event: ApiEvent }>(`/api/events/${id}`)
+        apiFetch<{ event: ApiEvent; tiers?: ApiTier[] }>(`/api/events/${id}`)
       .then((res) => {
         if (cancelled) return;
         const ev = res.event;
-
+        const fetchedTiers = res.tiers ?? [];
+        setTiers(fetchedTiers);
+        setTierDates(
+          Object.fromEntries(
+            fetchedTiers.map((t) => [
+              t._id,
+              {
+                start: toLocalInputValue(t.salesStartDate),
+                end: toLocalInputValue(t.salesEndDate),
+              },
+            ]),
+          ),
+        );
         if ((ev.stats?.totalTicketsSold ?? 0) > 0) {
           setBlocked(true);
           return;
         }
-
         setTitle(ev.title);
         setDescription(ev.description ?? "");
         setCategory(ev.category ?? "conference");
@@ -81,6 +96,7 @@ function EditEventPage() {
         setCity(ev.venue?.city ?? "");
         setState(ev.venue?.state ?? "");
         setCountry(ev.venue?.country ?? "Nigeria");
+        setCoverImage(ev.coverImage ?? "");
       })
       .catch(() => {
         if (!cancelled) setError(true);
@@ -118,6 +134,7 @@ function EditEventPage() {
         title,
         description,
         category,
+        coverImage,
         startDate: new Date(startDate).toISOString(),
         endDate: new Date(endDate).toISOString(),
         isOnline,
@@ -139,8 +156,28 @@ function EditEventPage() {
       const msg =
         (err as { message?: string })?.message ?? "Something went wrong. Please try again.";
       setSubmitError(msg);
-    } finally {
+        } finally {
       setSubmitting(false);
+    }
+  }
+
+  async function handleSaveTierWindow(tierId: string) {
+    const dates = tierDates[tierId];
+    if (!dates) return;
+    setTierSaving((prev) => ({ ...prev, [tierId]: true }));
+    try {
+      await apiFetch(`/api/events/${id}/tiers/${tierId}`, {
+        method: "PATCH",
+        body: JSON.stringify({
+          salesStartDate: dates.start ? new Date(dates.start).toISOString() : null,
+          salesEndDate: dates.end ? new Date(dates.end).toISOString() : null,
+        }),
+      });
+      toast.success("Sales window updated");
+    } catch (err) {
+      toast.error((err as { message?: string })?.message ?? "Failed to update sales window.");
+    } finally {
+      setTierSaving((prev) => ({ ...prev, [tierId]: false }));
     }
   }
 
@@ -180,8 +217,57 @@ function EditEventPage() {
         </div>
       )}
 
+      {!loading && !error && tiers.length > 0 && (
+        <div className="flex flex-col gap-4 rounded-2xl border border-border-warm bg-surface p-6">
+          <div>
+            <h2 className="font-display text-lg text-ink">Ticket Sales Windows</h2>
+            <p className="text-xs text-muted-ink">
+              Extend or adjust when each tier is on sale — this works even after tickets have sold.
+            </p>
+          </div>
+          {tiers.map((tier) => (
+            <div key={tier._id} className="rounded-xl border border-border-warm p-4">
+              <p className="text-sm font-medium text-ink">{tier.name}</p>
+              <div className="mt-3 grid gap-4 sm:grid-cols-2">
+                <Field label="Sales Start">
+                  <DateTimeField
+                    value={tierDates[tier._id]?.start ?? ""}
+                    onChange={(v) =>
+                      setTierDates((prev) => ({ ...prev, [tier._id]: { ...prev[tier._id], start: v } }))
+                    }
+                  />
+                </Field>
+                <Field label="Sales End">
+                  <DateTimeField
+                    value={tierDates[tier._id]?.end ?? ""}
+                    onChange={(v) =>
+                      setTierDates((prev) => ({ ...prev, [tier._id]: { ...prev[tier._id], end: v } }))
+                    }
+                  />
+                </Field>
+              </div>
+              <div className="mt-3 flex justify-end">
+                <Button
+                  size="sm"
+                  onClick={() => handleSaveTierWindow(tier._id)}
+                  disabled={tierSaving[tier._id]}
+                  className="gap-2"
+                >
+                  {tierSaving[tier._id] && <Loader2 className="h-4 w-4 animate-spin" />}
+                  Save
+                </Button>
+              </div>
+            </div>
+          ))}
+        </div>
+      )}
+
       {!loading && !error && !blocked && (
         <div className="flex flex-col gap-5 rounded-2xl border border-border-warm bg-surface p-6">
+          <Field label="Cover Image">
+            <ImageUpload value={coverImage} onChange={setCoverImage} folder="event-covers" />
+          </Field>
+
           <Field label="Title">
             <Input value={title} onChange={(e) => setTitle(e.target.value)} />
           </Field>
