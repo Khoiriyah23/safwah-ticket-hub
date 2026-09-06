@@ -1,4 +1,5 @@
 import { format } from "date-fns";
+import { toast } from "sonner";
 import { CalendarIcon } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Calendar } from "@/components/ui/calendar";
@@ -32,6 +33,16 @@ function combine(date: Date | undefined, time: string): string {
 
 export function DateTimeField({ value, onChange, disabled }: DateTimeFieldProps) {
   const { date, time } = parseValue(value);
+  const today = new Date();
+  today.setHours(0, 0, 0, 0);
+
+  function handleSelect(d: Date | undefined) {
+    if (d && d < today) {
+      toast.error("You can't pick a date in the past.");
+      return;
+    }
+    onChange(combine(d, time));
+  }
 
   return (
     <div className="flex gap-2">
