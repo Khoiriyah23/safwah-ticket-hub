@@ -1,12 +1,15 @@
 import { createFileRoute, Link, useSearch } from "@tanstack/react-router";
 import { useEffect, useRef, useState } from "react";
 import { CheckCircle2, Loader2, XCircle } from "lucide-react";
+import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
-import { apiFetch, type ApiEvent } from "@/lib/api";
+import { apiFetch } from "@/lib/api";
 
 export const Route = createFileRoute("/organizer/events/$id/package-verify")({
   validateSearch: (s: Record<string, unknown>) => ({
     status: (s.status as string | undefined) ?? undefined,
+    trxref: (s.trxref as string | undefined) ?? undefined,
+    reference: (s.reference as string | undefined) ?? undefined,
   }),
   head: () => ({ meta: [{ title: "Confirming Payment · Safwah" }] }),
   component: PackageVerifyPage,
@@ -22,15 +25,11 @@ function PackageVerifyPage() {
   const { id } = Route.useParams();
   const search = useSearch({ from: "/organizer/events/$id/package-verify" });
   const [state, setState] = useState<State>({ kind: "verifying" });
+  const [publishing, setPublishing] = useState(false);
+  const [published, setPublished] = useState(false);
   const cancelledRef = useRef(false);
 
-  let baseline = 0;
-  try {
-    const stored = window.localStorage.getItem("safwah_pending_package_baseline");
-    baseline = stored ? Number(stored) : 0;
-  } catch {
-    baseline = 0;
-  }
+  const reference = search.reference ?? search.trxref ?? "";
 
   useEffect(() => {
     cancelledRef.current = false;
@@ -39,23 +38,29 @@ function PackageVerifyPage() {
       setState({ kind: "cancelled" });
       return;
     }
+    if (!reference) {
+      setState({ kind: "timeout" });
+      return;
+    }
 
-    const maxAttempts = 8;
+    const maxAttempts = 5;
 
     const run = async (attempt: number) => {
       try {
-        const resp = await apiFetch<{ event: ApiEvent }>(`/api/events/${id}`);
+        const resp = await apiFetch<{ success: boolean; status: string; totalCapacity?: number }>(
+          `/api/invitations/${id}/verify-package/${reference}`,
+          { method: "POST" },
+        );
         if (cancelledRef.current) return;
-        const capacity = resp.event.invitation?.totalCapacity ?? 0;
 
-        if (capacity > baseline) {
+        if (resp.status === "paid" && typeof resp.totalCapacity === "number") {
           try {
             window.localStorage.removeItem("safwah_pending_package_event");
             window.localStorage.removeItem("safwah_pending_package_baseline");
           } catch {
-            // ignore
+            /* ignore */
           }
-          setState({ kind: "success", capacity });
+          setState({ kind: "success", capacity: resp.totalCapacity });
           return;
         }
 
@@ -66,7 +71,7 @@ function PackageVerifyPage() {
 
         setTimeout(() => {
           if (!cancelledRef.current) run(attempt + 1);
-        }, 2000);
+        }, 2500);
       } catch {
         if (attempt >= maxAttempts) {
           setState({ kind: "timeout" });
@@ -74,16 +79,28 @@ function PackageVerifyPage() {
         }
         setTimeout(() => {
           if (!cancelledRef.current) run(attempt + 1);
-        }, 2000);
+        }, 2500);
       }
     };
 
-    run(1);
+    run(0);
     return () => {
       cancelledRef.current = true;
     };
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [id, search.status]);
+  }, [id, reference, search.status]);
+
+  async function handlePublish() {
+    setPublishing(true);
+    try {
+      await apiFetch(`/api/events/${id}/publish`, { method: "PATCH" });
+      toast.success("Event published and live!");
+      setPublished(true);
+    } catch (err) {
+      toast.error((err as { message?: string })?.message ?? "Failed to publish.");
+    } finally {
+      setPublishing(false);
+    }
+  }
 
   if (state.kind === "verifying") {
     return (
@@ -136,9 +153,32 @@ function PackageVerifyPage() {
       <p className="mt-2 text-sm text-muted-ink">
         Your event now has capacity for {state.capacity} guests.
       </p>
-      <Button asChild className="mt-6 h-12 px-6 text-base">
-        <Link to="/organizer">My Events</Link>
-      </Button>
+
+      {published ? (
+        <p className="mt-6 text-sm font-medium text-sage">Your event is live!</p>
+      ) : (
+        <div className="mt-6 w-full max-w-sm rounded-xl border border-border-warm bg-surface p-4 text-left">
+          <p className="text-sm text-ink">Your event is still a draft.</p>
+          <p className="mt-1 text-xs text-muted-ink">
+            Publish it now so guests can start claiming invitations, or publish later from My Events.
+          </p>
+          <Button onClick={handlePublish} disabled={publishing} className="mt-3 w-full gap-2">
+            {publishing && <Loader2 className="h-4 w-4 animate-spin" />}
+            Publish Event
+          </Button>
+        </div>
+      )}
+
+      <div className="mt-6 flex flex-col gap-3 sm:flex-row">
+        <Button asChild variant="outline" className="h-12 px-6 text-base">
+          <Link to="/organizer/events/$id/package" params={{ id }}>
+            Buy More Guest Package
+          </Link>
+        </Button>
+        <Button asChild className="h-12 px-6 text-base">
+          <Link to="/organizer">My Events</Link>
+        </Button>
+      </div>
     </Wrapper>
   );
 }
