@@ -45,7 +45,7 @@ export function DateTimeField({ value, onChange, disabled }: DateTimeFieldProps)
   }
 
   return (
-    <div className="flex gap-2">
+    <div className="flex flex-col gap-2">
       <Popover>
         <PopoverTrigger asChild>
           <Button

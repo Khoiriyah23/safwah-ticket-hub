@@ -89,7 +89,7 @@ function LoginPage() {
   }
 
   return (
-    <div className="flex min-h-[80vh] w-full flex-col items-center justify-center bg-gradient-gold px-4 py-12">
+    <div className="flex min-h-[80vh] w-full flex-col items-center justify-center bg-gradient-purple px-4 py-12">
       <div className="w-full max-w-md">
           <div className="rounded-2xl border border-border-warm bg-surface p-6 shadow-sm">
           <div className="flex flex-col items-center text-center">
@@ -157,16 +157,6 @@ function LoginPage() {
                 </button>
               </div>
             </div>
-
-            <div className="flex justify-end">
-              <Link
-                to="/forgot-password"
-                className="text-xs font-medium text-brand-purple hover:underline"
-              >
-                Forgot password?
-              </Link>
-            </div>
-
             {error && (
               <p className="text-sm text-ember">
                 {error}

@@ -55,6 +55,7 @@ export type EventInvitation = {
 export type ApiEvent = {
   _id: string;
   id?: string;
+  slug?: string;
   title: string;
   description?: string;
   category?: string;
@@ -194,6 +195,7 @@ export type OrganizerEventStats = {
 
 export type OrganizerEvent = {
   _id: string;
+  slug?: string;
   title: string;
   eventType: "paid" | "invitation";
   status: "published" | "draft" | string;
