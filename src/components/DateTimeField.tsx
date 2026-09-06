@@ -65,7 +65,8 @@ export function DateTimeField({ value, onChange, disabled }: DateTimeFieldProps)
           <Calendar
             mode="single"
             selected={date}
-            onSelect={(d) => onChange(combine(d, time))}
+            onSelect={handleSelect}
+            disabled={{ before: today }}
           />
         </PopoverContent>
       </Popover>

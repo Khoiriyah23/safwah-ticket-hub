@@ -130,6 +130,38 @@ function CreateEventPage() {
     !!endDate &&
     new Date(endDate) > new Date(startDate);
 
+  function handleStep1Next() {
+    if (title.trim().length === 0) {
+      toast.error("Please enter a title for your event.");
+      return;
+    }
+    if (description.trim().length < 20) {
+      toast.error("Description must be at least 20 characters.");
+      return;
+    }
+    if (!category) {
+      toast.error("Please select a category.");
+      return;
+    }
+    if (!startDate) {
+      toast.error("Please choose a start date.");
+      return;
+    }
+    if (new Date(startDate) < new Date()) {
+      toast.error("You can't pick a date in the past.");
+      return;
+    }
+    if (!endDate) {
+      toast.error("Please choose an end date.");
+      return;
+    }
+    if (new Date(endDate) <= new Date(startDate)) {
+      toast.error("End date must be after the start date.");
+      return;
+    }
+    setStep(2);
+  }
+
   const step2Valid = isOnline
     ? onlineLink.trim().length > 0
     : venueName.trim() &&
@@ -318,7 +350,7 @@ function CreateEventPage() {
             </div>
 
             <div className="flex justify-end">
-              <Button disabled={!step1Valid} onClick={() => setStep(2)}>
+              <Button onClick={handleStep1Next}>
                 Next →
               </Button>
             </div>
