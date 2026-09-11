@@ -47,6 +47,8 @@ type ClaimResp = {
   ticket: { ticketCode: string; qrCodeUrl?: string };
 };
 
+const MAPBOX_TOKEN = import.meta.env.VITE_MAPBOX_TOKEN as string | undefined;
+
 export const Route = createFileRoute("/events/$id")({
   head: () => ({ meta: [{ title: "Event · Safwah" }] }),
   component: EventDetail,
@@ -511,9 +513,25 @@ function EventDetail() {
               <h2 className="mb-3 font-sans text-lg font-semibold text-ink">Location</h2>
               <p className="font-sans font-semibold text-ink">{venueName}</p>
               <p className="mb-4 text-muted-ink">{addressLine}</p>
-              <div className="grid aspect-[16/8] w-full place-items-center rounded-xl bg-muted text-muted-ink">
-                <MapPinned className="h-10 w-10" />
-              </div>
+              {MAPBOX_TOKEN && event.venue?.lat && event.venue?.lng ? (
+                <a
+                                  
+                  href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(`${venueName}, ${addressLine}`)}`}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="block overflow-hidden rounded-xl border border-border-warm"
+                >
+                  <img
+                    src={`https://api.mapbox.com/styles/v1/mapbox/streets-v12/static/pin-l+7444D9(${event.venue.lng},${event.venue.lat})/${event.venue.lng},${event.venue.lat},14,0/1200x400@2x?access_token=${MAPBOX_TOKEN}`}
+                    alt={`Map showing ${venueName}`}
+                    className="aspect-[16/8] w-full object-cover"
+                  />
+                </a>
+              ) : (
+                <div className="grid aspect-[16/8] w-full place-items-center rounded-xl bg-muted text-muted-ink">
+                  <MapPinned className="h-10 w-10" />
+                </div>
+              )}
             </section>
           </div>
 

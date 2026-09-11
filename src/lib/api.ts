@@ -43,6 +43,8 @@ export type EventVenue = {
   city?: string;
   state?: string;
   country?: string;
+  lat?: number;
+  lng?: number;
 };
 
 export type EventInvitation = {

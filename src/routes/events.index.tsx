@@ -32,6 +32,8 @@ import {
 
 type EventsSearch = { category?: string };
 
+const MAPBOX_TOKEN = import.meta.env.VITE_MAPBOX_TOKEN as string | undefined;
+
 export const Route = createFileRoute("/events/")({
   validateSearch: (s: Record<string, unknown>): EventsSearch => ({
     category: typeof s.category === "string" && s.category ? s.category : undefined,

@@ -16,7 +16,10 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { apiFetch, type ApiEvent, type ApiTier } from "@/lib/api";
+// import { Country } from "country-state-city";
 import { ImageUpload } from "@/components/ImageUpload";
+import { AddressAutocomplete } from "@/components/AddressAutocomplete";
+import { LocationPicker } from "@/components/LocationPicker";
 
 export const Route = createFileRoute("/organizer/events/$id/edit")({
   head: () => ({ meta: [{ title: "Edit Event · Safwah" }] }),
@@ -32,6 +35,9 @@ const CATEGORIES = [
   "exhibition",
   "other",
 ];
+
+const DEFAULT_LAT = 6.5244; // Lagos — used until a real location is set
+const DEFAULT_LNG = 3.3792;
 
 function EditEventPage() {
   const { id } = Route.useParams();
@@ -52,9 +58,33 @@ function EditEventPage() {
   const [onlineLink, setOnlineLink] = useState("");
   const [venueName, setVenueName] = useState("");
   const [address, setAddress] = useState("");
+  const [lat, setLat] = useState<number | undefined>(undefined);
+  const [lng, setLng] = useState<number | undefined>(undefined);
   const [city, setCity] = useState("");
   const [state, setState] = useState("");
   const [country, setCountry] = useState("Nigeria");
+  const [csc, setCsc] = useState<typeof import("country-state-city") | null>(null);
+
+  useEffect(() => {
+    import("country-state-city").then(setCsc);
+  }, []);
+
+  const countryIso = csc?.Country.getAllCountries().find((c) => c.name === country)?.isoCode;
+
+  const stateIso =
+    csc && countryIso
+      ? csc.State.getStatesOfCountry(countryIso).find((s) => s.name === state)?.isoCode
+      : undefined;
+
+  const cityCenter = (() => {
+    if (!csc || !countryIso || !stateIso || !city.trim()) return undefined;
+    const match = csc.City.getCitiesOfState(countryIso, stateIso).find(
+      (c) => c.name.toLowerCase() === city.trim().toLowerCase(),
+    );
+    return match?.latitude && match?.longitude
+      ? { lat: parseFloat(match.latitude), lng: parseFloat(match.longitude) }
+      : undefined;
+  })();
   const [coverImage, setCoverImage] = useState("");
   const [tiers, setTiers] = useState<ApiTier[]>([]);
   const [tierDates, setTierDates] = useState<Record<string, { start: string; end: string }>>({});
@@ -93,6 +123,8 @@ function EditEventPage() {
         setOnlineLink(ev.onlineLink ?? "");
         setVenueName(ev.venue?.name ?? "");
         setAddress(ev.venue?.address ?? "");
+        setLat(ev.venue?.lat);
+        setLng(ev.venue?.lng);
         setCity(ev.venue?.city ?? "");
         setState(ev.venue?.state ?? "");
         setCountry(ev.venue?.country ?? "Nigeria");
@@ -142,7 +174,7 @@ function EditEventPage() {
       if (isOnline) {
         body.onlineLink = onlineLink;
       } else {
-        body.venue = { name: venueName, address, city, state, country };
+        body.venue = { name: venueName, address, city, state, country, lat, lng };
       }
 
       await apiFetch(`/api/events/${id}`, {
@@ -317,9 +349,6 @@ function EditEventPage() {
               <Field label="Venue Name">
                 <Input value={venueName} onChange={(e) => setVenueName(e.target.value)} />
               </Field>
-              <Field label="Address">
-                <Input value={address} onChange={(e) => setAddress(e.target.value)} />
-              </Field>
               <div className="grid gap-4 sm:grid-cols-2">
                 <Field label="City">
                   <Input value={city} onChange={(e) => setCity(e.target.value)} />
@@ -330,6 +359,30 @@ function EditEventPage() {
               </div>
               <Field label="Country">
                 <Input value={country} onChange={(e) => setCountry(e.target.value)} />
+              </Field>
+              <Field label="Address">
+                <AddressAutocomplete
+                  value={address}
+                  onChange={setAddress}
+                  onSelect={({ address: selected, lat: selectedLat, lng: selectedLng }) => {
+                    setAddress(selected);
+                    setLat(selectedLat);
+                    setLng(selectedLng);
+                  }}
+                  countryIso={countryIso}
+                  proximityLat={cityCenter?.lat}
+                  proximityLng={cityCenter?.lng}
+                />
+              </Field>
+              <Field label="Pinpoint on Map" hint="Drag or tap the pin to set the exact spot">
+                <LocationPicker
+                  lat={lat ?? cityCenter?.lat ?? DEFAULT_LAT}
+                  lng={lng ?? cityCenter?.lng ?? DEFAULT_LNG}
+                  onChange={({ lat: newLat, lng: newLng }) => {
+                    setLat(newLat);
+                    setLng(newLng);
+                  }}
+                />
               </Field>
             </>
           )}
