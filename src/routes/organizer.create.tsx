@@ -9,6 +9,8 @@ import { Textarea } from "@/components/ui/textarea";
 import { Switch } from "@/components/ui/switch";
 import { DateTimeField } from "@/components/DateTimeField";
 import { ImageUpload } from "@/components/ImageUpload";
+import { AddressAutocomplete } from "@/components/AddressAutocomplete";
+import { LocationPicker } from "@/components/LocationPicker";
 import {
   Select,
   SelectContent,
@@ -51,6 +53,9 @@ const CATEGORIES = [
   "other",
 ];
 
+const DEFAULT_LAT = 6.5244; // Lagos — used until the organizer sets a real location
+const DEFAULT_LNG = 3.3792;
+
 function CreateEventPage() {
   const navigate = useNavigate();
 
@@ -83,6 +88,8 @@ function CreateEventPage() {
   const [onlineLink, setOnlineLink] = useState("");
   const [venueName, setVenueName] = useState("");
   const [address, setAddress] = useState("");
+  const [lat, setLat] = useState<number | undefined>(undefined);
+  const [lng, setLng] = useState<number | undefined>(undefined);
   const [city, setCity] = useState("");
   const [state, setState] = useState("");
   const [country, setCountry] = useState("Nigeria");
@@ -101,6 +108,12 @@ function CreateEventPage() {
   const countries = csc ? csc.Country.getAllCountries() : [];
   const states = csc && countryIso ? csc.State.getStatesOfCountry(countryIso) : [];
   const cities = csc && countryIso && stateIso ? csc.City.getCitiesOfState(countryIso, stateIso) : [];
+
+  const selectedCityObj = cities.find((c) => c.name === city);
+  const cityCenter =
+    selectedCityObj?.latitude && selectedCityObj?.longitude
+      ? { lat: parseFloat(selectedCityObj.latitude), lng: parseFloat(selectedCityObj.longitude) }
+      : undefined;
 
   function handleCountryChange(iso: string) {
     const selected = countries.find((c) => c.isoCode === iso);
@@ -212,6 +225,8 @@ function CreateEventPage() {
           city,
           state,
           country,
+          lat,
+          lng,
         };
       }
 
@@ -390,12 +405,6 @@ function CreateEventPage() {
                     onChange={(e) => setVenueName(e.target.value)}
                   />
                 </Field>
-                <Field label="Address">
-                  <Input
-                    value={address}
-                    onChange={(e) => setAddress(e.target.value)}
-                  />
-                </Field>
                 <Field label="Country">
                   <Select value={countryIso} onValueChange={handleCountryChange}>
                     <SelectTrigger>
@@ -444,6 +453,30 @@ function CreateEventPage() {
                     </Select>
                   </Field>
                 </div>
+                <Field label="Address">
+                  <AddressAutocomplete
+                    value={address}
+                    onChange={setAddress}
+                    onSelect={({ address: selected, lat: selectedLat, lng: selectedLng }) => {
+                      setAddress(selected);
+                      setLat(selectedLat);
+                      setLng(selectedLng);
+                    }}
+                    countryIso={countryIso}
+                    proximityLat={cityCenter?.lat}
+                    proximityLng={cityCenter?.lng}
+                  />
+                </Field>
+                <Field label="Pinpoint on Map" hint="Drag or tap the pin to set the exact spot">
+                  <LocationPicker
+                    lat={lat ?? cityCenter?.lat ?? DEFAULT_LAT}
+                    lng={lng ?? cityCenter?.lng ?? DEFAULT_LNG}
+                    onChange={({ lat: newLat, lng: newLng }) => {
+                      setLat(newLat);
+                      setLng(newLng);
+                    }}
+                  />
+                </Field>
               </>
             )}
 
