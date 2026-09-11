@@ -17,6 +17,7 @@ export function LocationPicker({ lat, lng, onChange }: LocationPickerProps) {
   const onChangeRef = useRef(onChange);
   onChangeRef.current = onChange;
   const [loaded, setLoaded] = useState(false);
+  const [error, setError] = useState(false);
 
   // Initialize the map once, loading mapbox-gl lazily so it never bloats
   // the main app bundle — only fetched when this component actually renders.
@@ -24,10 +25,14 @@ export function LocationPicker({ lat, lng, onChange }: LocationPickerProps) {
     if (!MAPBOX_TOKEN || !containerRef.current || mapRef.current) return;
 
     let cancelled = false;
+    const timeoutId = setTimeout(() => {
+      if (!cancelled && !mapRef.current) setError(true);
+    }, 10000);
 
-    import("mapbox-gl").then((mod) => {
-      if (cancelled || !containerRef.current || mapRef.current) return;
-      const mapboxgl = mod.default;
+    import("mapbox-gl")
+      .then((mod) => {
+        if (cancelled || !containerRef.current || mapRef.current) return;
+        const mapboxgl = mod.default;
 
       mapboxgl.accessToken = MAPBOX_TOKEN;
       const map = new mapboxgl.Map({
@@ -52,18 +57,26 @@ export function LocationPicker({ lat, lng, onChange }: LocationPickerProps) {
         onChangeRef.current({ lat: e.lngLat.lat, lng: e.lngLat.lng });
       });
 
-      mapRef.current = map;
-      markerRef.current = marker;
-      setLoaded(true);
+        mapRef.current = map;
+        markerRef.current = marker;
+        clearTimeout(timeoutId);
+        setLoaded(true);
 
-      // The pin starts at a default/city-center position even before the
-      // organizer touches it — sync that up immediately so lat/lng are
-      // never left undefined just because they accepted the default spot.
-      onChangeRef.current({ lat, lng });
-    });
+        // The pin starts at a default/city-center position even before the
+        // organizer touches it — sync that up immediately so lat/lng are
+        // never left undefined just because they accepted the default spot.
+        onChangeRef.current({ lat, lng });
+      })
+      .catch(() => {
+        if (!cancelled) {
+          clearTimeout(timeoutId);
+          setError(true);
+        }
+      });
 
     return () => {
       cancelled = true;
+      clearTimeout(timeoutId);
       mapRef.current?.remove();
       mapRef.current = null;
       markerRef.current = null;
@@ -85,7 +98,11 @@ export function LocationPicker({ lat, lng, onChange }: LocationPickerProps) {
     <div className="overflow-hidden rounded-xl border border-border-warm">
       <div ref={containerRef} className="h-64 w-full bg-muted" />
       <p className="border-t border-border-warm bg-surface px-3 py-2 text-xs text-muted-ink">
-        {loaded ? "Drag the pin or tap the map to set the exact location." : "Loading map…"}
+        {error
+          ? "Map failed to load — you can still type your address above and save the event."
+          : loaded
+            ? "Drag the pin or tap the map to set the exact location."
+            : "Loading map…"}
       </p>
     </div>
   );
