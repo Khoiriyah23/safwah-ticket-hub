@@ -1,6 +1,7 @@
-import { createFileRoute } from "@tanstack/react-router";
+import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { useEffect, useRef, useState } from "react";
 import { Link } from "@tanstack/react-router";
+import { toast } from "sonner";
 import { RequireAuth } from "@/components/RequireAuth";
 import { Html5Qrcode } from "html5-qrcode";
 import { CheckCircle, XCircle, AlertTriangle, Camera, Loader2 } from "lucide-react";
@@ -9,8 +10,13 @@ import { Input } from "@/components/ui/input";
 import { apiFetch } from "@/lib/api";
 
 export const Route = createFileRoute("/organizer_/scan/$eventId")({
+  // No role restriction here on purpose: an existing account (e.g. role
+  // "buyer") added as a scanner for this specific event is authorized via
+  // an EventScanner record, not a global role change. The real check
+  // happens server-side (scan-summary / check-in both check EventScanner
+  // regardless of role) — see fetchAnalytics's 403 handling below.
   component: () => (
-    <RequireAuth role={["scanner", "organizer", "admin"]}>
+    <RequireAuth>
       <ScannerPage />
     </RequireAuth>
   ),
@@ -51,6 +57,8 @@ function ScannerPage() {
     };
   }, [eventId]);
 
+  const navigate = useNavigate();
+
   function fetchAnalytics() {
     // scan-summary, not the full analytics endpoint — this one is
     // accessible to authorized scanners too, and carries no revenue data
@@ -64,7 +72,14 @@ function ScannerPage() {
           totalIssued: d.summary.totalIssued,
         });
       })
-      .catch(() => {});
+      .catch((err: { status?: number }) => {
+        if (err.status === 403) {
+          toast.error("You don't have scanner access for this event.");
+          navigate({ to: "/" });
+        }
+        // Other errors (network hiccup, etc.) are left silent here as
+        // before — the page just won't show the live counts.
+      });
   }
 
   async function startScanning() {
