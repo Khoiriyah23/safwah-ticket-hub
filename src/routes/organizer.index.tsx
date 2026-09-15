@@ -248,6 +248,21 @@ className="relative aspect-video w-full bg-muted block"      >
               Attendees
             </Link>
           </Button>
+        {event.applicationRequired && (
+            <Button
+              asChild
+              variant="outline"
+              size="sm"
+              className="hover:border-brand-purple hover:bg-brand-purple/10 hover:text-brand-purple"
+            >
+              <Link
+                to="/organizer/events/$id/applications"
+                params={{ id: event._id }}
+              >
+                Applications
+              </Link>
+            </Button>
+          )}
         {!isPublished && !isPaid && (event.invitation?.totalCapacity ?? 0) <= 0 && (
             <Button asChild variant="outline" size="sm">
               <Link
