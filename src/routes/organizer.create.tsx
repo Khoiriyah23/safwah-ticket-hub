@@ -1,5 +1,6 @@
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef } from "react";
+import { useConfirmDialog } from "@/hooks/use-confirm-dialog";
 import { Ticket, Mail, Plus, X, Loader2 } from "lucide-react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
@@ -61,15 +62,59 @@ const CATEGORIES = [
   "other",
 ];
 
-const DEFAULT_LAT = 6.5244; // Lagos — used until the organizer sets a real location
+const DEFAULT_LAT = 6.5244; // Lagos — used untilthe organizer sets a real location
 const DEFAULT_LNG = 3.3792;
 
+const DRAFT_KEY = "safwah_create_event_draft";
+
+// Every field that should survive a page reload / accidental navigation.
+// csc (the country-state-city module) and computed values are deliberately
+// excluded — only raw user input is persisted.
+type EventDraft = {
+  savedAt: number;
+  eventType: EventType;
+  title: string;
+  description: string;
+  category: string;
+  startDate: string;
+  endDate: string;
+  coverImage: string;
+  isOnline: boolean;
+  onlineLink: string;
+  venueName: string;
+  address: string;
+  lat?: number;
+  lng?: number;
+  city: string;
+  state: string;
+  country: string;
+  countryIso: string;
+  stateIso: string;
+  tiers: Tier[];
+  multiDayCheckIn: boolean;
+  applicationRequired: boolean;
+  questions: ApplicationQuestionDraft[];
+  step: 1 | 2 | 3;
+};
 function CreateEventPage() {
   const navigate = useNavigate();
+  const [profileChecked, setProfileChecked] = useState(false);
+  const { confirm, ConfirmDialog } = useConfirmDialog();
+  const restoreCheckedRef = useRef(false);
+
+  useEffect(() => {
+    apiFetch<{ profile: { _id: string } }>("/api/organizers/me")
+      .then(() => setProfileChecked(true))
+      .catch(() => {
+        toast.error("Complete your organizer profile before creating an event.");
+        navigate({ to: "/organizer/settings" });
+      });
+  }, [navigate]);
 
   const [step, setStep] = useState<1 | 2 | 3>(1);
 
   useEffect(() => {
+    document.getElementById("organizer-content-scroll")?.scrollTo({ top: 0, behavior: "instant" });
     window.scrollTo({ top: 0, behavior: "instant" });
   }, [step]);
   const [submitting, setSubmitting] = useState(false);
@@ -116,6 +161,8 @@ function CreateEventPage() {
       if (nigeria) setCountryIso(nigeria.isoCode);
     });
   }, []);
+
+
 
   const countries = csc ? csc.Country.getAllCountries() : [];
   const states = csc && countryIso ? csc.State.getStatesOfCountry(countryIso) : [];
@@ -171,6 +218,112 @@ function CreateEventPage() {
   function removeQuestion(id: string) {
     setQuestions((prev) => prev.filter((q) => q.id !== id));
   }
+
+  // On mount: if a draft was left behind (page reload, browser closed,
+  // navigated away to complete profile setup, etc.), offer to restore it
+  // before the organizer starts typing into a blank form again.
+  useEffect(() => {
+    const raw = localStorage.getItem(DRAFT_KEY);
+    if (!raw) {
+      restoreCheckedRef.current = true;
+      return;
+    }
+    let draft: EventDraft;
+    try {
+      draft = JSON.parse(raw);
+    } catch {
+      localStorage.removeItem(DRAFT_KEY);
+      restoreCheckedRef.current = true;
+      return;
+    }
+
+    const savedAgo = Math.round((Date.now() - draft.savedAt) / 60000);
+    const whenLabel =
+      savedAgo < 1 ? "just now" : savedAgo === 1 ? "1 minute ago" : `${savedAgo} minutes ago`;
+
+    confirm({
+      title: "Resume your draft?",
+      description: `You have an unfinished event ("${draft.title || "Untitled"}") saved ${whenLabel}. Continue where you left off?`,
+      confirmLabel: "Resume",
+      cancelLabel: "Start Fresh",
+    }).then((shouldResume) => {
+      if (shouldResume) {
+        setEventType(draft.eventType);
+        setTitle(draft.title);
+        setDescription(draft.description);
+        setCategory(draft.category);
+        setStartDate(draft.startDate);
+        setEndDate(draft.endDate);
+        setCoverImage(draft.coverImage);
+        setIsOnline(draft.isOnline);
+        setOnlineLink(draft.onlineLink);
+        setVenueName(draft.venueName);
+        setAddress(draft.address);
+        setLat(draft.lat);
+        setLng(draft.lng);
+        setCity(draft.city);
+        setState(draft.state);
+        setCountry(draft.country);
+        if (draft.countryIso) setCountryIso(draft.countryIso);
+        if (draft.stateIso) setStateIso(draft.stateIso);
+        setTiers(draft.tiers);
+        setMultiDayCheckIn(draft.multiDayCheckIn);
+        setApplicationRequired(draft.applicationRequired);
+        setQuestions(draft.questions);
+        setStep(draft.step);
+      } else {
+        localStorage.removeItem(DRAFT_KEY);
+      }
+      restoreCheckedRef.current = true;
+    });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  // Autosave — debounced, skipped until the restore prompt above has been
+  // resolved (so we never overwrite a real draft with blank initial state
+  // while that confirm dialog is still waiting on the organizer).
+  useEffect(() => {
+    if (!restoreCheckedRef.current) return;
+    const timeout = setTimeout(() => {
+      const draft: EventDraft = {
+        savedAt: Date.now(),
+        eventType,
+        title,
+        description,
+        category,
+        startDate,
+        endDate,
+        coverImage,
+        isOnline,
+        onlineLink,
+        venueName,
+        address,
+        lat,
+        lng,
+        city,
+        state,
+        country,
+        countryIso,
+        stateIso,
+        tiers,
+        multiDayCheckIn,
+        applicationRequired,
+        questions,
+        step,
+      };
+      // Don't bother persisting a totally untouched form
+      if (!title.trim() && !description.trim() && venueName.trim() === "" && address.trim() === "") {
+        return;
+      }
+      localStorage.setItem(DRAFT_KEY, JSON.stringify(draft));
+    }, 800);
+    return () => clearTimeout(timeout);
+  }, [
+    eventType, title, description, category, startDate, endDate, coverImage,
+    isOnline, onlineLink, venueName, address, lat, lng, city, state, country,
+    countryIso, stateIso, tiers, multiDayCheckIn, applicationRequired, questions, step,
+  ]);
+
   const step1Valid =
     title.trim().length > 0 &&
     description.trim().length >= 20 &&
@@ -286,11 +439,12 @@ function CreateEventPage() {
         };
       }
 
-      const created = await apiFetch<{ event: { _id: string } }>(
+      const created = await apiFetch<{ event: { _id: string }}>(
         "/api/events",
         { method: "POST", body: JSON.stringify(body) },
       );
       const eventId = created.event._id;
+      localStorage.removeItem(DRAFT_KEY);
 
       if (eventType === "paid") {
         for (const t of tiers) {
@@ -338,8 +492,9 @@ function CreateEventPage() {
     }
   }
 
-  return (
+    return (
     <div className="mx-auto flex max-w-2xl flex-col gap-6">
+      {ConfirmDialog}
       <div>
         <h1 className="font-display text-3xl text-ink sm:text-4xl">
           Create Event
