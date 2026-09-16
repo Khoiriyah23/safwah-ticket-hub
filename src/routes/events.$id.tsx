@@ -105,9 +105,9 @@ function EventDetail() {
   const [rsvpFull, setRsvpFull] = useState(false);
 
  // Application-gate state — only relevant when event.applicationRequired
-const [applicationStatus, setApplicationStatus] = useState<
-  "unknown" | "none" | "pending" | "approved" | "rejected"
->("unknown");
+  const [applicationStatus, setApplicationStatus] = useState<
+    "unknown" | "none" | "pending" | "approved" | "rejected" | "loggedOut"
+  >("unknown");
 
 const [applicationAnswers, setApplicationAnswers] = useState<
   Record<string, string>
@@ -144,8 +144,15 @@ const [applyError, setApplyError] = useState<string | null>(null);
   }, [id]);
 
   useEffect(() => {
-    if (!event?.applicationRequired || !isAuthenticated) {
+    if (!event?.applicationRequired) {
       setApplicationStatus("none");
+      return;
+    }
+    if (!isAuthenticated) {
+      // We can't know their real status until they log in — someone who
+      // already applied and was approved should be sent to log in, not
+      // shown the application form again from scratch.
+      setApplicationStatus("loggedOut");
       return;
     }
     let cancelled = false;
@@ -607,6 +614,7 @@ const [applyError, setApplyError] = useState<string | null>(null);
                   onSubmit={onSubmitApplication}
                   busy={applyBusy}
                   errorMsg={applyError}
+                  redirectPath={redirectPath}
                 />
               ) : isPaid ? (
                 <PaidPanel
@@ -651,6 +659,7 @@ const [applyError, setApplyError] = useState<string | null>(null);
                 onSubmit={onSubmitApplication}
                 busy={applyBusy}
                 errorMsg={applyError}
+                redirectPath={redirectPath}
               />
             ) : isPaid ? (
               <PaidPanel
@@ -996,16 +1005,36 @@ function ApplicationPanel({
   onSubmit,
   busy,
   errorMsg,
+  redirectPath,
 }: {
   title: string;
   questions: ApplicationQuestion[];
-  status: "pending" | "approved" | "rejected" | "none";
+  status: "pending" | "approved" | "rejected" | "none" | "loggedOut";
   answers: Record<string, string>;
   onAnswerChange: (questionId: string, value: string) => void;
   onSubmit: () => void;
   busy: boolean;
   errorMsg: string | null;
+  redirectPath: string;
 }) {
+  if (status === "loggedOut") {
+    return (
+      <div className="rounded-2xl border border-border-warm bg-surface p-6 text-center shadow-sm">
+        <h3 className="font-display text-2xl text-ink">Log In to Continue</h3>
+        <p className="mt-2 text-sm text-muted-ink">
+          This event requires an application. Log in to apply, or to check your application status if you've already applied.
+        </p>
+        <Link
+          to="/login"
+          search={{ redirect: redirectPath } as never}
+          className="mt-6 inline-block w-full"
+        >
+          <Button className="h-12 w-full text-base">Log In</Button>
+        </Link>
+      </div>
+    );
+  }
+
   if (status === "pending") {
     return (
       <div className="rounded-2xl border border-border-warm bg-surface p-6 text-center shadow-sm">
