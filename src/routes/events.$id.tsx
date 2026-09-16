@@ -27,6 +27,8 @@ import {
   naira,
   type ApiEvent,
   type ApiTier,
+  type ApiEventApplication,
+  type ApplicationQuestion,
   type EventDetailResponse,
 } from "@/lib/api";
 
@@ -102,6 +104,18 @@ function EventDetail() {
   const [rsvpAlready, setRsvpAlready] = useState(false);
   const [rsvpFull, setRsvpFull] = useState(false);
 
+ // Application-gate state — only relevant when event.applicationRequired
+const [applicationStatus, setApplicationStatus] = useState<
+  "unknown" | "none" | "pending" | "approved" | "rejected"
+>("unknown");
+
+const [applicationAnswers, setApplicationAnswers] = useState<
+  Record<string, string>
+>({});
+
+const [applyBusy, setApplyBusy] = useState(false);
+
+const [applyError, setApplyError] = useState<string | null>(null);
   useEffect(() => {
     let cancelled = false;
     setLoading(true);
@@ -128,6 +142,27 @@ function EventDetail() {
       cancelled = true;
     };
   }, [id]);
+
+  useEffect(() => {
+    if (!event?.applicationRequired || !isAuthenticated) {
+      setApplicationStatus("none");
+      return;
+    }
+    let cancelled = false;
+    apiFetch<{ success: boolean; application: ApiEventApplication | null }>(
+      `/api/events/${event._id}/my-application`,
+    )
+      .then((d) => {
+        if (cancelled) return;
+        setApplicationStatus(d.application ? d.application.status : "none");
+      })
+      .catch(() => {
+        if (!cancelled) setApplicationStatus("none");
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [event, isAuthenticated]);
 
   const redirectPath = `/events/${id}`;
 
@@ -229,6 +264,31 @@ function EventDetail() {
     }
   };
 
+  const onSubmitApplication = async () => {
+    if (!isAuthenticated) {
+      navigate({ to: "/login", search: { redirect: redirectPath } as never });
+      return;
+    }
+    if (!event) return;
+    setApplyBusy(true);
+    setApplyError(null);
+    try {
+      const answers = (event.applicationForm?.questions ?? []).map((q) => ({
+        questionId: q.id,
+        value: applicationAnswers[q.id] ?? "",
+      }));
+      await apiFetch(`/api/events/${event._id}/apply`, {
+        method: "POST",
+        body: JSON.stringify({ answers }),
+      });
+      setApplicationStatus("pending");
+    } catch (err) {
+      const msg = String((err as { message?: string })?.message ?? "");
+      setApplyError(msg || "Something went wrong. Please try again.");
+    } finally {
+      setApplyBusy(false);
+    }
+  };
 
     const selections = useMemo(() => {
     return tiers
@@ -537,7 +597,18 @@ function EventDetail() {
 
           <aside className="hidden lg:block">
             <div className="sticky top-24">
-              {isPaid ? (
+              {event.applicationRequired && applicationStatus !== "approved" && applicationStatus !== "unknown" ? (
+                <ApplicationPanel
+                  title={event.title}
+                  questions={event.applicationForm?.questions ?? []}
+                  status={applicationStatus}
+                  answers={applicationAnswers}
+                  onAnswerChange={(qId, val) => setApplicationAnswers((prev) => ({ ...prev, [qId]: val }))}
+                  onSubmit={onSubmitApplication}
+                  busy={applyBusy}
+                  errorMsg={applyError}
+                />
+              ) : isPaid ? (
                 <PaidPanel
                   title={event.title}
                   selections={selections}
@@ -570,7 +641,18 @@ function EventDetail() {
           </aside>
 
           <div className="lg:hidden">
-            {isPaid ? (
+            {event.applicationRequired && applicationStatus !== "approved" && applicationStatus !== "unknown" ? (
+              <ApplicationPanel
+                title={event.title}
+                questions={event.applicationForm?.questions ?? []}
+                status={applicationStatus}
+                answers={applicationAnswers}
+                onAnswerChange={(qId, val) => setApplicationAnswers((prev) => ({ ...prev, [qId]: val }))}
+                onSubmit={onSubmitApplication}
+                busy={applyBusy}
+                errorMsg={applyError}
+              />
+            ) : isPaid ? (
               <PaidPanel
                 title={event.title}
                 selections={selections}
@@ -604,6 +686,7 @@ function EventDetail() {
       </div>
 
 
+      {!(event.applicationRequired && applicationStatus !== "approved" && applicationStatus !== "unknown") && (
       <div className="sticky bottom-0 z-40 border-t border-[--hairline] bg-surface/95 backdrop-blur px-4 py-3 shadow-lg lg:hidden">
         {isPaid ? (
           <div className="flex items-center gap-3">
@@ -637,6 +720,7 @@ function EventDetail() {
           </div>
         )}
       </div>
+      )}
     </div>
   );
 }
@@ -902,6 +986,118 @@ function InvitationPanel({
   );
 }
 
+
+function ApplicationPanel({
+  title,
+  questions,
+  status,
+  answers,
+  onAnswerChange,
+  onSubmit,
+  busy,
+  errorMsg,
+}: {
+  title: string;
+  questions: ApplicationQuestion[];
+  status: "pending" | "approved" | "rejected" | "none";
+  answers: Record<string, string>;
+  onAnswerChange: (questionId: string, value: string) => void;
+  onSubmit: () => void;
+  busy: boolean;
+  errorMsg: string | null;
+}) {
+  if (status === "pending") {
+    return (
+      <div className="rounded-2xl border border-border-warm bg-surface p-6 text-center shadow-sm">
+        <Loader2 className="mx-auto h-10 w-10 text-muted-ink" strokeWidth={1.5} />
+        <h3 className="mt-4 font-display text-2xl text-ink">Application submitted</h3>
+        <p className="mt-2 text-sm text-muted-ink">
+          The organizer is reviewing applications. You'll get an email once a decision is made.
+        </p>
+      </div>
+    );
+  }
+
+  if (status === "rejected") {
+    return (
+      <div className="rounded-2xl border border-border-warm bg-surface p-6 text-center shadow-sm">
+        <AlertTriangle className="mx-auto h-10 w-10 text-muted-ink" strokeWidth={1.5} />
+        <h3 className="mt-4 font-display text-2xl text-ink">Application not approved</h3>
+        <p className="mt-2 text-sm text-muted-ink">
+          You weren't selected for this event.
+        </p>
+      </div>
+    );
+  }
+
+  return (
+    <div className="rounded-2xl border border-border-warm bg-surface p-6 shadow-sm">
+      <h3 className="font-display text-2xl text-ink">Apply to Attend</h3>
+      <p className="mt-1 text-sm text-muted-ink">{title}</p>
+      <p className="mt-2 text-xs text-muted-ink">
+        This event requires an application. The organizer will review your answers before you can get a ticket.
+      </p>
+
+      <div className="mt-5 flex flex-col gap-4 border-t border-border-warm pt-5">
+        {questions.map((q) => (
+          <div key={q.id}>
+            <label className="text-sm font-medium text-ink">
+              {q.label}
+              {q.required && <span className="text-ember"> *</span>}
+            </label>
+            {q.type === "textarea" ? (
+              <textarea
+                rows={3}
+                value={answers[q.id] ?? ""}
+                onChange={(e) => onAnswerChange(q.id, e.target.value)}
+                className="mt-1 w-full rounded-lg border border-border-warm bg-paper px-3 py-2 text-sm text-ink"
+              />
+            ) : q.type === "select" || q.type === "multiselect" ? (
+              <select
+                value={answers[q.id] ?? ""}
+                onChange={(e) => onAnswerChange(q.id, e.target.value)}
+                className="mt-1 w-full rounded-lg border border-border-warm bg-paper px-3 py-2 text-sm text-ink"
+              >
+                <option value="">Select…</option>
+                {(q.options ?? []).map((opt) => (
+                  <option key={opt} value={opt}>{opt}</option>
+                ))}
+              </select>
+            ) : (
+              <input
+                type={q.type === "number" ? "number" : "text"}
+                value={answers[q.id] ?? ""}
+                onChange={(e) => onAnswerChange(q.id, e.target.value)}
+                className="mt-1 w-full rounded-lg border border-border-warm bg-paper px-3 py-2 text-sm text-ink"
+              />
+            )}
+          </div>
+        ))}
+      </div>
+
+      <Button
+        onClick={onSubmit}
+        disabled={busy}
+        className="mt-6 h-12 w-full text-base"
+      >
+        {busy ? (
+          <>
+            <Loader2 className="h-4 w-4 animate-spin" />
+            Submitting...
+          </>
+        ) : (
+          "Submit Application"
+        )}
+      </Button>
+
+      {errorMsg && (
+        <p className="mt-3 rounded-lg border border-ember/40 bg-ember/5 px-3 py-2 text-center text-xs text-ember">
+          {errorMsg}
+        </p>
+      )}
+    </div>
+  );
+}
 
 function Row({ label, value }: { label: string; value: string }) {
   return (

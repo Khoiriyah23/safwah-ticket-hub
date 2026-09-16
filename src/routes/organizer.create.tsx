@@ -34,6 +34,14 @@ type Tier = {
   groupDiscounts: Record<3 | 5 | 7 | 10, GroupDiscount>;
 };
 const GROUP_SIZES = [3, 5, 7, 10] as const;
+
+type ApplicationQuestionDraft = {
+  id: string;
+  label: string;
+  type: "text" | "textarea" | "select" | "multiselect" | "number";
+  required: boolean;
+  options: string; // comma-separated, only used for select/multiselect
+};
 function emptyGroupDiscounts(): Tier["groupDiscounts"] {
   return {
     3: { enabled: false, discount: "" },
@@ -135,6 +143,26 @@ function CreateEventPage() {
   const [tiers, setTiers] = useState<Tier[]>([
     { name: "", description: "", price: "", qty: "", salesStartDate: "", salesEndDate: "", groupDiscounts: emptyGroupDiscounts() },
   ]);
+
+  // Application gating (optional) — attendees apply and must be approved
+  // by the organizer before they can claim/buy a ticket.
+  const [applicationRequired, setApplicationRequired] = useState(false);
+  const [questions, setQuestions] = useState<ApplicationQuestionDraft[]>([]);
+
+  function addQuestion() {
+    setQuestions((prev) => [
+      ...prev,
+      { id: crypto.randomUUID(), label: "", type: "text", required: true, options: "" },
+    ]);
+  }
+
+  function updateQuestion(id: string, patch: Partial<ApplicationQuestionDraft>) {
+    setQuestions((prev) => prev.map((q) => (q.id === id ? { ...q, ...patch } : q)));
+  }
+
+  function removeQuestion(id: string) {
+    setQuestions((prev) => prev.filter((q) => q.id !== id));
+  }
   const step1Valid =
     title.trim().length > 0 &&
     description.trim().length >= 20 &&
@@ -215,6 +243,23 @@ function CreateEventPage() {
       };
       if (coverImage) {
         body.coverImage = coverImage;
+      }
+      if (applicationRequired) {
+        body.applicationRequired = true;
+        body.applicationForm = {
+          questions: questions
+            .filter((q) => q.label.trim())
+            .map((q) => ({
+              id: q.id,
+              label: q.label.trim(),
+              type: q.type,
+              required: q.required,
+              options:
+                q.type === "select" || q.type === "multiselect"
+                  ? q.options.split(",").map((o) => o.trim()).filter(Boolean)
+                  : undefined,
+            })),
+        };
       }
       if (isOnline) {
         body.onlineLink = onlineLink;
@@ -363,6 +408,74 @@ function CreateEventPage() {
                 <DateTimeField value={endDate} onChange={setEndDate} />
               </Field>
             </div>
+
+            <div className="flex items-center justify-between rounded-lg border border-border-warm p-3">
+              <div>
+                <p className="text-sm font-medium text-ink">Require an application</p>
+                <p className="text-xs text-muted-ink">
+                  Attendees apply first — you approve or reject before they can claim/buy a ticket
+                </p>
+              </div>
+              <Switch checked={applicationRequired} onCheckedChange={setApplicationRequired} />
+            </div>
+
+            {applicationRequired && (
+              <div className="flex flex-col gap-3 rounded-xl border border-border-warm p-4">
+                <Label>Application Questions</Label>
+                {questions.map((q) => (
+                  <div key={q.id} className="relative flex flex-col gap-2 rounded-lg border border-border-warm p-3">
+                    <button
+                      type="button"
+                      aria-label="Remove question"
+                      onClick={() => removeQuestion(q.id)}
+                      className="absolute right-2 top-2 text-muted-ink hover:text-brand-purple"
+                    >
+                      <X className="h-4 w-4" />
+                    </button>
+                    <Input
+                      placeholder="Question (e.g. Why do you want to join?)"
+                      value={q.label}
+                      onChange={(e) => updateQuestion(q.id, { label: e.target.value })}
+                    />
+                    <div className="grid gap-2 sm:grid-cols-2">
+                      <Select
+                        value={q.type}
+                        onValueChange={(v) => updateQuestion(q.id, { type: v as ApplicationQuestionDraft["type"] })}
+                      >
+                        <SelectTrigger>
+                          <SelectValue />
+                        </SelectTrigger>
+                        <SelectContent>
+                          <SelectItem value="text">Short answer</SelectItem>
+                          <SelectItem value="textarea">Long answer</SelectItem>
+                          <SelectItem value="number">Number</SelectItem>
+                          <SelectItem value="select">Single choice</SelectItem>
+                          <SelectItem value="multiselect">Multiple choice</SelectItem>
+                        </SelectContent>
+                      </Select>
+                      <label className="flex items-center gap-2 text-sm text-ink">
+                        <input
+                          type="checkbox"
+                          checked={q.required}
+                          onChange={(e) => updateQuestion(q.id, { required: e.target.checked })}
+                        />
+                        Required
+                      </label>
+                    </div>
+                    {(q.type === "select" || q.type === "multiselect") && (
+                      <Input
+                        placeholder="Options, comma-separated (e.g. Beginner, Intermediate, Advanced)"
+                        value={q.options}
+                        onChange={(e) => updateQuestion(q.id, { options: e.target.value })}
+                      />
+                    )}
+                  </div>
+                ))}
+                <Button type="button" variant="outline" onClick={addQuestion} className="gap-2">
+                  <Plus className="h-4 w-4" /> Add Question
+                </Button>
+              </div>
+            )}
 
             <div className="flex justify-end">
               <Button onClick={handleStep1Next}>

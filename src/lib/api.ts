@@ -54,6 +54,23 @@ export type EventInvitation = {
   bufferCapacity?: number;
 };
 
+export type ApplicationQuestion = {
+  id: string;
+  label: string;
+  type: "text" | "textarea" | "select" | "multiselect" | "number";
+  required: boolean;
+  options?: string[];
+};
+
+export type ApiEventApplication = {
+  _id: string;
+  status: "pending" | "approved" | "rejected";
+  answers: { questionId: string; value: string }[];
+  applicant?: { _id: string; fullName?: string; email?: string };
+  createdAt?: string;
+  reviewedAt?: string;
+};
+
 export type ApiEvent = {
   _id: string;
   id?: string;
@@ -65,6 +82,8 @@ export type ApiEvent = {
   startDate?: string;
   endDate?: string;
   eventType: "paid" | "invitation";
+  applicationRequired?: boolean;
+  applicationForm?: { questions: ApplicationQuestion[] };
   venue?: EventVenue;
   invitation?: EventInvitation;
   organizer?: string | { _id: string; fullName?: string; name?: string };
@@ -208,6 +227,7 @@ export type OrganizerEvent = {
   stats?: OrganizerEventStats;
   coverImage?: string | null;
   invitation?: EventInvitation;
+  applicationRequired?: boolean;
 };
 
 export type OrganizerEventsResponse = {
