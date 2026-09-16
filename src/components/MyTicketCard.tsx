@@ -9,8 +9,9 @@ export function MyTicketCard({ ticket }: { ticket: ApiTicket }) {
   const priceNaira = Math.round((tier?.price ?? 0) / 100);
 
   return (
-    <article className="ticket-shine flex overflow-hidden rounded-2xl bg-surface shadow-sm transition-shadow hover:shadow-md">      {/* Left image */}
-      <div className="relative w-[30%] shrink-0 bg-muted">
+    <article className="ticket-shine flex h-36 overflow-hidden rounded-2xl bg-surface shadow-sm transition-shadow hover:shadow-md">
+      {/* Left image */}
+      <div className="relative h-full w-[30%] shrink-0 bg-muted">
         {ev.coverImage ? (
           <img src={ev.coverImage} alt={ev.title} className="h-full w-full object-cover" />
         ) : (
