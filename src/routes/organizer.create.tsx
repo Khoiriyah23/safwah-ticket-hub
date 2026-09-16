@@ -144,6 +144,10 @@ function CreateEventPage() {
     { name: "", description: "", price: "", qty: "", salesStartDate: "", salesEndDate: "", groupDiscounts: emptyGroupDiscounts() },
   ]);
 
+  // Multi-day check-in (optional) — the same ticket can be scanned once
+  // per day across the event's date range, instead of once ever.
+  const [multiDayCheckIn, setMultiDayCheckIn] = useState(false);
+
   // Application gating (optional) — attendees apply and must be approved
   // by the organizer before they can claim/buy a ticket.
   const [applicationRequired, setApplicationRequired] = useState(false);
@@ -243,6 +247,9 @@ function CreateEventPage() {
       };
       if (coverImage) {
         body.coverImage = coverImage;
+      }
+      if (multiDayCheckIn) {
+        body.checkInMode = "multi-day";
       }
       if (applicationRequired) {
         body.applicationRequired = true;
@@ -407,6 +414,16 @@ function CreateEventPage() {
               <Field label="End Date & Time">
                 <DateTimeField value={endDate} onChange={setEndDate} />
               </Field>
+            </div>
+
+            <div className="flex items-center justify-between rounded-lg border border-border-warm p-3">
+              <div>
+                <p className="text-sm font-medium text-ink">Multi-day check-in</p>
+                <p className="text-xs text-muted-ink">
+                  For programs running across several days — each attendee can check in once per day, instead of once in total
+                </p>
+              </div>
+              <Switch checked={multiDayCheckIn} onCheckedChange={setMultiDayCheckIn} />
             </div>
 
             <div className="flex items-center justify-between rounded-lg border border-border-warm p-3">

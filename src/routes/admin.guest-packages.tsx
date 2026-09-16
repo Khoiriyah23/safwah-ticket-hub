@@ -21,15 +21,19 @@ export const Route = createFileRoute("/admin/guest-packages")({
   component: AdminGuestPackagesPage,
 });
 
+type PackageType = "standard" | "application";
+
 type GuestPackage = {
   _id: string;
   guests: number;
   priceKobo: number;
   isActive: boolean;
+  type: PackageType;
 };
 
 function AdminGuestPackagesPage() {
   const [packages, setPackages] = useState<GuestPackage[]>([]);
+  const [activeTab, setActiveTab] = useState<PackageType>("standard");
   const [loading, setLoading] = useState(true);
   const [dialogOpen, setDialogOpen] = useState(false);
   const [editing, setEditing] = useState<GuestPackage | null>(null);
@@ -56,6 +60,8 @@ function AdminGuestPackagesPage() {
     setPriceNaira("");
     setDialogOpen(true);
   }
+
+  const visiblePackages = packages.filter((p) => (p.type ?? "standard") === activeTab);
 
   function openEdit(pkg: GuestPackage) {
     setEditing(pkg);
@@ -88,7 +94,11 @@ function AdminGuestPackagesPage() {
       } else {
         await apiFetch("/api/admin/guest-packages", {
           method: "POST",
-          body: JSON.stringify({ guests: guestsNum, priceKobo: Math.round(priceNum * 100) }),
+          body: JSON.stringify({
+            guests: guestsNum,
+            priceKobo: Math.round(priceNum * 100),
+            type: activeTab,
+          }),
         });
         toast.success("Package created.");
       }
@@ -142,22 +152,47 @@ function AdminGuestPackagesPage() {
             Pricing tiers organizers see when buying guest capacity for invitation events.
           </p>
         </div>
-        <Button onClick={openCreate} className="gap-2">
+                <Button onClick={openCreate} className="gap-2">
           <Plus className="h-4 w-4" /> Add package
         </Button>
       </div>
 
+      <div className="flex gap-2">
+        <button
+          type="button"
+          onClick={() => setActiveTab("standard")}
+          className={`rounded-full border px-3 py-1.5 text-xs font-medium transition-colors ${
+            activeTab === "standard"
+              ? "border-ink bg-ink text-paper"
+              : "border-border-warm text-ink hover:border-ink"
+          }`}
+        >
+          Standard
+        </button>
+        <button
+          type="button"
+          onClick={() => setActiveTab("application")}
+          className={`rounded-full border px-3 py-1.5 text-xs font-medium transition-colors ${
+            activeTab === "application"
+              ? "border-ink bg-ink text-paper"
+              : "border-border-warm text-ink hover:border-ink"
+          }`}
+        >
+          Application-Gated
+        </button>
+      </div>
+
       {loading ? (
         <div className="flex justify-center py-16">
-          <Loader2 className="h-6 w-6 animate-spin text-muted-ink" />
+          <Loader2 className="h-6 w-6 animate-spintext-muted-ink" />
         </div>
-      ) : packages.length === 0 ? (
+      ) : visiblePackages.length === 0 ? (
         <div className="rounded-2xl border border-border-warm bg-surface p-10 text-center text-sm text-muted-ink">
-          No packages yet. Add one to let organizers buy invitation-event capacity.
+          No {activeTab === "application" ? "application-gated" : "standard"} packages yet.
         </div>
       ) : (
         <div className="flex flex-col gap-3">
-          {packages.map((pkg) => (
+          {visiblePackages.map((pkg) => (
             <div
               key={pkg._id}
               className="flex items-center justify-between rounded-xl border border-border-warm bg-surface p-4"
