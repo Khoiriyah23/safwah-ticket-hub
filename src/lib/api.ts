@@ -228,6 +228,7 @@ export type OrganizerEvent = {
   coverImage?: string | null;
   invitation?: EventInvitation;
   applicationRequired?: boolean;
+  checkInMode?: "single" | "multi-day";
 };
 
 export type OrganizerEventsResponse = {

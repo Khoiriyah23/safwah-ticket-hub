@@ -263,6 +263,21 @@ className="relative aspect-video w-full bg-muted block"      >
               </Link>
             </Button>
           )}
+        {event.checkInMode === "multi-day" && (
+            <Button
+              asChild
+              variant="outline"
+              size="sm"
+              className="hover:border-brand-purple hover:bg-brand-purple/10 hover:text-brand-purple"
+            >
+              <Link
+                to="/organizer/events/$id/attendance"
+                params={{ id: event._id }}
+              >
+                Attendance
+              </Link>
+            </Button>
+          )}
         {!isPublished && !isPaid && (event.invitation?.totalCapacity ?? 0) <= 0 && (
             <Button asChild variant="outline" size="sm">
               <Link
