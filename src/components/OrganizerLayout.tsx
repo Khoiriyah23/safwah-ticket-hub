@@ -190,7 +190,7 @@ export function OrganizerLayout({ children }: { children: ReactNode }) {
           <OrganizerFoot />
         </aside>
 
-<div className="min-w-0 flex-1 px-4 py-4 md:h-[calc(100vh-6rem)] md:overflow-y-auto md:px-0 md:py-0">
+<div id="organizer-content-scroll" className="min-w-0 flex-1 px-4 py-4 md:h-[calc(100vh-6rem)] md:overflow-y-auto md:px-0 md:py-0">
           <ProfileSetupBanner />
           {children}
         </div>
