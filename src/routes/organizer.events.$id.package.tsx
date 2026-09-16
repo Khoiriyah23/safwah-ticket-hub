@@ -46,14 +46,15 @@ function PackagePage() {
     let cancelled = false;
     setLoading(true);
     setError(false);
-    Promise.all([
-      apiFetch<{ event: ApiEvent }>(`/api/events/${id}`),
-      apiFetch<PackagesResponse>(`/api/invitations/packages`),
-    ])
-      .then(([eventRes, pkgRes]) => {
+    apiFetch<{ event: ApiEvent }>(`/api/events/${id}`)
+      .then((eventRes) => {
         if (cancelled) return;
-        setEvent(eventRes.event);
-        setPackages(pkgRes.packages);
+        const type = eventRes.event.applicationRequired ? "application" : "standard";
+        return apiFetch<PackagesResponse>(`/api/invitations/packages?type=${type}`).then((pkgRes) => {
+          if (cancelled) return;
+          setEvent(eventRes.event);
+          setPackages(pkgRes.packages);
+        });
       })
       .catch(() => {
         if (!cancelled) setError(true);
@@ -117,6 +118,11 @@ function PackagePage() {
           {(event.invitation?.totalCapacity ?? 0) > 0 && (
             <> — current capacity: {event.invitation?.totalCapacity} guests</>
           )}
+        </p>
+      )}
+      {event?.applicationRequired && (
+        <p className="rounded-lg border border-border-warm bg-paper px-3 py-2 text-xs text-muted-ink">
+          This event requires an application, so pricing here reflects the additional applicant review.
         </p>
       )}
 
