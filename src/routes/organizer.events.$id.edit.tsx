@@ -1,6 +1,6 @@
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
-import { ArrowLeft, Loader2 } from "lucide-react";
+import { ArrowLeft, Loader2, Plus, X } from "lucide-react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -15,7 +15,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-import { apiFetch, type ApiEvent, type ApiTier } from "@/lib/api";
+import { apiFetch, type ApiEvent, type ApiTier, type ApplicationQuestion } from "@/lib/api";
 // import { Country } from "country-state-city";
 import { ImageUpload } from "@/components/ImageUpload";
 import { AddressAutocomplete } from "@/components/AddressAutocomplete";
@@ -38,6 +38,14 @@ const CATEGORIES = [
 
 const DEFAULT_LAT = 6.5244; // Lagos — used until a real location is set
 const DEFAULT_LNG = 3.3792;
+
+type ApplicationQuestionDraft = {
+  id: string;
+  label: string;
+  type: "text" | "textarea" | "select" | "multiselect" | "number";
+  required: boolean;
+  options: string; // comma-separated, only used for select/multiselect
+};
 
 function EditEventPage() {
   const { id } = Route.useParams();
@@ -89,6 +97,27 @@ function EditEventPage() {
   const [tiers, setTiers] = useState<ApiTier[]>([]);
   const [tierDates, setTierDates] = useState<Record<string, { start: string; end: string }>>({});
   const [tierSaving, setTierSaving] = useState<Record<string, boolean>>({});
+
+  // Application gating — existing question IDs are preserved on load so
+  // edits to a label/type don't orphan answers already submitted against
+  // that question; only genuinely NEW questions get a fresh id.
+  const [applicationRequired, setApplicationRequired] = useState(false);
+  const [questions, setQuestions] = useState<ApplicationQuestionDraft[]>([]);
+
+  function addQuestion() {
+    setQuestions((prev) => [
+      ...prev,
+      { id: crypto.randomUUID(), label: "", type: "text", required: true, options: "" },
+    ]);
+  }
+
+  function updateQuestion(id: string, patch: Partial<ApplicationQuestionDraft>) {
+    setQuestions((prev) => prev.map((q) => (q.id === id ? { ...q, ...patch } : q)));
+  }
+
+  function removeQuestion(id: string) {
+    setQuestions((prev) => prev.filter((q) => q.id !== id));
+  }
   useEffect(() => {
     let cancelled = false;
     setLoading(true);
@@ -129,6 +158,16 @@ function EditEventPage() {
         setState(ev.venue?.state ?? "");
         setCountry(ev.venue?.country ?? "Nigeria");
         setCoverImage(ev.coverImage ?? "");
+        setApplicationRequired(!!ev.applicationRequired);
+        setQuestions(
+          (ev.applicationForm?.questions ?? []).map((q) => ({
+            id: q.id,
+            label: q.label,
+            type: q.type,
+            required: q.required,
+            options: (q.options ?? []).join(", "),
+          })),
+        );
       })
       .catch(() => {
         if (!cancelled) setError(true);
@@ -171,6 +210,25 @@ function EditEventPage() {
         endDate: new Date(endDate).toISOString(),
         isOnline,
       };
+      if (applicationRequired) {
+        body.applicationRequired = true;
+        body.applicationForm = {
+          questions: questions
+            .filter((q) => q.label.trim())
+            .map((q) => ({
+              id: q.id,
+              label: q.label.trim(),
+              type: q.type,
+              required: q.required,
+              options:
+                q.type === "select" || q.type === "multiselect"
+                  ? q.options.split(",").map((o) => o.trim()).filter(Boolean)
+                  : undefined,
+            })),
+        };
+      } else {
+        body.applicationRequired = false;
+      }
       if (isOnline) {
         body.onlineLink = onlineLink;
       } else {
@@ -385,6 +443,74 @@ function EditEventPage() {
                 />
               </Field>
             </>
+          )}
+
+          <div className="flex items-center justify-between rounded-lg border border-border-warm p-3">
+            <div>
+              <p className="text-sm font-medium text-ink">Require an application</p>
+              <p className="text-xs text-muted-ink">
+                Attendees apply first — you approve or reject before they can claim/buy a ticket
+              </p>
+            </div>
+            <Switch checked={applicationRequired} onCheckedChange={setApplicationRequired} />
+          </div>
+
+          {applicationRequired && (
+            <div className="flex flex-col gap-3 rounded-xl border border-border-warm p-4">
+              <Label>Application Questions</Label>
+              {questions.map((q) => (
+                <div key={q.id} className="relative flex flex-col gap-2 rounded-lg border border-border-warm p-3">
+                  <button
+                    type="button"
+                    aria-label="Remove question"
+                    onClick={() => removeQuestion(q.id)}
+                    className="absolute right-2 top-2 text-muted-ink hover:text-brand-purple"
+                  >
+                    <X className="h-4 w-4" />
+                  </button>
+                  <Input
+                    placeholder="Question (e.g. Why do you want to join?)"
+                    value={q.label}
+                    onChange={(e) => updateQuestion(q.id, { label: e.target.value })}
+                  />
+                  <div className="grid gap-2 sm:grid-cols-2">
+                    <Select
+                      value={q.type}
+                      onValueChange={(v) => updateQuestion(q.id, { type: v as ApplicationQuestionDraft["type"] })}
+                    >
+                      <SelectTrigger>
+                        <SelectValue />
+                      </SelectTrigger>
+                      <SelectContent>
+                        <SelectItem value="text">Short answer</SelectItem>
+                        <SelectItem value="textarea">Long answer</SelectItem>
+                        <SelectItem value="number">Number</SelectItem>
+                        <SelectItem value="select">Single choice</SelectItem>
+                        <SelectItem value="multiselect">Multiple choice</SelectItem>
+                      </SelectContent>
+                    </Select>
+                    <label className="flex items-center gap-2 text-sm text-ink">
+                      <input
+                        type="checkbox"
+                        checked={q.required}
+                        onChange={(e) => updateQuestion(q.id, { required: e.target.checked })}
+                      />
+                      Required
+                    </label>
+                  </div>
+                  {(q.type === "select" || q.type === "multiselect") && (
+                    <Input
+                      placeholder="Options, comma-separated (e.g. Beginner, Intermediate, Advanced)"
+                      value={q.options}
+                      onChange={(e) => updateQuestion(q.id, { options: e.target.value })}
+                    />
+                  )}
+                </div>
+              ))}
+              <Button type="button" variant="outline" onClick={addQuestion} className="gap-2">
+                <Plus className="h-4 w-4" /> Add Question
+              </Button>
+            </div>
           )}
 
           {submitError && <p className="text-sm text-ember">{submitError}</p>}
