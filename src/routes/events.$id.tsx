@@ -421,24 +421,24 @@ const [applyError, setApplyError] = useState<string | null>(null);
                   Share
                 </button>
               </div>
-              <div className="mt-5 grid gap-2 font-mono text-xs uppercase tracking-wider text-muted-ink sm:grid-cols-2">
-                <div className="flex items-center gap-2">
+                           <div className="mt-5 grid min-w-0 gap-2 font-mono text-xs uppercase tracking-wider text-muted-ink sm:grid-cols-2">
+                <div className="flex min-w-0 items-center gap-2">
                   <Calendar className="h-4 w-4 shrink-0" />
-                  <span>{formatEventDate(event.startDate)}</span>
+                  <span className="truncate">{formatEventDate(event.startDate)}</span>
                 </div>
-                <div className="flex items-center gap-2">
+                <div className="flex min-w-0 items-center gap-2">
                   <MapPin className="h-4 w-4 shrink-0" />
                   <span className="truncate">
                     {[venueName, cityLine].filter(Boolean).join(", ")}
                   </span>
                 </div>
-                <div className="flex items-center gap-2">
+                <div className="flex min-w-0 items-center gap-2">
                   <Tag className="h-4 w-4 shrink-0" />
-                  <span>{categoryLabel}</span>
+                  <span className="truncate">{categoryLabel}</span>
                 </div>
-                <div className="flex items-center gap-2">
+                <div className="flex min-w-0 items-center gap-2">
                   <User className="h-4 w-4 shrink-0" />
-                  <span>{organizerName(event)}</span>
+                  <span className="truncate">{organizerName(event)}</span>
                 </div>
               </div>
             </div>
