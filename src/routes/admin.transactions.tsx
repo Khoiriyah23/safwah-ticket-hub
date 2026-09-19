@@ -14,6 +14,7 @@ export const Route = createFileRoute("/admin/transactions")({
 
 type Transaction = {
   _id: string;
+  type: "ticket" | "package";
   event: { title: string; organizer: { fullName: string; email: string } } | null;
   buyer: { fullName: string; email: string } | null;
   subtotal: number;
@@ -139,8 +140,8 @@ function AdminTransactionsPage() {
           <table className="w-full text-sm">
             <thead>
               <tr className="bg-navy-050 text-left">
-                <th className="px-4 py-3 text-[11px] font-semibold uppercase tracking-[0.06em] text-muted-ink">Event / Organizer</th>
-                <th className="px-4 py-3 text-[11px] font-semibold uppercase tracking-[0.06em] text-muted-ink">Buyer</th>
+                <th className="px-4 py-3 text-[11px] font-semibold uppercase tracking-[0.06em] text-muted-ink">Type</th>
+                <th className="px-4 py-3 text-[11px] font-semibold uppercase tracking-[0.06em] text-muted-ink">Event / Organizer</th>                <th className="px-4 py-3 text-[11px] font-semibold uppercase tracking-[0.06em] text-muted-ink">Buyer</th>
                 <th className="px-4 py-3 text-right text-[11px] font-semibold uppercase tracking-[0.06em] text-muted-ink">Organizer Due</th>
                 <th className="px-4 py-3 text-right text-[11px] font-semibold uppercase tracking-[0.06em] text-muted-ink">Platform Fee</th>
                 <th className="px-4 py-3 text-right text-[11px] font-semibold uppercase tracking-[0.06em] text-muted-ink">Total Charged</th>
@@ -150,9 +151,19 @@ function AdminTransactionsPage() {
             </thead>
             <tbody>
               {orders.map((order) => (
-                <tr key={order._id} className="h-[52px] border-b border-[--hairline] last:border-0 hover:bg-navy-025">
+                                <tr key={order._id} className="h-[52px] border-b border-[--hairline] last:border-0 hover:bg-navy-025">
                   <td className="px-4 py-3">
-                    <p className="font-medium text-ink">{order.event?.title ?? "—"}</p>
+                    <span
+                      className={cn(
+                        "inline-block rounded-full px-2 py-0.5 text-[10px] font-medium uppercase tracking-wider",
+                        order.type === "package" ? "bg-sage/15 text-sage" : "bg-brand-purple/15 text-brand-purple",
+                      )}
+                    >
+                      {order.type === "package" ? "Invitation" : "Ticket"}
+                    </span>
+                  </td>
+                  <td className="px-4 py-3">
+                    <p className="font-mediumtext-ink">{order.event?.title ?? "—"}</p>
                     <p className="text-xs text-muted-ink">{order.event?.organizer?.fullName ?? "—"}</p>
                   </td>
                   <td className="px-4 py-3">
