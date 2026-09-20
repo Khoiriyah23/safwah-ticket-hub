@@ -27,6 +27,7 @@ function ApplicationsPage() {
   const [error, setError] = useState(false);
   const [tab, setTab] = useState<FilterTab>("pending");
   const [busyId, setBusyId] = useState<string | null>(null);
+  const [resendId, setResendId] = useState<string | null>(null);
 
   function fetchApplications() {
     setLoading(true);
@@ -67,6 +68,20 @@ function ApplicationsPage() {
       toast.error((err as { message?: string })?.message ?? "Something went wrong.");
     } finally {
       setBusyId(null);
+    }
+  }
+
+  async function resendNotification(applicationId: string) {
+    setResendId(applicationId);
+    try {
+      await apiFetch(`/api/organizers/events/${id}/applications/${applicationId}/resend-notification`, {
+        method: "POST",
+      });
+      toast.success("Notification resent");
+    } catch (err) {
+      toast.error((err as { message?: string })?.message ?? "Couldn't resend notification.");
+    } finally {
+      setResendId(null);
     }
   }
 
@@ -173,6 +188,20 @@ function ApplicationsPage() {
                   >
                     <XCircle className="h-4 w-4" />
                     Reject
+                  </Button>
+                </div>
+              )}
+              {app.status !== "pending" && (
+                <div className="mt-4 border-t border-border-warm pt-4">
+                  <Button
+                    size="sm"
+                    variant="outline"
+                    disabled={resendId === app._id}
+                    onClick={() => resendNotification(app._id)}
+                    className="gap-2"
+                  >
+                    {resendId === app._id && <Loader2 className="h-4 w-4 animate-spin" />}
+                    Resend Notification Email
                   </Button>
                 </div>
               )}
