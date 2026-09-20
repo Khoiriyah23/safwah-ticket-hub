@@ -3,7 +3,6 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { Search, SlidersHorizontal, Ticket, ChevronDown, AlertTriangle } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { Checkbox } from "@/components/ui/checkbox";
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 import { Label } from "@/components/ui/label";
 import {
@@ -114,10 +113,8 @@ function dateRange(kind: string): { start?: string; end?: string } {
 function BrowseEvents() {
   const { category: categoryParam } = Route.useSearch();
   const [eventType, setEventType] = useState<EventType>("all");
-  const [categories, setCategories] = useState<string[]>(
-    categoryParam ? [categoryParam] : [],
-  ); // values
-  const [cities, setCities] = useState<string[]>([]);
+  const [category, setCategory] = useState<string>(categoryParam ?? "all");
+  const [city, setCity] = useState<string>("all");
   const [dateFilter, setDateFilter] = useState("any");
   const [search, setSearch] = useState("");
   const [debouncedSearch, setDebouncedSearch] = useState("");
@@ -142,13 +139,11 @@ function BrowseEvents() {
   // changes while this page is already mounted.
   useEffect(() => {
     if (!categoryParam) return;
-    setCategories((prev) =>
-      prev.length === 1 && prev[0] === categoryParam ? prev : [categoryParam],
-    );
+    setCategory(categoryParam);
   }, [categoryParam]);
 
   // Reset page when filters change
-  const filterSig = `${eventType}|${categories.join(",")}|${cities.join(",")}|${dateFilter}|${debouncedSearch}`;
+  const filterSig = `${eventType}|${category}|${city}|${dateFilter}|${debouncedSearch}`;
   const firstRun = useRef(true);
   useEffect(() => {
     if (firstRun.current) {
@@ -167,8 +162,8 @@ function BrowseEvents() {
     params.set("page", String(page));
     params.set("limit", String(PAGE_SIZE));
     if (eventType !== "all") params.set("eventType", eventType);
-    if (categories.length === 1) params.set("category", categories[0]);
-    if (cities.length === 1) params.set("city", cities[0]);
+    if (category !== "all") params.set("category", category);
+    if (city !== "all") params.set("city", city);
     if (debouncedSearch) params.set("search", debouncedSearch);
     const { start, end } = dateRange(dateFilter);
     if (start) params.set("startDate", start);
@@ -178,16 +173,8 @@ function BrowseEvents() {
       signal: controller.signal,
     })
       .then((data) => {
-        let list = data.events ?? [];
-        // Client-side narrowing when multiple categories/cities selected (API takes only one)
-        if (categories.length > 1) {
-          list = list.filter((e) => e.category && categories.includes(e.category));
-        }
-        if (cities.length > 1) {
-          list = list.filter((e) => e.venue?.city && cities.includes(e.venue.city));
-        }
-        setEvents(list);
-        setTotal(data.total ?? list.length);
+               setEvents(data.events ?? []);
+        setTotal(data.total ?? data.events?.length ?? 0);
         setTotalPages(data.totalPages ?? 1);
       })
       .catch((err) => {
@@ -197,20 +184,12 @@ function BrowseEvents() {
       .finally(() => setLoading(false));
 
     return () => controller.abort();
-  }, [page, eventType, categories, cities, dateFilter, debouncedSearch, reloadKey]);
-
-  const toggle = (
-    value: string,
-    arr: string[],
-    setArr: (v: string[]) => void,
-  ) => {
-    setArr(arr.includes(value) ? arr.filter((v) => v !== value) : [...arr, value]);
-  };
+  }, [page, eventType, category, city, dateFilter, debouncedSearch, reloadKey]);
 
   const clearAll = () => {
     setEventType("all");
-    setCategories([]);
-    setCities([]);
+    setCategory("all");
+    setCity("all");
     setDateFilter("any");
     setSearch("");
   };
@@ -237,10 +216,10 @@ function BrowseEvents() {
     <FiltersPanel
       eventType={eventType}
       setEventType={setEventType}
-      categories={categories}
-      toggleCategory={(c) => toggle(c, categories, setCategories)}
-      cities={cities}
-      toggleCity={(c) => toggle(c, cities, setCities)}
+      category={category}
+      setCategory={setCategory}
+      city={city}
+      setCity={setCity}
       dateFilter={dateFilter}
       setDateFilter={setDateFilter}
       onClear={clearAll}
@@ -403,10 +382,10 @@ function ErrorState({ onRetry }: { onRetry: () => void }) {
 function FiltersPanel(props: {
   eventType: EventType;
   setEventType: (v: EventType) => void;
-  categories: string[];
-  toggleCategory: (c: string) => void;
-  cities: string[];
-  toggleCity: (c: string) => void;
+  category: string;
+  setCategory: (v: string) => void;
+  city: string;
+  setCity: (v: string) => void;
   dateFilter: string;
   setDateFilter: (v: string) => void;
   onClear: () => void;
@@ -414,10 +393,10 @@ function FiltersPanel(props: {
   const {
     eventType,
     setEventType,
-    categories,
-    toggleCategory,
-    cities,
-    toggleCity,
+    category,
+    setCategory,
+    city,
+    setCity,
     dateFilter,
     setDateFilter,
     onClear,
@@ -451,37 +430,41 @@ function FiltersPanel(props: {
       </FilterSection>
 
       <FilterSection title="Category">
-        <div className="flex flex-col gap-2.5">
+        <RadioGroup value={category} onValueChange={setCategory}>
+          <div className="flex items-center gap-2.5">
+            <RadioGroupItem value="all" id="category-all" />
+            <Label htmlFor="category-all" className="cursor-pointer text-sm text-ink">
+              All Categories
+            </Label>
+          </div>
           {CATEGORIES.map((c) => (
-            <label
-              key={c.value}
-              className="flex cursor-pointer items-center gap-2.5 text-sm text-ink"
-            >
-              <Checkbox
-                checked={categories.includes(c.value)}
-                onCheckedChange={() => toggleCategory(c.value)}
-              />
-              <span>{c.label}</span>
-            </label>
+            <div key={c.value} className="flex items-center gap-2.5">
+              <RadioGroupItem value={c.value} id={`category-${c.value}`} />
+              <Label htmlFor={`category-${c.value}`} className="cursor-pointer text-sm text-ink">
+                {c.label}
+              </Label>
+            </div>
           ))}
-        </div>
+        </RadioGroup>
       </FilterSection>
 
       <FilterSection title="City">
-        <div className="flex flex-col gap-2.5">
+        <RadioGroup value={city} onValueChange={setCity}>
+          <div className="flex items-center gap-2.5">
+            <RadioGroupItem value="all" id="city-all" />
+            <Label htmlFor="city-all" className="cursor-pointer text-sm text-ink">
+              All Cities
+            </Label>
+          </div>
           {CITIES.map((c) => (
-            <label
-              key={c}
-              className="flex cursor-pointer items-center gap-2.5 text-sm text-ink"
-            >
-              <Checkbox
-                checked={cities.includes(c)}
-                onCheckedChange={() => toggleCity(c)}
-              />
-              <span>{c}</span>
-            </label>
+            <div key={c} className="flex items-center gap-2.5">
+              <RadioGroupItem value={c} id={`city-${c}`} />
+              <Label htmlFor={`city-${c}`} className="cursor-pointer text-sm text-ink">
+                {c}
+              </Label>
+            </div>
           ))}
-        </div>
+        </RadioGroup>
       </FilterSection>
 
       <FilterSection title="Date">
