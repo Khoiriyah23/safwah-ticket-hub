@@ -47,6 +47,182 @@ type ApplicationQuestionDraft = {
   options: string; // comma-separated, only used for select/multiselect
 };
 
+const GROUP_SIZES = [3, 5, 7, 10] as const;
+
+type TierDraft = {
+  name: string;
+  description: string;
+  price: string; // naira
+  qty: string;
+  start: string;
+  end: string;
+  groupDiscounts: Record<3 | 5 | 7 | 10, { enabled: boolean; discount: string }>;
+};
+
+function emptyGroupDiscounts(): TierDraft["groupDiscounts"] {
+  return {
+    3: { enabled: false, discount: "" },
+    5: { enabled: false, discount: "" },
+    7: { enabled: false, discount: "" },
+    10: { enabled: false, discount: "" },
+  };
+}
+
+function emptyTierDraft(): TierDraft {
+  return {
+    name: "",
+    description: "",
+    price: "",
+    qty: "",
+    start: "",
+    end: "",
+    groupDiscounts: emptyGroupDiscounts(),
+  };
+}
+
+function tierToDraft(t: ApiTier, toLocal: (iso?: string) => string): TierDraft {
+  const gd = emptyGroupDiscounts();
+  for (const g of t.groupDiscounts ?? []) {
+    if ((GROUP_SIZES as readonly number[]).includes(g.groupSize)) {
+      gd[g.groupSize as 3 | 5 | 7 | 10] = {
+        enabled: true,
+        discount: String(g.discountPerPerson / 100),
+      };
+    }
+  }
+  return {
+    name: t.name,
+    description: t.description ?? "",
+    price: String(t.price / 100),
+    qty: String(t.totalQuantity ?? ""),
+    start: toLocal(t.salesStartDate),
+    end: toLocal(t.salesEndDate),
+    groupDiscounts: gd,
+  };
+}
+
+function tierProblem(d: TierDraft): string | null {
+  if (!d.name.trim()) return "Tier name is required.";
+  if (!(Number(d.price) >= 1)) return "Price must be at least ₦1.";
+  if (!Number.isInteger(Number(d.qty)) || Number(d.qty) < 1) {
+    return "Quantity must be a whole number, at least 1.";
+  }
+  for (const size of GROUP_SIZES) {
+    const gd = d.groupDiscounts[size];
+    if (gd.enabled && (!(Number(gd.discount) >= 0) || Number(gd.discount) > Number(d.price))) {
+      return `Discount for groups of ${size} can't exceed the ticket price.`;
+    }
+  }
+  if (d.start && d.end && new Date(d.end) <= new Date(d.start)) {
+    return "Sales end must be after the start.";
+  }
+  return null;
+}
+
+// Price and group discounts are omitted for tiers that have sold, since
+// the backend locks them.
+function tierPayload(d: TierDraft, hasSales: boolean) {
+  const base = {
+    name: d.name.trim(),
+    description: d.description.trim(),
+    totalQuantity: Number(d.qty),
+  };
+  if (hasSales) return base;
+  return {
+    ...base,
+    price: Math.round(Number(d.price) * 100),
+    groupDiscounts: GROUP_SIZES.filter((s) => d.groupDiscounts[s].enabled).map((s) => ({
+      groupSize: s,
+      discountPerPerson: Math.round(Number(d.groupDiscounts[s].discount || 0) * 100),
+    })),
+  };
+}
+
+function TierFields({
+  draft,
+  sold,
+  onChange,
+}: {
+  draft: TierDraft;
+  sold: number;
+  onChange: (patch: Partial<TierDraft>) => void;
+}) {
+  const locked = sold > 0;
+  return (
+    <div className="mt-3 flex flex-col gap-4">
+      <Field label="Tier Name">
+        <Input value={draft.name} onChange={(e) => onChange({ name: e.target.value })} />
+      </Field>
+      <Field label="Description">
+        <Input
+          value={draft.description}
+          onChange={(e) => onChange({ description: e.target.value })}
+        />
+      </Field>
+      <div className="grid gap-4 sm:grid-cols-2">
+        <Field label="Price (₦)" hint={locked ? "Locked: tickets have sold" : undefined}>
+          <Input
+            type="number"
+            min={1}
+            value={draft.price}
+            disabled={locked}
+            onChange={(e) => onChange({ price: e.target.value })}
+          />
+        </Field>
+        <Field label="Quantity" hint={locked ? `${sold} sold, increase only` : undefined}>
+          <Input
+            type="number"
+            min={1}
+            value={draft.qty}
+            onChange={(e) => onChange({ qty: e.target.value })}
+          />
+        </Field>
+      </div>
+      <div className="flex flex-col gap-2">
+        <Label>Group Discounts (₦ off per person){locked ? " · locked" : ""}</Label>
+        {GROUP_SIZES.map((size) => {
+          const gd = draft.groupDiscounts[size];
+          return (
+            <div
+              key={size}
+              className="flex items-center gap-3 rounded-lg border border-border-warm p-3"
+            >
+              <Switch
+                checked={gd.enabled}
+                disabled={locked}
+                onCheckedChange={(v) =>
+                  onChange({
+                    groupDiscounts: { ...draft.groupDiscounts, [size]: { ...gd, enabled: v } },
+                  })
+                }
+              />
+              <span className="text-sm text-ink">Groups of {size}</span>
+              {gd.enabled && (
+                <Input
+                  type="number"
+                  min={0}
+                  placeholder="₦ off"
+                  className="ml-auto w-28"
+                  value={gd.discount}
+                  disabled={locked}
+                  onChange={(e) =>
+                    onChange({
+                      groupDiscounts: {
+                        ...draft.groupDiscounts,
+                        [size]: { ...gd, discount: e.target.value },
+                      },
+                    })
+                  }
+                />
+              )}
+            </div>
+          );
+        })}
+      </div>
+    </div>
+  );
+}
+
 function EditEventPage() {
   const { id } = Route.useParams();
   const navigate = useNavigate();
@@ -95,7 +271,9 @@ function EditEventPage() {
   })();
   const [coverImage, setCoverImage] = useState("");
   const [tiers, setTiers] = useState<ApiTier[]>([]);
-  const [tierDates, setTierDates] = useState<Record<string, { start: string; end: string }>>({});
+  const [tierDates, setTierDates] = useState<Record<string, TierDraft>>({});
+  const [newTier, setNewTier] = useState<TierDraft>(emptyTierDraft());
+  const [showNewTier, setShowNewTier] = useState(false);
   const [tierSaving, setTierSaving] = useState<Record<string, boolean>>({});
 
   // Application gating — existing question IDs are preserved on load so
@@ -130,13 +308,7 @@ function EditEventPage() {
         setTiers(fetchedTiers);
         setTierDates(
           Object.fromEntries(
-            fetchedTiers.map((t) => [
-              t._id,
-              {
-                start: toLocalInputValue(t.salesStartDate),
-                end: toLocalInputValue(t.salesEndDate),
-              },
-            ]),
+            fetchedTiers.map((t) => [t._id, tierToDraft(t, toLocalInputValue)]),
           ),
         );
         if ((ev.stats?.totalTicketsSold ?? 0) > 0) {
@@ -179,6 +351,37 @@ function EditEventPage() {
       cancelled = true;
     };
   }, [id]);
+
+  async function handleAddTier() {
+    const problem = tierProblem(newTier);
+    if (problem) {
+      toast.error(problem);
+      return;
+    }
+    setTierSaving((prev) => ({ ...prev, new: true }));
+    try {
+      const res = await apiFetch<{ tier: ApiTier }>(`/api/events/${id}/tiers`, {
+        method: "POST",
+        body: JSON.stringify({
+          ...tierPayload(newTier, false),
+          salesStartDate: newTier.start ? new Date(newTier.start).toISOString() : undefined,
+          salesEndDate: newTier.end ? new Date(newTier.end).toISOString() : undefined,
+        }),
+      });
+      setTiers((prev) => [...prev, res.tier]);
+      setTierDates((prev) => ({
+        ...prev,
+        [res.tier._id]: tierToDraft(res.tier, toLocalInputValue),
+      }));
+      setNewTier(emptyTierDraft());
+      setShowNewTier(false);
+      toast.success("Tier added");
+    } catch (err) {
+      toast.error((err as { message?: string })?.message ?? "Failed to add tier.");
+    } finally {
+      setTierSaving((prev) => ({ ...prev, new: false }));
+    }
+  }
 
   function toLocalInputValue(iso?: string) {
   if (!iso) return "";
@@ -254,16 +457,24 @@ function EditEventPage() {
   async function handleSaveTierWindow(tierId: string) {
     const dates = tierDates[tierId];
     if (!dates) return;
+    const tier = tiers.find((t) => t._id === tierId);
+    const problem = tierProblem(dates);
+    if (problem) {
+      toast.error(problem);
+      return;
+    }
     setTierSaving((prev) => ({ ...prev, [tierId]: true }));
     try {
-      await apiFetch(`/api/events/${id}/tiers/${tierId}`, {
+      const res = await apiFetch<{ tier: ApiTier }>(`/api/events/${id}/tiers/${tierId}`, {
         method: "PATCH",
         body: JSON.stringify({
+          ...tierPayload(dates, (tier?.soldCount ?? 0) > 0),
           salesStartDate: dates.start ? new Date(dates.start).toISOString() : null,
           salesEndDate: dates.end ? new Date(dates.end).toISOString() : null,
         }),
       });
-      toast.success("Sales window updated");
+      setTiers((prev) => prev.map((t) => (t._id === tierId ? res.tier : t)));
+      toast.success("Tier updated");
     } catch (err) {
       toast.error((err as { message?: string })?.message ?? "Failed to update sales window.");
     } finally {
@@ -310,14 +521,32 @@ function EditEventPage() {
       {!loading && !error && tiers.length > 0 && (
         <div className="flex flex-col gap-4 rounded-2xl border border-border-warm bg-surface p-6">
           <div>
-            <h2 className="font-display text-lg text-ink">Ticket Sales Windows</h2>
+            <h2 className="font-display text-lg text-ink">Ticket Tiers</h2>
             <p className="text-xs text-muted-ink">
-              Extend or adjust when each tier is on sale — this works even after tickets have sold.
+              Edit tiers below. Price and group discounts lock once a tier sells, but you can always adjust when each tier is on sale — this works even after tickets have sold.
             </p>
           </div>
           {tiers.map((tier) => (
             <div key={tier._id} className="rounded-xl border border-border-warm p-4">
-              <p className="text-sm font-medium text-ink">{tier.name}</p>
+              <p className="text-sm font-medium text-ink">
+                {tier.name}
+                <span className="ml-2 text-xs font-normal text-muted-ink">
+                  {tier.soldCount ?? 0} sold
+                </span>
+              </p>
+              <TierFields
+                draft={tierDates[tier._id] ?? tierToDraft(tier, toLocalInputValue)}
+                sold={tier.soldCount ?? 0}
+                onChange={(patch) =>
+                  setTierDates((prev) => ({
+                    ...prev,
+                    [tier._id]: {
+                      ...(prev[tier._id] ?? tierToDraft(tier, toLocalInputValue)),
+                      ...patch,
+                    },
+                  }))
+                }
+              />
               <div className="mt-3 grid gap-4 sm:grid-cols-2">
                 <Field label="Sales Start">
                   <DateTimeField
@@ -349,6 +578,54 @@ function EditEventPage() {
               </div>
             </div>
           ))}
+        </div>
+      )}
+
+      {!loading && !error && tiers.length > 0 && (
+        <div className="flex flex-col gap-4 rounded-2xl border border-border-warm bg-surface p-6">
+          {showNewTier ? (
+            <>
+              <h2 className="font-display text-lg text-ink">New Tier</h2>
+              <TierFields
+                draft={newTier}
+                sold={0}
+                onChange={(patch) => setNewTier((prev) => ({ ...prev, ...patch }))}
+              />
+              <div className="grid gap-4 sm:grid-cols-2">
+                <Field label="Sales Start">
+                  <DateTimeField
+                    value={newTier.start}
+                    onChange={(v) => setNewTier((prev) => ({ ...prev, start: v }))}
+                  />
+                </Field>
+                <Field label="Sales End">
+                  <DateTimeField
+                    value={newTier.end}
+                    onChange={(v) => setNewTier((prev) => ({ ...prev, end: v }))}
+                  />
+                </Field>
+              </div>
+              <div className="flex justify-end gap-3">
+                <Button
+                  variant="ghost"
+                  onClick={() => {
+                    setShowNewTier(false);
+                    setNewTier(emptyTierDraft());
+                  }}
+                >
+                  Cancel
+                </Button>
+                <Button onClick={handleAddTier} disabled={tierSaving["new"]} className="gap-2">
+                  {tierSaving["new"] && <Loader2 className="h-4 w-4 animate-spin" />}
+                  Add Tier
+                </Button>
+              </div>
+            </>
+          ) : (
+            <Button variant="outline" onClick={() => setShowNewTier(true)} className="gap-2">
+              <Plus className="h-4 w-4" /> Add Another Tier
+            </Button>
+          )}
         </div>
       )}
 

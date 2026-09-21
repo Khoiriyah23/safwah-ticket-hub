@@ -74,14 +74,15 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
 function RootComponent() {
   const { queryClient } = Route.useRouteContext();
   const pathname = useRouterState({ select: (s) => s.location.pathname });
-  const hideFooter = pathname.startsWith("/organizer");
+  const isAuthPage = pathname === "/login" || pathname === "/register";
+  const hideFooter = pathname.startsWith("/organizer") || isAuthPage;
   return (
     <QueryClientProvider client={queryClient}>
       <AuthProvider>
-        <div className="flex min-h-screen flex-col bg-paper">
+        <div className={`flex min-h-screen flex-col ${isAuthPage ? "bg-white" : "bg-paper"}`}>
           <Header />
           <VerificationBanner />
-          <main>
+          <main className="flex flex-1 flex-col">
             <Outlet />
           </main>
           {!hideFooter && <Footer />}
