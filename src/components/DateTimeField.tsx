@@ -75,7 +75,7 @@ export function DateTimeField({ value, onChange, disabled }: DateTimeFieldProps)
         value={time}
         onChange={(e) => onChange(combine(date, e.target.value))}
         disabled={disabled || !date}
-        className="w-28 rounded-xl border border-ink/20 bg-transparent px-3 py-2 text-sm text-ink disabled:opacity-50"
+        className="w-40 min-w-[9.5rem] rounded-xl border border-ink/20 bg-transparent px-3 py-2 text-sm text-ink disabled:opacity-50"
       />
     </div>
   );
