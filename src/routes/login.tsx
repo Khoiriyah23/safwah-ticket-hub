@@ -89,7 +89,7 @@ function LoginPage() {
   }
 
   return (
-    <div className="flex min-h-[80vh] w-full flex-col items-center justify-center bg-gradient-purple px-4 py-12">
+    <div className="flex min-h-[80vh] w-full flex-col items-center justify-center bg-white px-4 py-12">
       <div className="w-full max-w-md">
           <div className="rounded-2xl border border-border-warm bg-surface p-6 shadow-sm">
           <div className="flex flex-col items-center text-center">
@@ -177,7 +177,7 @@ function LoginPage() {
           </form>
         </div>
 
-        <p className="mt-6 text-center text-sm text-muted-ink">
+        <p className="mt-6 text-center text-sm text-ink">
           Don't have an account?{" "}
           <Link
             to="/register"
@@ -186,7 +186,7 @@ function LoginPage() {
                 ? { redirect: search.redirect }
                 : undefined
             }
-            className="font-medium text-brand-purple hover:underline"
+            className="font-semibold text-brand-purple hover:underline"
           >
             Sign up
           </Link>
