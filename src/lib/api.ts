@@ -110,6 +110,8 @@ export type ApiTier = {
   price: number; // kobo
   isFree?: boolean;
   totalQuantity?: number;
+  soldCount?: number;
+  heldCount?: number;
   availableCount?: number;
   isSoldOut?: boolean;
   maxPerOrder?: number;
