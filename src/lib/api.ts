@@ -92,6 +92,7 @@ export type ApiEvent = {
     | { businessName?: string; name?: string; displayName?: string };
   platformFeePerTicket?: number;
   tiers?: ApiTier[];
+  registrationClosed?: boolean;
   lowestPrice?: number; // kobo
   isOnline?: boolean;
   onlineLink?: string | null;
@@ -230,6 +231,7 @@ export type OrganizerEvent = {
   coverImage?: string | null;
   invitation?: EventInvitation;
   applicationRequired?: boolean;
+  registrationClosed?: boolean;
   checkInMode?: "single" | "multi-day";
 };
 
