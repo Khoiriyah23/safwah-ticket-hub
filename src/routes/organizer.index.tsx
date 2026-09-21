@@ -68,7 +68,31 @@ function MyEventsPage() {
       toast.error((err as { message?: string })?.message ?? "Failed to publish.");
     }
   }
- async function handleDelete(id: string) {
+ async function handleToggleRegistration(id: string, closed: boolean) {
+    if (closed) {
+      const ok = await confirm({
+        title: "Close registration?",
+        description:
+          "New applicants and buyers will be blocked. Existing tickets, orders and applications stay untouched, and already-approved applicants can still complete their purchase.",
+        confirmLabel: "Close registration",
+      });
+      if (!ok) return;
+    }
+    try {
+      await apiFetch(`/api/events/${id}/registration`, {
+        method: "PATCH",
+        body: JSON.stringify({ closed }),
+      });
+      toast.success(closed ? "Registration closed." : "Registration reopened.");
+      setEvents((prev) =>
+        prev ? prev.map((e) => (e._id === id ? { ...e, registrationClosed: closed } : e)) : prev,
+      );
+    } catch (err) {
+      toast.error((err as { message?: string })?.message ?? "Failed to update registration.");
+    }
+  }
+
+  async function handleDelete(id: string) {
     const ok = await confirm({
       title: "Permanently delete this event?",
       description: "This cannot be undone.",
@@ -132,6 +156,7 @@ function MyEventsPage() {
               event={ev}
               onPublish={handlePublish}
               onUnpublish={handleUnpublish}
+              onToggleRegistration={handleToggleRegistration}
               onDelete={handleDelete}
             />
           ))}
@@ -145,11 +170,13 @@ function OrganizerEventCard({
   event,
   onPublish,
   onUnpublish,
+  onToggleRegistration,
   onDelete,
 }: {
   event: OrganizerEvent;
   onPublish: (id: string) => void;
   onUnpublish: (id: string) => void;
+  onToggleRegistration: (id: string, closed: boolean) => void;
   onDelete: (id: string) => void;
 }) {
   const stats = event.stats ?? {};
@@ -296,6 +323,20 @@ className="relative aspect-video w-full bg-muted block"      >
               onClick={() => onPublish(event._id)}
             >
               Publish
+            </Button>
+          )}
+          {isPublished && (
+            <Button
+              variant="outline"
+              size="sm"
+              className={
+                event.registrationClosed
+                  ? "border-sage/40 text-sage hover:bg-sage/5"
+                  : "border-amber-300 text-amber-700 hover:bg-amber-50"
+              }
+              onClick={() => onToggleRegistration(event._id, !event.registrationClosed)}
+            >
+              {event.registrationClosed ? "Reopen Registration" : "Close Registration"}
             </Button>
           )}
           {isPublished && (

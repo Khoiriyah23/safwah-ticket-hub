@@ -116,6 +116,16 @@ const [applicationAnswers, setApplicationAnswers] = useState<
 const [applyBusy, setApplyBusy] = useState(false);
 
 const [applyError, setApplyError] = useState<string | null>(null);
+
+  // Registration closed only affects NEW people: on gated events, anyone who
+  // has applied (pending/rejected/approved) keeps their own status view, and
+  // approved applicants can still buy/claim. On non-gated events, someone who
+  // already claimed keeps seeing their ticket.
+  const showClosed =
+    !!event?.registrationClosed &&
+    (event?.applicationRequired
+      ? applicationStatus === "none" || applicationStatus === "loggedOut"
+      : !rsvpTicket && !rsvpAlready);
   useEffect(() => {
     let cancelled = false;
     setLoading(true);
@@ -604,7 +614,13 @@ const [applyError, setApplyError] = useState<string | null>(null);
 
           <aside className="hidden lg:block">
             <div className="sticky top-24">
-              {event.applicationRequired && applicationStatus !== "approved" && applicationStatus !== "unknown" ? (
+              {showClosed ? (
+                <ClosedPanel
+                  applicationGated={!!event.applicationRequired}
+                  showLogin={applicationStatus === "loggedOut"}
+                  redirectPath={redirectPath}
+                />
+              ) : event.applicationRequired && applicationStatus !== "approved" && applicationStatus !== "unknown" ? (
                 <ApplicationPanel
                   title={event.title}
                   questions={event.applicationForm?.questions ?? []}
@@ -649,7 +665,13 @@ const [applyError, setApplyError] = useState<string | null>(null);
           </aside>
 
           <div className="lg:hidden">
-            {event.applicationRequired && applicationStatus !== "approved" && applicationStatus !== "unknown" ? (
+            {showClosed ? (
+              <ClosedPanel
+                applicationGated={!!event.applicationRequired}
+                showLogin={applicationStatus === "loggedOut"}
+                redirectPath={redirectPath}
+              />
+            ) : event.applicationRequired && applicationStatus !== "approved" && applicationStatus !== "unknown" ? (
               <ApplicationPanel
                 title={event.title}
                 questions={event.applicationForm?.questions ?? []}
@@ -695,7 +717,7 @@ const [applyError, setApplyError] = useState<string | null>(null);
       </div>
 
 
-      {!(event.applicationRequired && applicationStatus !== "approved" && applicationStatus !== "unknown") && (
+      {!showClosed && !(event.applicationRequired && applicationStatus !== "approved" && applicationStatus !== "unknown") && (
       <div className="sticky bottom-0 z-40 border-t border-[--hairline] bg-surface/95 backdrop-blur px-4 py-3 shadow-lg lg:hidden">
         {isPaid ? (
           <div className="flex items-center gap-3">
@@ -995,6 +1017,40 @@ function InvitationPanel({
   );
 }
 
+
+function ClosedPanel({
+  applicationGated,
+  showLogin,
+  redirectPath,
+}: {
+  applicationGated: boolean;
+  showLogin: boolean;
+  redirectPath: string;
+}) {
+  return (
+    <div className="rounded-2xl border border-border-warm bg-surface p-6 text-center">
+      <h3 className="font-display text-2xl text-ink">
+        {applicationGated ? "Applications Closed" : "Registration Closed"}
+      </h3>
+      <p className="mt-2 text-sm text-muted-ink">
+        {applicationGated
+          ? "The organizer is no longer accepting new applications for this event."
+          : "The organizer is no longer accepting new registrations for this event."}
+      </p>
+      {applicationGated && showLogin && (
+        <p className="mt-4 text-sm text-muted-ink">
+          Already applied and approved?{" "}
+          <a
+            href={`/login?redirect=${encodeURIComponent(redirectPath)}`}
+            className="font-semibold text-brand-purple hover:underline"
+          >
+            Log in to continue
+          </a>
+        </p>
+      )}
+    </div>
+  );
+}
 
 function ApplicationPanel({
   title,
