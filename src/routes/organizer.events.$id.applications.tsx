@@ -85,7 +85,7 @@ function ApplicationsPage() {
       const url = URL.createObjectURL(blob);
       const a = document.createElement("a");
       a.href = url;
-      a.download = `${eventTitle.replace(/[^a-z0-9]+/gi, "-").toLowerCase()}-approved-applicants.csv`;
+      a.download = `${eventTitle.replace(/[^a-z0-9]+/gi, "-").toLowerCase()}-applicants.csv`;
       a.click();
       URL.revokeObjectURL(url);
     } catch {
@@ -134,6 +134,17 @@ function ApplicationsPage() {
           {counts.all} {counts.all === 1 ? "application" : "applications"}
         </p>
       </div>
+
+      <Button
+        variant="outline"
+        size="sm"
+        className="w-fit gap-2"
+        disabled={exporting || counts.all === 0}
+        onClick={exportApproved}
+      >
+        {exporting && <Loader2 className="h-4 w-4 animate-spin" />}
+        Download CSV (All · {counts.all})
+      </Button>
 
       <div className="flex flex-wrap gap-2">
         {(["pending", "approved", "rejected", "all"] as FilterTab[]).map((t) => (
