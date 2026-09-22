@@ -17,6 +17,8 @@ export interface TicketCardProps {
    * "bg-brand-blush") when placing a card on a tinted section, or the
    * notch circles will show as a mismatched dot. */
   notchColor?: string;
+  /** Event has finished: shows an "Event Ended" state but stays clickable. */
+  ended?: boolean;
 }
 export function TicketCard({
   title,
@@ -28,6 +30,7 @@ export function TicketCard({
   className,
   eventId,
   notchColor = "bg-paper",
+  ended = false,
 }: TicketCardProps) {
   const isPaid = type === "paid";
 
@@ -56,6 +59,11 @@ export function TicketCard({
             {isPaid ? "Paid Ticket" : "Invitation Only"}
           </Badge>
         </div>
+        {ended && (
+          <span className="absolute right-3 top-3 rounded-full bg-ink/80 px-3 py-1 font-mono text-[10px] uppercase tracking-widest text-white">
+            Event Ended
+          </span>
+        )}
       </div>
 
       {/* Perforation: notches + dashed line */}
@@ -88,19 +96,19 @@ export function TicketCard({
         <div className="mt-auto flex items-end justify-between pt-2">
           <div>
             <p className="font-mono text-[10px] uppercase tracking-widest text-muted-ink">
-              {isPaid ? "From" : "Entry"}
+              {ended ? "Status" : isPaid ? "From" : "Entry"}
             </p>
             <p className="font-display text-2xl font-bold text-ink">
-              {isPaid ? (price ?? "Free") : "Free RSVP"}
+              {ended ? "Event Ended" : isPaid ? (price ?? "Free") : "Free RSVP"}
             </p>
           </div>
           <span
             className={cn(
               "font-mono text-[10px] uppercase tracking-widest",
-              isPaid ? "text-brand-purple" : "text-sage",
+              ended ? "text-muted-ink" : isPaid ? "text-brand-purple" : "text-sage",
             )}
           >
-            {isPaid ? "Buy Ticket →" : "RSVP →"}
+            {ended ? "View Event →" : isPaid ? "Buy Ticket →" : "RSVP →"}
           </span>
         </div>
       </div>
