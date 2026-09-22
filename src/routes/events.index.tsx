@@ -121,6 +121,7 @@ function BrowseEvents() {
   const [sort, setSort] = useState<SortKey>("date");
   const [mobileFiltersOpen, setMobileFiltersOpen] = useState(false);
   const [page, setPage] = useState(1);
+  const [timeframe, setTimeframe] = useState<"all" | "upcoming" | "past">("all");
 
   const [events, setEvents] = useState<ApiEvent[]>([]);
   const [total, setTotal] = useState(0);
@@ -143,7 +144,7 @@ function BrowseEvents() {
   }, [categoryParam]);
 
   // Reset page when filters change
-  const filterSig = `${eventType}|${category}|${city}|${dateFilter}|${debouncedSearch}`;
+  const filterSig = `${eventType}|${category}|${city}|${dateFilter}|${debouncedSearch}|${timeframe}`;
   const firstRun = useRef(true);
   useEffect(() => {
     if (firstRun.current) {
@@ -161,6 +162,8 @@ function BrowseEvents() {
     const params = new URLSearchParams();
     params.set("page", String(page));
     params.set("limit", String(PAGE_SIZE));
+    params.set("timeframe", timeframe);
+    params.set("timeframe", timeframe);
     if (eventType !== "all") params.set("eventType", eventType);
     if (category !== "all") params.set("category", category);
     if (city !== "all") params.set("city", city);
@@ -184,7 +187,7 @@ function BrowseEvents() {
       .finally(() => setLoading(false));
 
     return () => controller.abort();
-  }, [page, eventType, category, city, dateFilter, debouncedSearch, reloadKey]);
+  }, [page, eventType, category, city, dateFilter, debouncedSearch, timeframe, reloadKey]);
 
   const clearAll = () => {
     setEventType("all");
@@ -196,6 +199,12 @@ function BrowseEvents() {
 
   const sorted = useMemo(() => {
     const list = [...events];
+    // "All" and "Past" come back already ordered by the server (upcoming
+    // first, then ended / newest first); re-sorting by date here would break that.
+    if (sort === "date" && timeframe !== "upcoming") return list;
+    // "All" and "Past" come back already ordered by the server (upcoming
+    // first, then ended / newest first); re-sorting by date here would break that.
+    if (sort === "date" && timeframe !== "upcoming") return list;
     const lowest = (e: ApiEvent) =>
       e.tiers && e.tiers.length
         ? Math.min(...e.tiers.map((t) => t.price))
@@ -210,7 +219,7 @@ function BrowseEvents() {
           new Date(b.startDate ?? 0).getTime(),
       );
     return list;
-  }, [events, sort]);
+  }, [events, sort, timeframe]);
 
   const filtersUI = (
     <FiltersPanel
@@ -254,6 +263,52 @@ function BrowseEvents() {
               placeholder="Search events, artists, venues…"
               className="h-12 rounded-xl border-[--hairline-strong] bg-surface pl-10 text-base focus-visible:border-ink focus-visible:ring-ink/10"
             />
+          </div>
+
+          <div className="mt-4 inline-flex rounded-full bg-muted p-1">
+            {(
+              [
+                { value: "all", label: "All Events" },
+                { value: "upcoming", label: "Upcoming" },
+                { value: "past", label: "Past" },
+              ] as const
+            ).map((t) => (
+              <button
+                key={t.value}
+                type="button"
+                onClick={() => setTimeframe(t.value)}
+                className={`rounded-full px-4 py-1.5 text-sm transition-colors ${
+                  timeframe === t.value
+                    ? "bg-surface font-medium text-ink shadow-sm"
+                    : "text-muted-ink hover:text-ink"
+                }`}
+              >
+                {t.label}
+              </button>
+            ))}
+          </div>
+
+          <div className="mt-4 inline-flex rounded-full bg-muted p-1">
+            {(
+              [
+                { value: "all", label: "All Events" },
+                { value: "upcoming", label: "Upcoming" },
+                { value: "past", label: "Past" },
+              ] as const
+            ).map((t) => (
+              <button
+                key={t.value}
+                type="button"
+                onClick={() => setTimeframe(t.value)}
+                className={`rounded-full px-4 py-1.5 text-sm transition-colors ${
+                  timeframe === t.value
+                    ? "bg-surface font-medium text-ink shadow-sm"
+                    : "text-muted-ink hover:text-ink"
+                }`}
+              >
+                {t.label}
+              </button>
+            ))}
           </div>
 
           <div className="mt-4 md:hidden">
@@ -316,6 +371,7 @@ function BrowseEvents() {
                     <TicketCard
                       key={e._id}
                       eventId={e.slug ?? e._id}
+                      ended={!!e.endDate && new Date(e.endDate) < new Date()}
                       title={e.title}
                       image={e.coverImage ?? undefined}
                       date={formatEventDate(e.startDate)}

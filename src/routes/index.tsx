@@ -44,10 +44,15 @@ const categories = [
 
 function Home() {
   const [events, setEvents] = useState<any[]>([]);
+  const [pastEvents, setPastEvents] = useState<any[]>([]);
 
   useEffect(() => {
     apiFetch<{ events: any[] }>("/api/events?limit=6&status=published")
       .then((res) => setEvents(res.events ?? []))
+      .catch(() => {});
+
+    apiFetch<{ events: any[] }>("/api/events?limit=3&timeframe=past")
+      .then((res) => setPastEvents(res.events ?? []))
       .catch(() => {});
   }, []);  return (
     <div className="flex flex-col">
@@ -194,7 +199,32 @@ function Home() {
         </div>
       </section>
 
-            {/* SECTION 4 — BROWSE BY CATEGORY */}
+            {/* RECENT EVENTS — ended events stay visible to build trust */}
+      {pastEvents.length > 0 && (
+        <section className="bg-paper">
+          <div className="mx-auto w-full max-w-7xl px-6 pb-16 md:pb-24">
+            <h2 className="mb-10 font-display text-3xl text-ink md:text-4xl">
+              Recent Events
+            </h2>
+            <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+              {pastEvents.map((ev) => (
+                <TicketCard
+                  key={ev._id}
+                  eventId={ev.slug ?? ev._id}
+                  title={ev.title}
+                  date={formatEventDate(ev.startDate)}
+                  city={ev.venue?.city ?? ""}
+                  image={ev.coverImage}
+                  type={ev.eventType === "invitation" ? "invitation" : "paid"}
+                  ended
+                />
+              ))}
+            </div>
+          </div>
+        </section>
+      )}
+
+      {/* SECTION 4 — BROWSE BY CATEGORY */}
       <section className="bg-blush-050">
         <div className="mx-auto w-full max-w-7xl px-6 py-16 md:py-24">
           <h2 className="mb-10 font-display text-3xl text-ink md:text-4xl">
