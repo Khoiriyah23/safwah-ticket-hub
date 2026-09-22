@@ -28,6 +28,7 @@ function ApplicationsPage() {
   const [tab, setTab] = useState<FilterTab>("pending");
   const [busyId, setBusyId] = useState<string | null>(null);
   const [resendId, setResendId] = useState<string | null>(null);
+  const [exporting, setExporting] = useState(false);
 
   function fetchApplications() {
     setLoading(true);
@@ -68,6 +69,29 @@ function ApplicationsPage() {
       toast.error((err as { message?: string })?.message ?? "Something went wrong.");
     } finally {
       setBusyId(null);
+    }
+  }
+
+  async function exportApproved() {
+    setExporting(true);
+    try {
+      const token = window.localStorage.getItem("safwah_token");
+      const res = await fetch(
+        `${import.meta.env.VITE_API_BASE}/api/organizers/events/${id}/applications/export`,
+        { headers: token ? { Authorization: `Bearer ${token}` } : {} },
+      );
+      if (!res.ok) throw new Error("Export failed");
+      const blob = await res.blob();
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = `${eventTitle.replace(/[^a-z0-9]+/gi, "-").toLowerCase()}-approved-applicants.csv`;
+      a.click();
+      URL.revokeObjectURL(url);
+    } catch {
+      toast.error("Couldn't export applications.");
+    } finally {
+      setExporting(false);
     }
   }
 
