@@ -28,6 +28,7 @@ function ApplicationsPage() {
   const [tab, setTab] = useState<FilterTab>("pending");
   const [busyId, setBusyId] = useState<string | null>(null);
   const [resendId, setResendId] = useState<string | null>(null);
+  const [exporting, setExporting] = useState(false);
 
   function fetchApplications() {
     setLoading(true);
@@ -71,6 +72,29 @@ function ApplicationsPage() {
     }
   }
 
+  async function exportApproved() {
+    setExporting(true);
+    try {
+      const token = window.localStorage.getItem("safwah_token");
+      const res = await fetch(
+        `${import.meta.env.VITE_API_BASE}/api/organizers/events/${id}/applications/export`,
+        { headers: token ? { Authorization: `Bearer ${token}` } : {} },
+      );
+      if (!res.ok) throw new Error("Export failed");
+      const blob = await res.blob();
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = `${eventTitle.replace(/[^a-z0-9]+/gi, "-").toLowerCase()}-applicants.csv`;
+      a.click();
+      URL.revokeObjectURL(url);
+    } catch {
+      toast.error("Couldn't export applications.");
+    } finally {
+      setExporting(false);
+    }
+  }
+
   async function resendNotification(applicationId: string) {
     setResendId(applicationId);
     try {
@@ -110,6 +134,17 @@ function ApplicationsPage() {
           {counts.all} {counts.all === 1 ? "application" : "applications"}
         </p>
       </div>
+
+      <Button
+        variant="outline"
+        size="sm"
+        className="w-fit gap-2"
+        disabled={exporting || counts.all === 0}
+        onClick={exportApproved}
+      >
+        {exporting && <Loader2 className="h-4 w-4 animate-spin" />}
+        Download CSV (All · {counts.all})
+      </Button>
 
       <div className="flex flex-wrap gap-2">
         {(["pending", "approved", "rejected", "all"] as FilterTab[]).map((t) => (
