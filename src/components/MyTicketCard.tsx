@@ -50,7 +50,7 @@ export function MyTicketCard({ ticket }: { ticket: ApiTicket }) {
           </div>
         </div>
 
-        <div className="flex w-28 shrink-0 flex-col items-end justify-between gap-2 text-right sm:w-32">
+        <div className="flex min-w-0 shrink-0 flex-col items-end justify-between gap-2 text-right">
           <p
             className={cn(
               "font-display text-lg font-semibold",
@@ -75,7 +75,7 @@ export function MyTicketCard({ ticket }: { ticket: ApiTicket }) {
               {ticket.isCheckedIn ? "Checked In" : "Not yet scanned"}
             </span>
           </div>
-          <Button asChild variant="outline" size="sm">
+          <Button asChild variant="outline" size="sm" className="whitespace-nowrap px-2.5 text-xs sm:px-3 sm:text-sm">
             <Link to="/tickets/$ticketCode" params={{ ticketCode: ticket.ticketCode }}>
               View Ticket
             </Link>
