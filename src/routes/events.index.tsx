@@ -288,29 +288,6 @@ function BrowseEvents() {
             ))}
           </div>
 
-          <div className="mt-4 inline-flex rounded-full bg-muted p-1">
-            {(
-              [
-                { value: "all", label: "All Events" },
-                { value: "upcoming", label: "Upcoming" },
-                { value: "past", label: "Past" },
-              ] as const
-            ).map((t) => (
-              <button
-                key={t.value}
-                type="button"
-                onClick={() => setTimeframe(t.value)}
-                className={`rounded-full px-4 py-1.5 text-sm transition-colors ${
-                  timeframe === t.value
-                    ? "bg-surface font-medium text-ink shadow-sm"
-                    : "text-muted-ink hover:text-ink"
-                }`}
-              >
-                {t.label}
-              </button>
-            ))}
-          </div>
-
           <div className="mt-4 md:hidden">
             <Sheet open={mobileFiltersOpen} onOpenChange={setMobileFiltersOpen}>
               <SheetTrigger asChild>
