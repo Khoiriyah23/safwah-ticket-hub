@@ -25,7 +25,7 @@ export const Route = createFileRoute("/organizer_/scan/$eventId")({
 type OverlayState =
   | { type: "idle" }
   | { type: "loading" }
-  | { type: "success"; name: string; tier: string; event: string; groupSize: number }
+  | { type: "success"; name: string; tier: string; event: string; groupSize: number; dayNumber?: number }
   | { type: "already"; checkedInAt: string | null }
   | { type: "error"; message: string };
 
@@ -127,6 +127,7 @@ function ScannerPage() {
           tier: string;
           groupSize: number;
           event: string;
+          dayNumber?: number;
         };
       }>("/api/tickets/check-in", {
         method: "POST",
@@ -140,6 +141,7 @@ function ScannerPage() {
           tier: res.ticket.tier ?? "",
           event: res.ticket.event ?? "",
           groupSize: res.ticket.groupSize ?? 1,
+          dayNumber: res.ticket.dayNumber,
         });
       } else {
         setOverlay({ type: "already", checkedInAt: null });
@@ -345,6 +347,11 @@ function ScannerPage() {
                 <p className="text-lg font-bold text-white">
                   Admits {overlay.groupSize}
                 </p>
+              )}
+              {overlay.dayNumber !== undefined && (
+                <span className="rounded-full bg-white/20 px-3 py-1 text-sm font-medium text-white">
+                  Day {overlay.dayNumber}
+                </span>
               )}
               <p className="text-sm text-white/80">{overlay.event}</p>
               <Button

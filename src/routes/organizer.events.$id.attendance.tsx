@@ -28,6 +28,7 @@ function formatDay(day: string) {
 function AttendancePage() {
   const { id } = Route.useParams();
   const [dailyCounts, setDailyCounts] = useState<Record<string, number>>({});
+  const [dayNumberByDate, setDayNumberByDate] = useState<Record<string, number>>({});
   const [records, setRecords] = useState<AttendanceRecord[]>([]);
   const [eventTitle, setEventTitle] = useState("Event");
   const [loading, setLoading] = useState(true);
@@ -37,13 +38,19 @@ function AttendancePage() {
     setLoading(true);
     setError(false);
     Promise.all([
-      apiFetch<{ success: boolean; dailyCounts: Record<string, number>; records: AttendanceRecord[] }>(
+      apiFetch<{
+        success: boolean;
+        dailyCounts: Record<string, number>;
+        dayNumberByDate: Record<string, number>;
+        records: AttendanceRecord[];
+      }>(
         `/api/organizers/events/${id}/attendance`,
       ),
       apiFetch<OrganizerEventsResponse>("/api/organizers/events").catch(() => null),
     ])
       .then(([res, evs]) => {
         setDailyCounts(res.dailyCounts);
+        setDayNumberByDate(res.dayNumberByDate ?? {});
         setRecords(res.records);
         const match = evs?.events?.find((e) => e._id === id);
         if (match) setEventTitle(match.title);
@@ -95,7 +102,7 @@ function AttendancePage() {
               {days.map((day) => (
                 <div key={day}>
                   <p className="mb-2 font-mono text-[10px] uppercase tracking-widest text-muted-ink">
-                    {formatDay(day)} · {dailyCounts[day]} checked in
+                    Day {dayNumberByDate[day] ?? "?"} · {formatDay(day)} · {dailyCounts[day]} checked in
                   </p>
                   <div className="flex flex-col gap-3">
                     {records

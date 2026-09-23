@@ -32,7 +32,7 @@ export function MyTicketCard({ ticket }: { ticket: ApiTicket }) {
       </div>
 
       {/* Right content */}
-      <div className="flex flex-1 items-stretch gap-3 p-4 sm:gap-4 sm:p-5">
+      <div className="flex min-w-0 flex-1 items-stretch gap-3 p-4 sm:gap-4 sm:p-5">
         <div className="flex min-w-0 flex-1 flex-col gap-1.5">
           <h3 className="line-clamp-2 font-display text-base font-semibold leading-tight text-ink sm:text-lg">
             {ev.title}
@@ -50,7 +50,7 @@ export function MyTicketCard({ ticket }: { ticket: ApiTicket }) {
           </div>
         </div>
 
-        <div className="flex shrink-0 flex-col items-end justify-between gap-2 text-right">
+        <div className="flex w-28 shrink-0 flex-col items-end justify-between gap-2 text-right sm:w-32">
           <p
             className={cn(
               "font-display text-lg font-semibold",
