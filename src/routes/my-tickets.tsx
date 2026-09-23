@@ -73,7 +73,7 @@ function MyTicketsPage() {
   const uniqueEvents = new Set((tickets ?? []).map((t) => t.event)).size;
 
   return (
-    <div className="mx-auto max-w-5xl px-4 py-8 sm:px-6 sm:py-12 lg:px-8">
+    <div className="mx-auto max-w-5xl overflow-x-hidden px-4 py-8 sm:px-6 sm:py-12 lg:px-8">
       <header className="mb-6">
         <h1 className="font-display text-3xl font-semibold text-ink sm:text-4xl">
           My Tickets
