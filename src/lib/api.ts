@@ -91,8 +91,10 @@ export type ApiEvent = {
     | string
     | { businessName?: string; name?: string; displayName?: string };
   platformFeePerTicket?: number;
-  tiers?: ApiTier[];
+    tiers?: ApiTier[];
   registrationClosed?: boolean;
+  checkInMode?: "single" | "multi-day";
+  checkInsPerDay?: number;
   lowestPrice?: number; // kobo
   isOnline?: boolean;
   onlineLink?: string | null;

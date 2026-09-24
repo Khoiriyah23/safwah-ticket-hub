@@ -198,6 +198,7 @@ function CreateEventPage() {
   // Multi-day check-in (optional) — the same ticket can be scanned once
   // per day across the event's date range, instead of once ever.
   const [multiDayCheckIn, setMultiDayCheckIn] = useState(false);
+  const [checkInsPerDay, setCheckInsPerDay] = useState("1");
 
   // Application gating (optional) — attendees apply and must be approved
   // by the organizer before they can claim/buy a ticket.
@@ -407,6 +408,8 @@ function CreateEventPage() {
       }
       if (multiDayCheckIn) {
         body.checkInMode = "multi-day";
+        const perDay = Math.max(1, Math.floor(Number(checkInsPerDay) || 1));
+        body.checkInsPerDay = perDay;
       }
       if (applicationRequired) {
         body.applicationRequired = true;
@@ -584,6 +587,19 @@ function CreateEventPage() {
               </div>
               <Switch checked={multiDayCheckIn} onCheckedChange={setMultiDayCheckIn} />
             </div>
+
+            {multiDayCheckIn && (
+              <Field label="Check-ins allowed per day" hint="e.g. 2 for a morning and afternoon session">
+                <Input
+                  type="number"
+                  min={1}
+                  step={1}
+                  value={checkInsPerDay}
+                  onChange={(e) => setCheckInsPerDay(e.target.value)}
+                  className="max-w-[120px]"
+                />
+              </Field>
+            )}
 
             <div className="flex items-center justify-between rounded-lg border border-border-warm p-3">
               <div>
