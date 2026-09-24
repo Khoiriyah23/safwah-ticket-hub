@@ -280,6 +280,9 @@ function EditEventPage() {
   // edits to a label/type don't orphan answers already submitted against
   // that question; only genuinely NEW questions get a fresh id.
   const [applicationRequired, setApplicationRequired] = useState(false);
+  const [multiDayCheckIn, setMultiDayCheckIn] = useState(false);
+  const [checkInsPerDay, setCheckInsPerDay] = useState("1");
+  const [checkInSaving, setCheckInSaving] = useState(false);
   const [questions, setQuestions] = useState<ApplicationQuestionDraft[]>([]);
 
   function addQuestion() {
@@ -331,6 +334,8 @@ function EditEventPage() {
         setCountry(ev.venue?.country ?? "Nigeria");
         setCoverImage(ev.coverImage ?? "");
         setApplicationRequired(!!ev.applicationRequired);
+        setMultiDayCheckIn(ev.checkInMode === "multi-day");
+        setCheckInsPerDay(String(ev.checkInsPerDay ?? 1));
         setQuestions(
           (ev.applicationForm?.questions ?? []).map((q) => ({
             id: q.id,
@@ -451,6 +456,28 @@ function EditEventPage() {
       setSubmitError(msg);
         } finally {
       setSubmitting(false);
+    }
+  }
+
+  // Independent of the tickets-sold block — an organizer can turn multi-day
+  // check-in on, or change how many scans are allowed per day, at any time,
+  // even while the event is already live and attendees have claimed tickets.
+  async function handleSaveCheckInSettings() {
+    const perDay = Math.max(1, Math.floor(Number(checkInsPerDay) || 1));
+    setCheckInSaving(true);
+    try {
+      await apiFetch(`/api/events/${id}`, {
+        method: "PATCH",
+        body: JSON.stringify({
+          checkInMode: multiDayCheckIn ? "multi-day" : "single",
+          checkInsPerDay: multiDayCheckIn ? perDay : 1,
+        }),
+      });
+      toast.success("Check-in settings updated");
+    } catch (err) {
+      toast.error((err as { message?: string })?.message ?? "Failed to update check-in settings.");
+    } finally {
+      setCheckInSaving(false);
     }
   }
 
@@ -578,6 +605,47 @@ function EditEventPage() {
               </div>
             </div>
           ))}
+        </div>
+      )}
+
+      {!loading && !error && (
+        <div className="flex flex-col gap-4 rounded-2xl border border-border-warm bg-surface p-6">
+          <div>
+            <h2 className="font-display text-lg text-ink">Check-In Settings</h2>
+            <p className="text-xs text-muted-ink">
+              Works even after tickets have sold and claimed — safe to change while the event is already live.
+            </p>
+          </div>
+
+          <div className="flex items-center justify-between rounded-lg border border-border-warm p-3">
+            <div>
+              <p className="text-sm font-medium text-ink">Multi-day check-in</p>
+              <p className="text-xs text-muted-ink">
+                For programs running across several days — each attendee can check in once per day, instead of once in total
+              </p>
+            </div>
+            <Switch checked={multiDayCheckIn} onCheckedChange={setMultiDayCheckIn} />
+          </div>
+
+          {multiDayCheckIn && (
+            <Field label="Check-ins allowed per day" hint="e.g. 2 for a morning and afternoon session">
+              <Input
+                type="number"
+                min={1}
+                step={1}
+                value={checkInsPerDay}
+                onChange={(e) => setCheckInsPerDay(e.target.value)}
+                className="max-w-[120px]"
+              />
+            </Field>
+          )}
+
+          <div className="flex justify-end">
+            <Button size="sm" onClick={handleSaveCheckInSettings} disabled={checkInSaving} className="gap-2">
+              {checkInSaving && <Loader2 className="h-4 w-4 animate-spin" />}
+              Save Check-In Settings
+            </Button>
+          </div>
         </div>
       )}
 
