@@ -13,7 +13,7 @@ export async function apiFetch<T = unknown>(
   const res = await fetch(`${API_BASE}${path}`, {
     ...options,
     headers: {
-      ...(isFormData ? {} : { "Content-Type": "application/json" }),
+      ...(isFormData ? {} : { "Content-Type":"application/json" }),
       ...(token ? { Authorization: `Bearer ${token}` } : {}),
       ...(options.headers ?? {}),
     },
@@ -33,6 +33,41 @@ export async function apiFetch<T = unknown>(
     throw err;
   }
   return data as T;
+}
+
+// For endpoints that return a file (Content-Disposition: attachment)
+// instead of JSON — apiFetch can't be reused since it always calls
+// .json() on the response body.
+export async function apiDownload(path: string, fallbackFilename: string): Promise<void> {
+  const token =
+    typeof window !== "undefined" ? window.localStorage.getItem(TOKEN_KEY) : null;
+  const res = await fetch(`${API_BASE}${path}`, {
+    headers: {
+      ...(token ? { Authorization: `Bearer ${token}` } : {}),
+    },
+  });
+  if (!res.ok) {
+    let message = res.statusText;
+    try {
+      const data = (await res.json()) as { message?: string };
+      if (data?.message) message = data.message;
+    } catch {
+      // no JSON body
+    }
+    const err = { status: res.status, message } as { status?: number; message?: string };
+    throw err;
+  }
+  const blob = await res.blob();
+  const disposition = res.headers.get("Content-Disposition") ?? "";
+  const match = disposition.match(/filename="?([^"]+)"?/);
+  const filename = match?.[1] ?? fallbackFilename;
+
+  const url = URL.createObjectURL(blob);
+  const link = document.createElement("a");
+  link.href = url;
+  link.download = filename;
+  link.click();
+  URL.revokeObjectURL(url);
 }
 
 // ============ Event types ============
