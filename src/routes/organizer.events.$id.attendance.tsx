@@ -1,7 +1,7 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
-import { ArrowLeft } from "lucide-react";
-import { apiFetch, type OrganizerEventsResponse } from "@/lib/api";
+import { ArrowLeft, Download } from "lucide-react";
+import { apiDownload, apiFetch, type OrganizerEventsResponse } from "@/lib/api";
 
 export const Route = createFileRoute("/organizer/events/$id/attendance")({
   head: () => ({ meta: [{ title: "Attendance · Safwah" }] }),
@@ -31,8 +31,11 @@ function AttendancePage() {
   const [dayNumberByDate, setDayNumberByDate] = useState<Record<string, number>>({});
   const [records, setRecords] = useState<AttendanceRecord[]>([]);
   const [eventTitle, setEventTitle] = useState("Event");
+  const [checkInMode, setCheckInMode] = useState<"single" | "multi-day" | undefined>(undefined);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(false);
+  const [downloading, setDownloading] = useState(false);
+  const [downloadError, setDownloadError] = useState<string | null>(null);
 
   useEffect(() => {
     setLoading(true);
@@ -53,13 +56,32 @@ function AttendancePage() {
         setDayNumberByDate(res.dayNumberByDate ?? {});
         setRecords(res.records);
         const match = evs?.events?.find((e) => e._id === id);
-        if (match) setEventTitle(match.title);
+        if (match) {
+          setEventTitle(match.title);
+          setCheckInMode(match.checkInMode);
+        }
       })
       .catch(() => setError(true))
       .finally(() => setLoading(false));
   }, [id]);
 
   const days = Object.keys(dailyCounts).sort().reverse();
+
+  async function downloadCsv() {
+    setDownloading(true);
+    setDownloadError(null);
+    try {
+      await apiDownload(
+        `/api/organizers/events/${id}/attendance/export`,
+        `${eventTitle.replace(/[^a-z0-9]+/gi, "-")}-attendance.csv`,
+      );
+    } catch (err) {
+      const e = err as { message?: string };
+      setDownloadError(e?.message ?? "Couldn't download attendance CSV.");
+    } finally {
+      setDownloading(false);
+    }
+  }
 
   return (
     <div className="flex flex-col gap-6">
@@ -72,12 +94,26 @@ function AttendancePage() {
         </Link>
       </div>
 
-      <div>
-        <h1 className="font-display text-3xl text-ink sm:text-4xl">{eventTitle}</h1>
-        <p className="mt-2 font-mono text-[10px] uppercase tracking-widest text-muted-ink">
-          Daily attendance
-        </p>
+      <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
+        <div>
+          <h1 className="font-display text-3xl text-ink sm:text-4xl">{eventTitle}</h1>
+          <p className="mt-2 font-mono text-[10px] uppercase tracking-widest text-muted-ink">
+            Daily attendance
+          </p>
+        </div>
+        {checkInMode === "multi-day" && (
+          <button
+            type="button"
+            onClick={downloadCsv}
+            disabled={downloading}
+            className="inline-flex items-center gap-2 rounded-xl border border-border-warm px-4 py-2 text-sm font-medium text-ink hover:bg-surface disabled:opacity-50"
+          >
+            <Download className="h-4 w-4" />
+            {downloading ? "Downloading…" : "Download CSV"}
+          </button>
+        )}
       </div>
+      {downloadError && <p className="text-sm text-red-600">{downloadError}</p>}
 
       {loading && (
         <div className="rounded-2xl border border-border-warm bg-surface p-10 text-center text-sm text-muted-ink">
