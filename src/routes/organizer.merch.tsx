@@ -28,9 +28,17 @@ type Draft = {
   priceNaira: string;
   stock: string;
   image: string;
+  variants: { label: string; stock: string }[];
 };
 
-const emptyDraft: Draft = { name: "", description: "", priceNaira: "", stock: "", image: "" };
+const emptyDraft: Draft = {
+  name: "",
+  description: "",
+  priceNaira: "",
+  stock: "",
+  image: "",
+  variants: [],
+};
 
 function Field({ label, children }: { label: string; children: React.ReactNode }) {
   return (
@@ -73,6 +81,7 @@ function OrganizerMerchPage() {
       priceNaira: String(item.price / 100),
       stock: String(item.stock),
       image: item.images[0] ?? "",
+      variants: item.variants.map((v) => ({ label: v.label, stock: String(v.stock) })),
     });
     setShowForm(true);
   }
@@ -83,12 +92,17 @@ function OrganizerMerchPage() {
     if (!price || price < 0) return toast.error("Enter a valid price.");
     const stock = Math.max(0, Math.floor(Number(draft.stock) || 0));
 
+    const validVariants = draft.variants
+      .filter((v) => v.label.trim())
+      .map((v) => ({ label: v.label.trim(), stock: Math.max(0, Math.floor(Number(v.stock) || 0)) }));
+
     const payload = {
       name: draft.name.trim(),
       description: draft.description.trim() || undefined,
       price,
       stock,
       images: draft.image ? [draft.image] : [],
+      variants: validVariants,
     };
 
     setSaving(true);
@@ -178,6 +192,65 @@ function OrganizerMerchPage() {
               />
             </Field>
           </div>
+          <div>
+            <div className="flex items-center justify-between">
+              <Label>Sizes / Variants (optional)</Label>
+              <Button
+                type="button"
+                variant="ghost"
+                size="sm"
+                onClick={() =>
+                  setDraft((d) => ({ ...d, variants: [...d.variants, { label: "", stock: "" }] }))
+                }
+              >
+                + Add size
+              </Button>
+            </div>
+            <div className="mt-1 flex flex-col gap-2">
+              {draft.variants.map((v, i) => (
+                <div key={i} className="flex gap-2">
+                  <Input
+                    placeholder="e.g. Medium"
+                    value={v.label}
+                    onChange={(e) =>
+                      setDraft((d) => ({
+                        ...d,
+                        variants: d.variants.map((x, j) =>
+                          j === i ? { ...x, label: e.target.value } : x
+                        ),
+                      }))
+                    }
+                  />
+                  <Input
+                    type="number"
+                    min={0}
+                    placeholder="Stock"
+                    className="w-28"
+                    value={v.stock}
+                    onChange={(e) =>
+                      setDraft((d) => ({
+                        ...d,
+                        variants: d.variants.map((x, j) =>
+                          j === i ? { ...x, stock: e.target.value } : x
+                        ),
+                      }))
+                    }
+                  />
+                  <Button
+                    type="button"
+                    variant="ghost"
+                    size="icon"
+                    onClick={() =>
+                      setDraft((d) => ({ ...d, variants: d.variants.filter((_, j) => j !== i) }))
+                    }
+                  >
+                    <Trash2 className="h-4 w-4 text-ember" />
+                  </Button>
+                </div>
+              ))}
+            </div>
+          </div>
+
           <div className="flex gap-2">
             <Button onClick={handleSave} disabled={saving}>
               {saving ? "Saving…" : editingId ? "Save Changes" : "Add Item"}
