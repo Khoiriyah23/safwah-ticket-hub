@@ -130,6 +130,8 @@ export type ApiEvent = {
   registrationClosed?: boolean;
   checkInMode?: "single" | "multi-day";
   checkInsPerDay?: number;
+  merchEnabled?: boolean;
+  merchFulfillmentMode?: "pickup" | "ship" | "both";
   lowestPrice?: number; // kobo
   isOnline?: boolean;
   onlineLink?: string | null;
