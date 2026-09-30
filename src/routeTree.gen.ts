@@ -9,83 +9,44 @@
 // Additionally, you should also exclude this file from your linter and/or formatter to prevent it from being checked or modified.
 
 import { Route as rootRouteImport } from './routes/__root'
-import { Route as IndexRouteImport } from './routes/index'
-import { Route as AccountRouteImport } from './routes/account'
-import { Route as AdminRouteImport } from './routes/admin'
-import { Route as DesignSystemRouteImport } from './routes/design-system'
-import { Route as ForgotPasswordRouteImport } from './routes/forgot-password'
-import { Route as LoginRouteImport } from './routes/login'
-import { Route as MyTicketsRouteImport } from './routes/my-tickets'
-import { Route as OrganizerRouteImport } from './routes/organizer'
-import { Route as RegisterRouteImport } from './routes/register'
-import { Route as SetPasswordRouteImport } from './routes/set-password'
 import { Route as VerifyEmailRouteImport } from './routes/verify-email'
-import { Route as AdminIndexRouteImport } from './routes/admin.index'
-import { Route as AdminEventsRouteImport } from './routes/admin.events'
-import { Route as AdminGuestPackagesRouteImport } from './routes/admin.guest-packages'
-import { Route as AdminOrganizersRouteImport } from './routes/admin.organizers'
-import { Route as AdminTransactionsRouteImport } from './routes/admin.transactions'
-import { Route as AdminUsersRouteImport } from './routes/admin.users'
-import { Route as EventsIndexRouteImport } from './routes/events.index'
-import { Route as EventsIdRouteImport } from './routes/events.$id'
+import { Route as SetPasswordRouteImport } from './routes/set-password'
+import { Route as RegisterRouteImport } from './routes/register'
+import { Route as OrganizerRouteImport } from './routes/organizer'
+import { Route as MyTicketsRouteImport } from './routes/my-tickets'
+import { Route as LoginRouteImport } from './routes/login'
+import { Route as ForgotPasswordRouteImport } from './routes/forgot-password'
+import { Route as DesignSystemRouteImport } from './routes/design-system'
+import { Route as AdminRouteImport } from './routes/admin'
+import { Route as AccountRouteImport } from './routes/account'
+import { Route as IndexRouteImport } from './routes/index'
 import { Route as OrganizerIndexRouteImport } from './routes/organizer.index'
-import { Route as OrganizerCreateRouteImport } from './routes/organizer.create'
-import { Route as OrganizerSettingsRouteImport } from './routes/organizer.settings'
-import { Route as PaymentVerifyRouteImport } from './routes/payment.verify'
+import { Route as EventsIndexRouteImport } from './routes/events.index'
+import { Route as AdminIndexRouteImport } from './routes/admin.index'
 import { Route as TicketsTicketCodeRouteImport } from './routes/tickets.$ticketCode'
+import { Route as PaymentVerifyRouteImport } from './routes/payment.verify'
+import { Route as OrganizerSettingsRouteImport } from './routes/organizer.settings'
+import { Route as OrganizerMerchRouteImport } from './routes/organizer.merch'
+import { Route as OrganizerCreateRouteImport } from './routes/organizer.create'
+import { Route as EventsIdRouteImport } from './routes/events.$id'
+import { Route as AdminUsersRouteImport } from './routes/admin.users'
+import { Route as AdminTransactionsRouteImport } from './routes/admin.transactions'
+import { Route as AdminOrganizersRouteImport } from './routes/admin.organizers'
+import { Route as AdminGuestPackagesRouteImport } from './routes/admin.guest-packages'
+import { Route as AdminEventsRouteImport } from './routes/admin.events'
 import { Route as OrganizerScanEventIdRouteImport } from './routes/organizer_.scan.$eventId'
-import { Route as OrganizerEventsIdAnalyticsRouteImport } from './routes/organizer.events.$id.analytics'
-import { Route as OrganizerEventsIdApplicationsRouteImport } from './routes/organizer.events.$id.applications'
-import { Route as OrganizerEventsIdAttendanceRouteImport } from './routes/organizer.events.$id.attendance'
-import { Route as OrganizerEventsIdAttendeesRouteImport } from './routes/organizer.events.$id.attendees'
-import { Route as OrganizerEventsIdEditRouteImport } from './routes/organizer.events.$id.edit'
-import { Route as OrganizerEventsIdPackageRouteImport } from './routes/organizer.events.$id.package'
-import { Route as OrganizerEventsIdPackageVerifyRouteImport } from './routes/organizer.events.$id.package-verify'
 import { Route as OrganizerEventsIdScannersRouteImport } from './routes/organizer.events.$id.scanners'
+import { Route as OrganizerEventsIdPackageVerifyRouteImport } from './routes/organizer.events.$id.package-verify'
+import { Route as OrganizerEventsIdPackageRouteImport } from './routes/organizer.events.$id.package'
+import { Route as OrganizerEventsIdEditRouteImport } from './routes/organizer.events.$id.edit'
+import { Route as OrganizerEventsIdAttendeesRouteImport } from './routes/organizer.events.$id.attendees'
+import { Route as OrganizerEventsIdAttendanceRouteImport } from './routes/organizer.events.$id.attendance'
+import { Route as OrganizerEventsIdApplicationsRouteImport } from './routes/organizer.events.$id.applications'
+import { Route as OrganizerEventsIdAnalyticsRouteImport } from './routes/organizer.events.$id.analytics'
 
-const IndexRoute = IndexRouteImport.update({
-  id: '/',
-  path: '/',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const AccountRoute = AccountRouteImport.update({
-  id: '/account',
-  path: '/account',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const AdminRoute = AdminRouteImport.update({
-  id: '/admin',
-  path: '/admin',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const DesignSystemRoute = DesignSystemRouteImport.update({
-  id: '/design-system',
-  path: '/design-system',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const ForgotPasswordRoute = ForgotPasswordRouteImport.update({
-  id: '/forgot-password',
-  path: '/forgot-password',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const LoginRoute = LoginRouteImport.update({
-  id: '/login',
-  path: '/login',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const MyTicketsRoute = MyTicketsRouteImport.update({
-  id: '/my-tickets',
-  path: '/my-tickets',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const OrganizerRoute = OrganizerRouteImport.update({
-  id: '/organizer',
-  path: '/organizer',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const RegisterRoute = RegisterRouteImport.update({
-  id: '/register',
-  path: '/register',
+const VerifyEmailRoute = VerifyEmailRouteImport.update({
+  id: '/verify-email',
+  path: '/verify-email',
   getParentRoute: () => rootRouteImport,
 } as any)
 const SetPasswordRoute = SetPasswordRouteImport.update({
@@ -93,49 +54,49 @@ const SetPasswordRoute = SetPasswordRouteImport.update({
   path: '/set-password',
   getParentRoute: () => rootRouteImport,
 } as any)
-const VerifyEmailRoute = VerifyEmailRouteImport.update({
-  id: '/verify-email',
-  path: '/verify-email',
+const RegisterRoute = RegisterRouteImport.update({
+  id: '/register',
+  path: '/register',
   getParentRoute: () => rootRouteImport,
 } as any)
-const AdminIndexRoute = AdminIndexRouteImport.update({
+const OrganizerRoute = OrganizerRouteImport.update({
+  id: '/organizer',
+  path: '/organizer',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const MyTicketsRoute = MyTicketsRouteImport.update({
+  id: '/my-tickets',
+  path: '/my-tickets',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const LoginRoute = LoginRouteImport.update({
+  id: '/login',
+  path: '/login',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ForgotPasswordRoute = ForgotPasswordRouteImport.update({
+  id: '/forgot-password',
+  path: '/forgot-password',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const DesignSystemRoute = DesignSystemRouteImport.update({
+  id: '/design-system',
+  path: '/design-system',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AdminRoute = AdminRouteImport.update({
+  id: '/admin',
+  path: '/admin',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AccountRoute = AccountRouteImport.update({
+  id: '/account',
+  path: '/account',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const IndexRoute = IndexRouteImport.update({
   id: '/',
   path: '/',
-  getParentRoute: () => AdminRoute,
-} as any)
-const AdminEventsRoute = AdminEventsRouteImport.update({
-  id: '/events',
-  path: '/events',
-  getParentRoute: () => AdminRoute,
-} as any)
-const AdminGuestPackagesRoute = AdminGuestPackagesRouteImport.update({
-  id: '/guest-packages',
-  path: '/guest-packages',
-  getParentRoute: () => AdminRoute,
-} as any)
-const AdminOrganizersRoute = AdminOrganizersRouteImport.update({
-  id: '/organizers',
-  path: '/organizers',
-  getParentRoute: () => AdminRoute,
-} as any)
-const AdminTransactionsRoute = AdminTransactionsRouteImport.update({
-  id: '/transactions',
-  path: '/transactions',
-  getParentRoute: () => AdminRoute,
-} as any)
-const AdminUsersRoute = AdminUsersRouteImport.update({
-  id: '/users',
-  path: '/users',
-  getParentRoute: () => AdminRoute,
-} as any)
-const EventsIndexRoute = EventsIndexRouteImport.update({
-  id: '/events/',
-  path: '/events/',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const EventsIdRoute = EventsIdRouteImport.update({
-  id: '/events/$id',
-  path: '/events/$id',
   getParentRoute: () => rootRouteImport,
 } as any)
 const OrganizerIndexRoute = OrganizerIndexRouteImport.update({
@@ -143,64 +104,80 @@ const OrganizerIndexRoute = OrganizerIndexRouteImport.update({
   path: '/',
   getParentRoute: () => OrganizerRoute,
 } as any)
-const OrganizerCreateRoute = OrganizerCreateRouteImport.update({
-  id: '/create',
-  path: '/create',
-  getParentRoute: () => OrganizerRoute,
-} as any)
-const OrganizerSettingsRoute = OrganizerSettingsRouteImport.update({
-  id: '/settings',
-  path: '/settings',
-  getParentRoute: () => OrganizerRoute,
-} as any)
-const PaymentVerifyRoute = PaymentVerifyRouteImport.update({
-  id: '/payment/verify',
-  path: '/payment/verify',
+const EventsIndexRoute = EventsIndexRouteImport.update({
+  id: '/events/',
+  path: '/events/',
   getParentRoute: () => rootRouteImport,
+} as any)
+const AdminIndexRoute = AdminIndexRouteImport.update({
+  id: '/',
+  path: '/',
+  getParentRoute: () => AdminRoute,
 } as any)
 const TicketsTicketCodeRoute = TicketsTicketCodeRouteImport.update({
   id: '/tickets/$ticketCode',
   path: '/tickets/$ticketCode',
   getParentRoute: () => rootRouteImport,
 } as any)
+const PaymentVerifyRoute = PaymentVerifyRouteImport.update({
+  id: '/payment/verify',
+  path: '/payment/verify',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const OrganizerSettingsRoute = OrganizerSettingsRouteImport.update({
+  id: '/settings',
+  path: '/settings',
+  getParentRoute: () => OrganizerRoute,
+} as any)
+const OrganizerMerchRoute = OrganizerMerchRouteImport.update({
+  id: '/merch',
+  path: '/merch',
+  getParentRoute: () => OrganizerRoute,
+} as any)
+const OrganizerCreateRoute = OrganizerCreateRouteImport.update({
+  id: '/create',
+  path: '/create',
+  getParentRoute: () => OrganizerRoute,
+} as any)
+const EventsIdRoute = EventsIdRouteImport.update({
+  id: '/events/$id',
+  path: '/events/$id',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AdminUsersRoute = AdminUsersRouteImport.update({
+  id: '/users',
+  path: '/users',
+  getParentRoute: () => AdminRoute,
+} as any)
+const AdminTransactionsRoute = AdminTransactionsRouteImport.update({
+  id: '/transactions',
+  path: '/transactions',
+  getParentRoute: () => AdminRoute,
+} as any)
+const AdminOrganizersRoute = AdminOrganizersRouteImport.update({
+  id: '/organizers',
+  path: '/organizers',
+  getParentRoute: () => AdminRoute,
+} as any)
+const AdminGuestPackagesRoute = AdminGuestPackagesRouteImport.update({
+  id: '/guest-packages',
+  path: '/guest-packages',
+  getParentRoute: () => AdminRoute,
+} as any)
+const AdminEventsRoute = AdminEventsRouteImport.update({
+  id: '/events',
+  path: '/events',
+  getParentRoute: () => AdminRoute,
+} as any)
 const OrganizerScanEventIdRoute = OrganizerScanEventIdRouteImport.update({
   id: '/organizer_/scan/$eventId',
   path: '/organizer/scan/$eventId',
   getParentRoute: () => rootRouteImport,
 } as any)
-const OrganizerEventsIdAnalyticsRoute =
-  OrganizerEventsIdAnalyticsRouteImport.update({
-    id: '/events/$id/analytics',
-    path: '/events/$id/analytics',
-    getParentRoute: () => OrganizerRoute,
-  } as any)
-const OrganizerEventsIdApplicationsRoute =
-  OrganizerEventsIdApplicationsRouteImport.update({
-    id: '/events/$id/applications',
-    path: '/events/$id/applications',
-    getParentRoute: () => OrganizerRoute,
-  } as any)
-const OrganizerEventsIdAttendanceRoute =
-  OrganizerEventsIdAttendanceRouteImport.update({
-    id: '/events/$id/attendance',
-    path: '/events/$id/attendance',
-    getParentRoute: () => OrganizerRoute,
-  } as any)
-const OrganizerEventsIdAttendeesRoute =
-  OrganizerEventsIdAttendeesRouteImport.update({
-    id: '/events/$id/attendees',
-    path: '/events/$id/attendees',
-    getParentRoute: () => OrganizerRoute,
-  } as any)
-const OrganizerEventsIdEditRoute = OrganizerEventsIdEditRouteImport.update({
-  id: '/events/$id/edit',
-  path: '/events/$id/edit',
-  getParentRoute: () => OrganizerRoute,
-} as any)
-const OrganizerEventsIdPackageRoute =
-  OrganizerEventsIdPackageRouteImport.update({
-    id: '/events/$id/package',
-    path: '/events/$id/package',
+const OrganizerEventsIdScannersRoute =
+  OrganizerEventsIdScannersRouteImport.update({
+    id: '/events/$id/scanners',
+    path: '/events/$id/scanners',
     getParentRoute: () => OrganizerRoute,
   } as any)
 const OrganizerEventsIdPackageVerifyRoute =
@@ -209,10 +186,39 @@ const OrganizerEventsIdPackageVerifyRoute =
     path: '/events/$id/package-verify',
     getParentRoute: () => OrganizerRoute,
   } as any)
-const OrganizerEventsIdScannersRoute =
-  OrganizerEventsIdScannersRouteImport.update({
-    id: '/events/$id/scanners',
-    path: '/events/$id/scanners',
+const OrganizerEventsIdPackageRoute =
+  OrganizerEventsIdPackageRouteImport.update({
+    id: '/events/$id/package',
+    path: '/events/$id/package',
+    getParentRoute: () => OrganizerRoute,
+  } as any)
+const OrganizerEventsIdEditRoute = OrganizerEventsIdEditRouteImport.update({
+  id: '/events/$id/edit',
+  path: '/events/$id/edit',
+  getParentRoute: () => OrganizerRoute,
+} as any)
+const OrganizerEventsIdAttendeesRoute =
+  OrganizerEventsIdAttendeesRouteImport.update({
+    id: '/events/$id/attendees',
+    path: '/events/$id/attendees',
+    getParentRoute: () => OrganizerRoute,
+  } as any)
+const OrganizerEventsIdAttendanceRoute =
+  OrganizerEventsIdAttendanceRouteImport.update({
+    id: '/events/$id/attendance',
+    path: '/events/$id/attendance',
+    getParentRoute: () => OrganizerRoute,
+  } as any)
+const OrganizerEventsIdApplicationsRoute =
+  OrganizerEventsIdApplicationsRouteImport.update({
+    id: '/events/$id/applications',
+    path: '/events/$id/applications',
+    getParentRoute: () => OrganizerRoute,
+  } as any)
+const OrganizerEventsIdAnalyticsRoute =
+  OrganizerEventsIdAnalyticsRouteImport.update({
+    id: '/events/$id/analytics',
+    path: '/events/$id/analytics',
     getParentRoute: () => OrganizerRoute,
   } as any)
 
@@ -235,6 +241,7 @@ export interface FileRoutesByFullPath {
   '/admin/users': typeof AdminUsersRoute
   '/events/$id': typeof EventsIdRoute
   '/organizer/create': typeof OrganizerCreateRoute
+  '/organizer/merch': typeof OrganizerMerchRoute
   '/organizer/settings': typeof OrganizerSettingsRoute
   '/payment/verify': typeof PaymentVerifyRoute
   '/tickets/$ticketCode': typeof TicketsTicketCodeRoute
@@ -268,6 +275,7 @@ export interface FileRoutesByTo {
   '/admin/users': typeof AdminUsersRoute
   '/events/$id': typeof EventsIdRoute
   '/organizer/create': typeof OrganizerCreateRoute
+  '/organizer/merch': typeof OrganizerMerchRoute
   '/organizer/settings': typeof OrganizerSettingsRoute
   '/payment/verify': typeof PaymentVerifyRoute
   '/tickets/$ticketCode': typeof TicketsTicketCodeRoute
@@ -304,6 +312,7 @@ export interface FileRoutesById {
   '/admin/users': typeof AdminUsersRoute
   '/events/$id': typeof EventsIdRoute
   '/organizer/create': typeof OrganizerCreateRoute
+  '/organizer/merch': typeof OrganizerMerchRoute
   '/organizer/settings': typeof OrganizerSettingsRoute
   '/payment/verify': typeof PaymentVerifyRoute
   '/tickets/$ticketCode': typeof TicketsTicketCodeRoute
@@ -341,6 +350,7 @@ export interface FileRouteTypes {
     | '/admin/users'
     | '/events/$id'
     | '/organizer/create'
+    | '/organizer/merch'
     | '/organizer/settings'
     | '/payment/verify'
     | '/tickets/$ticketCode'
@@ -374,6 +384,7 @@ export interface FileRouteTypes {
     | '/admin/users'
     | '/events/$id'
     | '/organizer/create'
+    | '/organizer/merch'
     | '/organizer/settings'
     | '/payment/verify'
     | '/tickets/$ticketCode'
@@ -409,6 +420,7 @@ export interface FileRouteTypes {
     | '/admin/users'
     | '/events/$id'
     | '/organizer/create'
+    | '/organizer/merch'
     | '/organizer/settings'
     | '/payment/verify'
     | '/tickets/$ticketCode'
@@ -447,67 +459,11 @@ export interface RootRouteChildren {
 
 declare module '@tanstack/react-router' {
   interface FileRoutesByPath {
-    '/': {
-      id: '/'
-      path: '/'
-      fullPath: '/'
-      preLoaderRoute: typeof IndexRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/account': {
-      id: '/account'
-      path: '/account'
-      fullPath: '/account'
-      preLoaderRoute: typeof AccountRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/admin': {
-      id: '/admin'
-      path: '/admin'
-      fullPath: '/admin'
-      preLoaderRoute: typeof AdminRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/design-system': {
-      id: '/design-system'
-      path: '/design-system'
-      fullPath: '/design-system'
-      preLoaderRoute: typeof DesignSystemRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/forgot-password': {
-      id: '/forgot-password'
-      path: '/forgot-password'
-      fullPath: '/forgot-password'
-      preLoaderRoute: typeof ForgotPasswordRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/login': {
-      id: '/login'
-      path: '/login'
-      fullPath: '/login'
-      preLoaderRoute: typeof LoginRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/my-tickets': {
-      id: '/my-tickets'
-      path: '/my-tickets'
-      fullPath: '/my-tickets'
-      preLoaderRoute: typeof MyTicketsRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/organizer': {
-      id: '/organizer'
-      path: '/organizer'
-      fullPath: '/organizer'
-      preLoaderRoute: typeof OrganizerRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/register': {
-      id: '/register'
-      path: '/register'
-      fullPath: '/register'
-      preLoaderRoute: typeof RegisterRouteImport
+    '/verify-email': {
+      id: '/verify-email'
+      path: '/verify-email'
+      fullPath: '/verify-email'
+      preLoaderRoute: typeof VerifyEmailRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/set-password': {
@@ -517,67 +473,67 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof SetPasswordRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/verify-email': {
-      id: '/verify-email'
-      path: '/verify-email'
-      fullPath: '/verify-email'
-      preLoaderRoute: typeof VerifyEmailRouteImport
+    '/register': {
+      id: '/register'
+      path: '/register'
+      fullPath: '/register'
+      preLoaderRoute: typeof RegisterRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/admin/': {
-      id: '/admin/'
+    '/organizer': {
+      id: '/organizer'
+      path: '/organizer'
+      fullPath: '/organizer'
+      preLoaderRoute: typeof OrganizerRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/my-tickets': {
+      id: '/my-tickets'
+      path: '/my-tickets'
+      fullPath: '/my-tickets'
+      preLoaderRoute: typeof MyTicketsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/login': {
+      id: '/login'
+      path: '/login'
+      fullPath: '/login'
+      preLoaderRoute: typeof LoginRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/forgot-password': {
+      id: '/forgot-password'
+      path: '/forgot-password'
+      fullPath: '/forgot-password'
+      preLoaderRoute: typeof ForgotPasswordRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/design-system': {
+      id: '/design-system'
+      path: '/design-system'
+      fullPath: '/design-system'
+      preLoaderRoute: typeof DesignSystemRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/admin': {
+      id: '/admin'
+      path: '/admin'
+      fullPath: '/admin'
+      preLoaderRoute: typeof AdminRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/account': {
+      id: '/account'
+      path: '/account'
+      fullPath: '/account'
+      preLoaderRoute: typeof AccountRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/': {
+      id: '/'
       path: '/'
-      fullPath: '/admin/'
-      preLoaderRoute: typeof AdminIndexRouteImport
-      parentRoute: typeof AdminRoute
-    }
-    '/admin/events': {
-      id: '/admin/events'
-      path: '/events'
-      fullPath: '/admin/events'
-      preLoaderRoute: typeof AdminEventsRouteImport
-      parentRoute: typeof AdminRoute
-    }
-    '/admin/guest-packages': {
-      id: '/admin/guest-packages'
-      path: '/guest-packages'
-      fullPath: '/admin/guest-packages'
-      preLoaderRoute: typeof AdminGuestPackagesRouteImport
-      parentRoute: typeof AdminRoute
-    }
-    '/admin/organizers': {
-      id: '/admin/organizers'
-      path: '/organizers'
-      fullPath: '/admin/organizers'
-      preLoaderRoute: typeof AdminOrganizersRouteImport
-      parentRoute: typeof AdminRoute
-    }
-    '/admin/transactions': {
-      id: '/admin/transactions'
-      path: '/transactions'
-      fullPath: '/admin/transactions'
-      preLoaderRoute: typeof AdminTransactionsRouteImport
-      parentRoute: typeof AdminRoute
-    }
-    '/admin/users': {
-      id: '/admin/users'
-      path: '/users'
-      fullPath: '/admin/users'
-      preLoaderRoute: typeof AdminUsersRouteImport
-      parentRoute: typeof AdminRoute
-    }
-    '/events/': {
-      id: '/events/'
-      path: '/events'
-      fullPath: '/events/'
-      preLoaderRoute: typeof EventsIndexRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/events/$id': {
-      id: '/events/$id'
-      path: '/events/$id'
-      fullPath: '/events/$id'
-      preLoaderRoute: typeof EventsIdRouteImport
+      fullPath: '/'
+      preLoaderRoute: typeof IndexRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/organizer/': {
@@ -587,26 +543,19 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof OrganizerIndexRouteImport
       parentRoute: typeof OrganizerRoute
     }
-    '/organizer/create': {
-      id: '/organizer/create'
-      path: '/create'
-      fullPath: '/organizer/create'
-      preLoaderRoute: typeof OrganizerCreateRouteImport
-      parentRoute: typeof OrganizerRoute
-    }
-    '/organizer/settings': {
-      id: '/organizer/settings'
-      path: '/settings'
-      fullPath: '/organizer/settings'
-      preLoaderRoute: typeof OrganizerSettingsRouteImport
-      parentRoute: typeof OrganizerRoute
-    }
-    '/payment/verify': {
-      id: '/payment/verify'
-      path: '/payment/verify'
-      fullPath: '/payment/verify'
-      preLoaderRoute: typeof PaymentVerifyRouteImport
+    '/events/': {
+      id: '/events/'
+      path: '/events'
+      fullPath: '/events/'
+      preLoaderRoute: typeof EventsIndexRouteImport
       parentRoute: typeof rootRouteImport
+    }
+    '/admin/': {
+      id: '/admin/'
+      path: '/'
+      fullPath: '/admin/'
+      preLoaderRoute: typeof AdminIndexRouteImport
+      parentRoute: typeof AdminRoute
     }
     '/tickets/$ticketCode': {
       id: '/tickets/$ticketCode'
@@ -615,6 +564,76 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof TicketsTicketCodeRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/payment/verify': {
+      id: '/payment/verify'
+      path: '/payment/verify'
+      fullPath: '/payment/verify'
+      preLoaderRoute: typeof PaymentVerifyRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/organizer/settings': {
+      id: '/organizer/settings'
+      path: '/settings'
+      fullPath: '/organizer/settings'
+      preLoaderRoute: typeof OrganizerSettingsRouteImport
+      parentRoute: typeof OrganizerRoute
+    }
+    '/organizer/merch': {
+      id: '/organizer/merch'
+      path: '/merch'
+      fullPath: '/organizer/merch'
+      preLoaderRoute: typeof OrganizerMerchRouteImport
+      parentRoute: typeof OrganizerRoute
+    }
+    '/organizer/create': {
+      id: '/organizer/create'
+      path: '/create'
+      fullPath: '/organizer/create'
+      preLoaderRoute: typeof OrganizerCreateRouteImport
+      parentRoute: typeof OrganizerRoute
+    }
+    '/events/$id': {
+      id: '/events/$id'
+      path: '/events/$id'
+      fullPath: '/events/$id'
+      preLoaderRoute: typeof EventsIdRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/admin/users': {
+      id: '/admin/users'
+      path: '/users'
+      fullPath: '/admin/users'
+      preLoaderRoute: typeof AdminUsersRouteImport
+      parentRoute: typeof AdminRoute
+    }
+    '/admin/transactions': {
+      id: '/admin/transactions'
+      path: '/transactions'
+      fullPath: '/admin/transactions'
+      preLoaderRoute: typeof AdminTransactionsRouteImport
+      parentRoute: typeof AdminRoute
+    }
+    '/admin/organizers': {
+      id: '/admin/organizers'
+      path: '/organizers'
+      fullPath: '/admin/organizers'
+      preLoaderRoute: typeof AdminOrganizersRouteImport
+      parentRoute: typeof AdminRoute
+    }
+    '/admin/guest-packages': {
+      id: '/admin/guest-packages'
+      path: '/guest-packages'
+      fullPath: '/admin/guest-packages'
+      preLoaderRoute: typeof AdminGuestPackagesRouteImport
+      parentRoute: typeof AdminRoute
+    }
+    '/admin/events': {
+      id: '/admin/events'
+      path: '/events'
+      fullPath: '/admin/events'
+      preLoaderRoute: typeof AdminEventsRouteImport
+      parentRoute: typeof AdminRoute
+    }
     '/organizer_/scan/$eventId': {
       id: '/organizer_/scan/$eventId'
       path: '/organizer/scan/$eventId'
@@ -622,46 +641,11 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof OrganizerScanEventIdRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/organizer/events/$id/analytics': {
-      id: '/organizer/events/$id/analytics'
-      path: '/events/$id/analytics'
-      fullPath: '/organizer/events/$id/analytics'
-      preLoaderRoute: typeof OrganizerEventsIdAnalyticsRouteImport
-      parentRoute: typeof OrganizerRoute
-    }
-    '/organizer/events/$id/applications': {
-      id: '/organizer/events/$id/applications'
-      path: '/events/$id/applications'
-      fullPath: '/organizer/events/$id/applications'
-      preLoaderRoute: typeof OrganizerEventsIdApplicationsRouteImport
-      parentRoute: typeof OrganizerRoute
-    }
-    '/organizer/events/$id/attendance': {
-      id: '/organizer/events/$id/attendance'
-      path: '/events/$id/attendance'
-      fullPath: '/organizer/events/$id/attendance'
-      preLoaderRoute: typeof OrganizerEventsIdAttendanceRouteImport
-      parentRoute: typeof OrganizerRoute
-    }
-    '/organizer/events/$id/attendees': {
-      id: '/organizer/events/$id/attendees'
-      path: '/events/$id/attendees'
-      fullPath: '/organizer/events/$id/attendees'
-      preLoaderRoute: typeof OrganizerEventsIdAttendeesRouteImport
-      parentRoute: typeof OrganizerRoute
-    }
-    '/organizer/events/$id/edit': {
-      id: '/organizer/events/$id/edit'
-      path: '/events/$id/edit'
-      fullPath: '/organizer/events/$id/edit'
-      preLoaderRoute: typeof OrganizerEventsIdEditRouteImport
-      parentRoute: typeof OrganizerRoute
-    }
-    '/organizer/events/$id/package': {
-      id: '/organizer/events/$id/package'
-      path: '/events/$id/package'
-      fullPath: '/organizer/events/$id/package'
-      preLoaderRoute: typeof OrganizerEventsIdPackageRouteImport
+    '/organizer/events/$id/scanners': {
+      id: '/organizer/events/$id/scanners'
+      path: '/events/$id/scanners'
+      fullPath: '/organizer/events/$id/scanners'
+      preLoaderRoute: typeof OrganizerEventsIdScannersRouteImport
       parentRoute: typeof OrganizerRoute
     }
     '/organizer/events/$id/package-verify': {
@@ -671,11 +655,46 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof OrganizerEventsIdPackageVerifyRouteImport
       parentRoute: typeof OrganizerRoute
     }
-    '/organizer/events/$id/scanners': {
-      id: '/organizer/events/$id/scanners'
-      path: '/events/$id/scanners'
-      fullPath: '/organizer/events/$id/scanners'
-      preLoaderRoute: typeof OrganizerEventsIdScannersRouteImport
+    '/organizer/events/$id/package': {
+      id: '/organizer/events/$id/package'
+      path: '/events/$id/package'
+      fullPath: '/organizer/events/$id/package'
+      preLoaderRoute: typeof OrganizerEventsIdPackageRouteImport
+      parentRoute: typeof OrganizerRoute
+    }
+    '/organizer/events/$id/edit': {
+      id: '/organizer/events/$id/edit'
+      path: '/events/$id/edit'
+      fullPath: '/organizer/events/$id/edit'
+      preLoaderRoute: typeof OrganizerEventsIdEditRouteImport
+      parentRoute: typeof OrganizerRoute
+    }
+    '/organizer/events/$id/attendees': {
+      id: '/organizer/events/$id/attendees'
+      path: '/events/$id/attendees'
+      fullPath: '/organizer/events/$id/attendees'
+      preLoaderRoute: typeof OrganizerEventsIdAttendeesRouteImport
+      parentRoute: typeof OrganizerRoute
+    }
+    '/organizer/events/$id/attendance': {
+      id: '/organizer/events/$id/attendance'
+      path: '/events/$id/attendance'
+      fullPath: '/organizer/events/$id/attendance'
+      preLoaderRoute: typeof OrganizerEventsIdAttendanceRouteImport
+      parentRoute: typeof OrganizerRoute
+    }
+    '/organizer/events/$id/applications': {
+      id: '/organizer/events/$id/applications'
+      path: '/events/$id/applications'
+      fullPath: '/organizer/events/$id/applications'
+      preLoaderRoute: typeof OrganizerEventsIdApplicationsRouteImport
+      parentRoute: typeof OrganizerRoute
+    }
+    '/organizer/events/$id/analytics': {
+      id: '/organizer/events/$id/analytics'
+      path: '/events/$id/analytics'
+      fullPath: '/organizer/events/$id/analytics'
+      preLoaderRoute: typeof OrganizerEventsIdAnalyticsRouteImport
       parentRoute: typeof OrganizerRoute
     }
   }
@@ -703,6 +722,7 @@ const AdminRouteWithChildren = AdminRoute._addFileChildren(AdminRouteChildren)
 
 interface OrganizerRouteChildren {
   OrganizerCreateRoute: typeof OrganizerCreateRoute
+  OrganizerMerchRoute: typeof OrganizerMerchRoute
   OrganizerSettingsRoute: typeof OrganizerSettingsRoute
   OrganizerIndexRoute: typeof OrganizerIndexRoute
   OrganizerEventsIdAnalyticsRoute: typeof OrganizerEventsIdAnalyticsRoute
@@ -717,6 +737,7 @@ interface OrganizerRouteChildren {
 
 const OrganizerRouteChildren: OrganizerRouteChildren = {
   OrganizerCreateRoute: OrganizerCreateRoute,
+  OrganizerMerchRoute: OrganizerMerchRoute,
   OrganizerSettingsRoute: OrganizerSettingsRoute,
   OrganizerIndexRoute: OrganizerIndexRoute,
   OrganizerEventsIdAnalyticsRoute: OrganizerEventsIdAnalyticsRoute,
