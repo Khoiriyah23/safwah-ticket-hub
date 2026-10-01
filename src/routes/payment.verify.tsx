@@ -23,6 +23,23 @@ type MyTicketsResp = {
   data?: TicketItem[];
 };
 
+type MerchOrderItem = {
+  itemName: string;
+  variantLabel?: string;
+  quantity: number;
+};
+
+type MerchOrderResp = {
+  success: boolean;
+  status: string;
+  order?: {
+    _id: string;
+    items: MerchOrderItem[];
+    totalAmount: number;
+    fulfillmentMode: "pickup" | "ship";
+  };
+};
+
 export const Route = createFileRoute("/payment/verify")({
   validateSearch: (search: Record<string, unknown>) => ({
     reference: (search.reference as string | undefined) ?? undefined,
@@ -41,6 +58,7 @@ type State =
   | { kind: "verifying" }
   | { kind: "processing"; attempt: number }
   | { kind: "success"; tickets: TicketItem[] }
+  | { kind: "merchSuccess"; order: NonNullable<MerchOrderResp["order"]> }
   | { kind: "pending" }
   | { kind: "cancelled" };
 
@@ -94,10 +112,31 @@ function PaymentVerify() {
     };
 
        const isPackageRef = reference.startsWith("safwah_pkg_");
+    const isMerchRef = reference.startsWith("safwah_merch_");
 
     const run = async (attempt: number) => {
       try {
-        if (reference && !isPackageRef) {
+        if (isMerchRef) {
+          const resp = await apiFetch<MerchOrderResp>(
+            `/api/merch-orders/verify/${reference}`,
+            { method: "POST" },
+          );
+          if (cancelledRef.current) return;
+          if (resp.status === "paid" && resp.order) {
+            try {
+              window.localStorage.removeItem("safwah_pending_reference");
+            } catch {
+              /* ignore */
+            }
+            setState({ kind: "merchSuccess", order: resp.order });
+            return;
+          }
+          if (["failed", "abandoned", "cancelled"].includes(resp.status)) {
+            setState({ kind: "cancelled" });
+            return;
+          }
+          // still pending — fall through to retry below
+        } else if (reference && !isPackageRef) {
           // Fast path — verify directly with Paystack right now instead of
           // waiting for the webhook to arrive.
           const resp = await apiFetch<{ success: boolean; status: string; tickets: TicketItem[] }>(
@@ -120,7 +159,7 @@ function PaymentVerify() {
             return;
           }
           // Still pending (e.g. bank transfer/USSD clearing) — fall through to retry below
-        } else {
+        } else if (!isMerchRef) {
           // Invitation-package purchase or no reference at all — unchanged
           // original behavior, matching against my-tickets.
           const resp = await apiFetch<MyTicketsResp>("/api/tickets/my-tickets");
@@ -206,6 +245,32 @@ function PaymentVerify() {
         <Button onClick={() => navigate({ to: "/events" })} className="mt-6 h-12 px-6 text-base">
           Try Again
         </Button>
+      </Wrapper>
+    );
+  }
+
+  if (state.kind === "merchSuccess") {
+    const { order } = state;
+    return (
+      <Wrapper>
+        <CheckCircle2 className="h-16 w-16 text-sage" strokeWidth={1.5} />
+        <h1 className="mt-6 font-display text-4xl text-ink">Order confirmed!</h1>
+        <p className="mt-2 max-w-md text-sm text-muted-ink">
+          {order.fulfillmentMode === "ship"
+            ? "Your order is on its way — the organizer will ship it soon."
+            : "Show this order at the event to pick up your items."}
+        </p>
+        <div className="mt-6 w-full max-w-md rounded-xl border border-border-warm bg-surface px-5 py-4 text-left">
+          {order.items.map((line, i) => (
+            <p key={i} className="text-sm text-ink">
+              {line.quantity}× {line.itemName}
+              {line.variantLabel ? ` (${line.variantLabel})` : ""}
+            </p>
+          ))}
+        </div>
+        <Link to="/events" className="mt-6">
+          <Button className="h-12 px-6 text-base">Browse More Events</Button>
+        </Link>
       </Wrapper>
     );
   }
