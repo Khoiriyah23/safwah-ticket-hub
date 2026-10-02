@@ -35,7 +35,7 @@ import { Route as AdminOrganizersRouteImport } from './routes/admin.organizers'
 import { Route as AdminGuestPackagesRouteImport } from './routes/admin.guest-packages'
 import { Route as AdminEventsRouteImport } from './routes/admin.events'
 import { Route as OrganizerScanEventIdRouteImport } from './routes/organizer_.scan.$eventId'
-import { Route as EventsIdMerchRouteImport } from './routes/events.$id.merch'
+import { Route as EventsIdMerchRouteImport } from './routes/events_.$id.merch'
 import { Route as OrganizerEventsIdScannersRouteImport } from './routes/organizer.events.$id.scanners'
 import { Route as OrganizerEventsIdPackageVerifyRouteImport } from './routes/organizer.events.$id.package-verify'
 import { Route as OrganizerEventsIdPackageRouteImport } from './routes/organizer.events.$id.package'
@@ -176,9 +176,9 @@ const OrganizerScanEventIdRoute = OrganizerScanEventIdRouteImport.update({
   getParentRoute: () => rootRouteImport,
 } as any)
 const EventsIdMerchRoute = EventsIdMerchRouteImport.update({
-  id: '/merch',
-  path: '/merch',
-  getParentRoute: () => EventsIdRoute,
+  id: '/events_/$id/merch',
+  path: '/events/$id/merch',
+  getParentRoute: () => rootRouteImport,
 } as any)
 const OrganizerEventsIdScannersRoute =
   OrganizerEventsIdScannersRouteImport.update({
@@ -245,7 +245,7 @@ export interface FileRoutesByFullPath {
   '/admin/organizers': typeof AdminOrganizersRoute
   '/admin/transactions': typeof AdminTransactionsRoute
   '/admin/users': typeof AdminUsersRoute
-  '/events/$id': typeof EventsIdRouteWithChildren
+  '/events/$id': typeof EventsIdRoute
   '/organizer/create': typeof OrganizerCreateRoute
   '/organizer/merch': typeof OrganizerMerchRoute
   '/organizer/settings': typeof OrganizerSettingsRoute
@@ -280,7 +280,7 @@ export interface FileRoutesByTo {
   '/admin/organizers': typeof AdminOrganizersRoute
   '/admin/transactions': typeof AdminTransactionsRoute
   '/admin/users': typeof AdminUsersRoute
-  '/events/$id': typeof EventsIdRouteWithChildren
+  '/events/$id': typeof EventsIdRoute
   '/organizer/create': typeof OrganizerCreateRoute
   '/organizer/merch': typeof OrganizerMerchRoute
   '/organizer/settings': typeof OrganizerSettingsRoute
@@ -318,7 +318,7 @@ export interface FileRoutesById {
   '/admin/organizers': typeof AdminOrganizersRoute
   '/admin/transactions': typeof AdminTransactionsRoute
   '/admin/users': typeof AdminUsersRoute
-  '/events/$id': typeof EventsIdRouteWithChildren
+  '/events/$id': typeof EventsIdRoute
   '/organizer/create': typeof OrganizerCreateRoute
   '/organizer/merch': typeof OrganizerMerchRoute
   '/organizer/settings': typeof OrganizerSettingsRoute
@@ -327,7 +327,7 @@ export interface FileRoutesById {
   '/admin/': typeof AdminIndexRoute
   '/events/': typeof EventsIndexRoute
   '/organizer/': typeof OrganizerIndexRoute
-  '/events/$id/merch': typeof EventsIdMerchRoute
+  '/events_/$id/merch': typeof EventsIdMerchRoute
   '/organizer_/scan/$eventId': typeof OrganizerScanEventIdRoute
   '/organizer/events/$id/analytics': typeof OrganizerEventsIdAnalyticsRoute
   '/organizer/events/$id/applications': typeof OrganizerEventsIdApplicationsRoute
@@ -438,7 +438,7 @@ export interface FileRouteTypes {
     | '/admin/'
     | '/events/'
     | '/organizer/'
-    | '/events/$id/merch'
+    | '/events_/$id/merch'
     | '/organizer_/scan/$eventId'
     | '/organizer/events/$id/analytics'
     | '/organizer/events/$id/applications'
@@ -462,10 +462,11 @@ export interface RootRouteChildren {
   RegisterRoute: typeof RegisterRoute
   SetPasswordRoute: typeof SetPasswordRoute
   VerifyEmailRoute: typeof VerifyEmailRoute
-  EventsIdRoute: typeof EventsIdRouteWithChildren
+  EventsIdRoute: typeof EventsIdRoute
   PaymentVerifyRoute: typeof PaymentVerifyRoute
   TicketsTicketCodeRoute: typeof TicketsTicketCodeRoute
   EventsIndexRoute: typeof EventsIndexRoute
+  EventsIdMerchRoute: typeof EventsIdMerchRoute
   OrganizerScanEventIdRoute: typeof OrganizerScanEventIdRoute
 }
 
@@ -653,12 +654,12 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof OrganizerScanEventIdRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/events/$id/merch': {
-      id: '/events/$id/merch'
-      path: '/merch'
+    '/events_/$id/merch': {
+      id: '/events_/$id/merch'
+      path: '/events/$id/merch'
       fullPath: '/events/$id/merch'
       preLoaderRoute: typeof EventsIdMerchRouteImport
-      parentRoute: typeof EventsIdRoute
+      parentRoute: typeof rootRouteImport
     }
     '/organizer/events/$id/scanners': {
       id: '/organizer/events/$id/scanners'
@@ -773,18 +774,6 @@ const OrganizerRouteWithChildren = OrganizerRoute._addFileChildren(
   OrganizerRouteChildren,
 )
 
-interface EventsIdRouteChildren {
-  EventsIdMerchRoute: typeof EventsIdMerchRoute
-}
-
-const EventsIdRouteChildren: EventsIdRouteChildren = {
-  EventsIdMerchRoute: EventsIdMerchRoute,
-}
-
-const EventsIdRouteWithChildren = EventsIdRoute._addFileChildren(
-  EventsIdRouteChildren,
-)
-
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   AccountRoute: AccountRoute,
@@ -797,10 +786,11 @@ const rootRouteChildren: RootRouteChildren = {
   RegisterRoute: RegisterRoute,
   SetPasswordRoute: SetPasswordRoute,
   VerifyEmailRoute: VerifyEmailRoute,
-  EventsIdRoute: EventsIdRouteWithChildren,
+  EventsIdRoute: EventsIdRoute,
   PaymentVerifyRoute: PaymentVerifyRoute,
   TicketsTicketCodeRoute: TicketsTicketCodeRoute,
   EventsIndexRoute: EventsIndexRoute,
+  EventsIdMerchRoute: EventsIdMerchRoute,
   OrganizerScanEventIdRoute: OrganizerScanEventIdRoute,
 }
 export const routeTree = rootRouteImport

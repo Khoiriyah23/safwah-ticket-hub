@@ -8,7 +8,7 @@ import { Label } from "@/components/ui/label";
 import { RequireAuth } from "@/components/RequireAuth";
 import { apiFetch, naira, koboToNaira, type ApiMerchItem } from "@/lib/api";
 
-export const Route = createFileRoute("/events/$id/merch")({
+export const Route = createFileRoute("/events_/$id/merch")({
   head: () => ({ meta: [{ title: "Merch · Safwah" }] }),
   component: () => (
     <RequireAuth>
@@ -34,6 +34,7 @@ function MerchShop() {
   const { id } = Route.useParams();
 
   const [items, setItems] = useState<ApiMerchItem[]>([]);
+  const [resolvedEventId, setResolvedEventId] = useState<string>(id);
   const [fulfillmentMode, setFulfillmentMode] = useState<"pickup" | "ship" | "both">("pickup");
   const [loading, setLoading] = useState(true);
   const [notAvailable, setNotAvailable] = useState(false);
@@ -50,13 +51,16 @@ function MerchShop() {
   const [checkoutError, setCheckoutError] = useState<string | null>(null);
 
   useEffect(() => {
-    apiFetch<{ items: ApiMerchItem[]; fulfillmentMode: "pickup" | "ship" | "both" }>(
-      `/api/merch/event/${id}`
-    )
+    apiFetch<{
+      items: ApiMerchItem[];
+      fulfillmentMode: "pickup" | "ship" | "both";
+      eventId: string;
+    }>(`/api/merch/event/${id}`)
       .then((res) => {
         setItems(res.items);
         setFulfillmentMode(res.fulfillmentMode);
         setChosenMode(res.fulfillmentMode === "ship" ? "ship" : "pickup");
+        setResolvedEventId(res.eventId);
       })
       .catch(() => setNotAvailable(true))
       .finally(() => setLoading(false));
@@ -99,7 +103,7 @@ function MerchShop() {
       }
 
       const body: Record<string, unknown> = {
-        eventId: id,
+        eventId: resolvedEventId,
         items: cartLines.map(({ item, sel }) => ({
           merchItemId: item._id,
           variantLabel: sel?.variantLabel,
