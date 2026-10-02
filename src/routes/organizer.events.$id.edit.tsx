@@ -281,6 +281,11 @@ function EditEventPage() {
   // that question; only genuinely NEW questions get a fresh id.
   const [applicationRequired, setApplicationRequired] = useState(false);
   const [multiDayCheckIn, setMultiDayCheckIn] = useState(false);
+  const [merchEnabled, setMerchEnabled] = useState(false);
+  const [merchFulfillmentMode, setMerchFulfillmentMode] = useState<"pickup" | "ship" | "both">(
+    "pickup"
+  );
+  const [merchSaving, setMerchSaving] = useState(false);
   const [checkInsPerDay, setCheckInsPerDay] = useState("1");
   const [checkInSaving, setCheckInSaving] = useState(false);
   const [questions, setQuestions] = useState<ApplicationQuestionDraft[]>([]);
@@ -336,6 +341,8 @@ function EditEventPage() {
         setApplicationRequired(!!ev.applicationRequired);
         setMultiDayCheckIn(ev.checkInMode === "multi-day");
         setCheckInsPerDay(String(ev.checkInsPerDay ?? 1));
+        setMerchEnabled(!!ev.merchEnabled);
+        setMerchFulfillmentMode(ev.merchFulfillmentMode ?? "pickup");
         setQuestions(
           (ev.applicationForm?.questions ?? []).map((q) => ({
             id: q.id,
@@ -481,7 +488,22 @@ function EditEventPage() {
     }
   }
 
-  async function handleSaveTierWindow(tierId: string) {
+    async function handleSaveMerchSettings() {
+    setMerchSaving(true);
+    try {
+      await apiFetch(`/api/events/${id}`, {
+        method: "PATCH",
+        body: JSON.stringify({ merchEnabled, merchFulfillmentMode }),
+      });
+      toast.success("Merch settings updated");
+    } catch (err) {
+      toast.error((err as { message?: string })?.message ?? "Failed to update merch settings.");
+    } finally {
+      setMerchSaving(false);
+    }
+  }
+
+  async function handleSaveTierWindow(tierId:string) {
     const dates = tierDates[tierId];
     if (!dates) return;
     const tier = tiers.find((t) => t._id === tierId);
@@ -644,6 +666,50 @@ function EditEventPage() {
             <Button size="sm" onClick={handleSaveCheckInSettings} disabled={checkInSaving} className="gap-2">
               {checkInSaving && <Loader2 className="h-4 w-4 animate-spin" />}
               Save Check-In Settings
+            </Button>
+          </div>
+        </div>
+      )}
+
+      {!loading && !error && (
+        <div className="flex flex-col gap-4 rounded-2xl border border-border-warm bg-surface p-6">
+          <div>
+            <h2 className="font-display text-lg text-ink">Merch Settings</h2>
+            <p className="text-xs text-muted-ink">
+              Sell merch to attendees for this event. Manage what's for sale under the Merch tab.
+            </p>
+          </div>
+
+          <div className="flex items-center justify-between rounded-lg border border-border-warm p-3">
+            <div>
+              <p className="text-sm font-medium text-ink">Enable merch sales</p>
+              <p className="text-xs text-muted-ink">
+                Lets attendees buy merch alongside or after getting their ticket
+              </p>
+            </div>
+            <Switch checked={merchEnabled} onCheckedChange={setMerchEnabled} />
+          </div>
+
+          {merchEnabled && (
+            <Field label="Fulfillment">
+              <select
+                className="h-9 w-full max-w-[220px] rounded-md border border-border-warm bg-background px-3 text-sm"
+                value={merchFulfillmentMode}
+                onChange={(e) =>
+                  setMerchFulfillmentMode(e.target.value as "pickup" | "ship" | "both")
+                }
+              >
+                <option value="pickup">Pickup at the event</option>
+                <option value="ship">Ship to buyer</option>
+                <option value="both">Both — buyer chooses</option>
+              </select>
+            </Field>
+          )}
+
+          <div className="flex justify-end">
+            <Button size="sm" onClick={handleSaveMerchSettings} disabled={merchSaving} className="gap-2">
+              {merchSaving && <Loader2 className="h-4 w-4 animate-spin" />}
+              Save Merch Settings
             </Button>
           </div>
         </div>

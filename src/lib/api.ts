@@ -130,6 +130,8 @@ export type ApiEvent = {
   registrationClosed?: boolean;
   checkInMode?: "single" | "multi-day";
   checkInsPerDay?: number;
+  merchEnabled?: boolean;
+  merchFulfillmentMode?: "pickup" | "ship" | "both";
   lowestPrice?: number; // kobo
   isOnline?: boolean;
   onlineLink?: string | null;
@@ -139,6 +141,48 @@ export type ApiEvent = {
     totalPlatformFees?: number;
   };
 };
+
+export type ApiMerchItem = {
+  _id: string;
+  name: string;
+  description?: string;
+  images: string[];
+  price: number; // kobo
+  variants: { label: string; stock: number }[];
+  stock: number;
+  isActive: boolean;
+  events: string[];
+};
+
+export async function fetchMerchItems(): Promise<ApiMerchItem[]> {
+  const res = await apiFetch<{ items: ApiMerchItem[] }>("/api/merch");
+  return res.items;
+}
+
+export async function createMerchItem(
+  payload: Partial<ApiMerchItem>
+): Promise<ApiMerchItem> {
+  const res = await apiFetch<{ item: ApiMerchItem }>("/api/merch", {
+    method: "POST",
+    body: JSON.stringify(payload),
+  });
+  return res.item;
+}
+
+export async function updateMerchItem(
+  itemId: string,
+  payload: Partial<ApiMerchItem>
+): Promise<ApiMerchItem> {
+  const res = await apiFetch<{ item: ApiMerchItem }>(`/api/merch/${itemId}`, {
+    method: "PATCH",
+    body: JSON.stringify(payload),
+  });
+  return res.item;
+}
+
+export async function deleteMerchItem(itemId: string): Promise<void> {
+  await apiFetch(`/api/merch/${itemId}`, { method: "DELETE" });
+}
 
 export type ApiTier = {
   _id: string;

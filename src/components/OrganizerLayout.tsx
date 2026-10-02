@@ -1,6 +1,6 @@
 import { useState, type ReactNode } from "react";
 import { Link, useNavigate, useRouterState } from "@tanstack/react-router";
-import { LayoutGrid, Plus, Settings, Menu, X, QrCode, Ticket } from "lucide-react";
+import { LayoutGrid, Plus, Settings, Menu, X, QrCode, Ticket, ShoppingBag } from "lucide-react";
 import { useAuth } from "@/lib/auth";
 import { cn } from "@/lib/utils";
 import { useEffect } from "react";
@@ -9,6 +9,7 @@ import { apiFetch } from "@/lib/api";
 const navItems = [
   { to: "/organizer" as const, label: "My Events", icon: LayoutGrid, exact: true },
   { to: "/organizer/create" as const, label: "Create Event", icon: Plus },
+  { to: "/organizer/merch" as const, label: "Merch", icon: ShoppingBag },
   { to: "/organizer/settings" as const, label: "Settings", icon: Settings },
 ];
 
@@ -190,7 +191,11 @@ export function OrganizerLayout({ children }: { children: ReactNode }) {
           <OrganizerFoot />
         </aside>
 
-<div id="organizer-content-scroll" className="min-w-0 flex-1 px-4 py-4 md:h-[calc(100vh-6rem)] md:overflow-y-auto md:px-0 md:py-0">
+<div
+  id="organizer-content-scroll"
+  data-scroll-restoration-id="organizer-content-scroll"
+  className="min-w-0 flex-1 px-4 py-4 md:h-[calc(100vh-6rem)] md:overflow-y-auto md:px-0 md:py-0"
+>
           <ProfileSetupBanner />
           {children}
         </div>
