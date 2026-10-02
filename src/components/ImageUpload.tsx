@@ -6,7 +6,7 @@ import { apiFetch } from "@/lib/api";
 interface ImageUploadProps {
   value: string;
   onChange: (url: string) => void;
-  folder: "event-covers" | "organizer-logos";
+  folder: "event-covers" | "organizer-logos" | "merch-images";
   label?: string;
 }
 
