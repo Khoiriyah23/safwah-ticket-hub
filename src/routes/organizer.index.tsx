@@ -275,6 +275,21 @@ className="relative aspect-video w-full bg-muted block"      >
               Attendees
             </Link>
           </Button>
+        {event.merchEnabled && (
+            <Button
+              asChild
+              variant="outline"
+              size="sm"
+              className="hover:border-brand-purple hover:bg-brand-purple/10 hover:text-brand-purple"
+            >
+              <Link
+                to="/organizer/events/$id/merch-orders"
+                params={{ id: event._id }}
+              >
+                Merch Orders
+              </Link>
+            </Button>
+        )}
         {event.applicationRequired && (
             <Button
               asChild

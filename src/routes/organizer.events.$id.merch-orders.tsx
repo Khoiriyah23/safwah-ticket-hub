@@ -1,0 +1,207 @@
+import { createFileRoute, Link } from "@tanstack/react-router";
+import { useEffect, useState } from "react";
+import { ArrowLeft } from "lucide-react";
+import { toast } from "sonner";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { apiFetch, naira, koboToNaira, type OrganizerEventsResponse } from "@/lib/api";
+
+export const Route = createFileRoute("/organizer/events/$id/merch-orders")({
+  head: () => ({ meta: [{ title: "Merch Orders · Safwah" }] }),
+  component: MerchOrdersPage,
+});
+
+type OrderItem = {
+  itemName: string;
+  variantLabel?: string;
+  quantity: number;
+  subtotal: number;
+};
+
+type MerchOrder = {
+  _id: string;
+  buyerSnapshot: { fullName: string; email: string };
+  items: OrderItem[];
+  totalAmount: number;
+  fulfillmentMode: "pickup" | "ship";
+  fulfillmentStatus: "pending" | "fulfilled" | "shipped" | "delivered";
+  trackingNumber: string | null;
+  shippingAddress?: {
+    fullName: string;
+    phone: string;
+    address: string;
+    city: string;
+    state: string;
+  };
+  paidAt: string | null;
+};
+
+function statusLabel(status: MerchOrder["fulfillmentStatus"], mode: MerchOrder["fulfillmentMode"]) {
+  if (status === "pending") return mode === "ship" ? "Awaiting shipment" : "Awaiting pickup";
+  if (status === "fulfilled") return "Picked up";
+  if (status === "shipped") return "Shipped";
+  return "Delivered";
+}
+
+function MerchOrdersPage() {
+  const { id } = Route.useParams();
+  const [orders, setOrders] = useState<MerchOrder[]>([]);
+  const [eventTitle, setEventTitle] = useState("Event");
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState(false);
+  const [busyId, setBusyId] = useState<string | null>(null);
+  const [trackingDrafts, setTrackingDrafts] = useState<Record<string, string>>({});
+
+  useEffect(() => {
+    setLoading(true);
+    setError(false);
+    Promise.all([
+      apiFetch<{ success: boolean; orders: MerchOrder[] }>(
+        `/api/organizers/events/${id}/merch-orders`
+      ),
+      apiFetch<OrganizerEventsResponse>("/api/organizers/events").catch(() => null),
+    ])
+      .then(([res, evs]) => {
+        setOrders(res.orders);
+        const match = evs?.events?.find((e) => e._id === id);
+        if (match) setEventTitle(match.title);
+      })
+      .catch(() => setError(true))
+      .finally(() => setLoading(false));
+  }, [id]);
+
+  async function markStatus(order: MerchOrder, status: "fulfilled" | "shipped") {
+    setBusyId(order._id);
+    try {
+      const trackingNumber =
+        status === "shipped" ? trackingDrafts[order._id] : undefined;
+      const resp = await apiFetch<{ order: MerchOrder }>(
+        `/api/organizers/merch-orders/${order._id}/fulfill`,
+        {
+          method: "PATCH",
+          body: JSON.stringify({ status, trackingNumber }),
+        }
+      );
+      setOrders((prev) => prev.map((o) => (o._id === order._id ? resp.order : o)));
+      toast.success(status === "shipped" ? "Marked as shipped" : "Marked as picked up");
+    } catch (err) {
+      toast.error((err as { message?: string })?.message ?? "Could not update order.");
+    } finally {
+      setBusyId(null);
+    }
+  }
+
+  return (
+    <div className="flex flex-col gap-6">
+      <div>
+        <Link
+          to="/organizer"
+          className="inline-flex items-center gap-1 text-sm text-muted-ink hover:text-ink"
+        >
+          <ArrowLeft className="h-4 w-4" /> My Events
+        </Link>
+      </div>
+
+      <div>
+        <h1 className="font-display text-3xl text-ink sm:text-4xl">{eventTitle}</h1>
+        <p className="mt-2 font-mono text-[10px] uppercase tracking-widest text-muted-ink">
+          Merch orders
+        </p>
+      </div>
+
+      {loading && (
+        <div className="rounded-2xl border border-border-warm bg-surface p-10 text-center text-sm text-muted-ink">
+          Loading orders…
+        </div>
+      )}
+
+      {!loading && error && (
+        <div className="rounded-2xl border border-border-warm bg-surface p-10 text-center text-sm text-muted-ink">
+          Couldn't load merch orders.
+        </div>
+      )}
+
+      {!loading && !error && orders.length === 0 && (
+        <div className="rounded-2xl border border-border-warm bg-surface p-10 text-center text-sm text-muted-ink">
+          No paid merch orders yet.
+        </div>
+      )}
+
+      {!loading && !error && orders.length > 0 && (
+        <div className="flex flex-col gap-4">
+          {orders.map((order) => (
+            <div
+              key={order._id}
+              className="flex flex-col gap-3 rounded-2xl border border-border-warm bg-surface p-5"
+            >
+              <div className="flex items-start justify-between gap-4">
+                <div>
+                  <p className="font-medium text-ink">{order.buyerSnapshot.fullName}</p>
+                  <p className="text-sm text-muted-ink">{order.buyerSnapshot.email}</p>
+                </div>
+                <span className="shrink-0 rounded-full bg-brand-purple/10 px-3 py-1 text-xs font-medium text-brand-purple">
+                  {statusLabel(order.fulfillmentStatus, order.fulfillmentMode)}
+                </span>
+              </div>
+
+              <div className="border-t border-border-warm pt-3 text-sm text-ink">
+                {order.items.map((line, i) => (
+                  <p key={i}>
+                    {line.quantity}× {line.itemName}
+                    {line.variantLabel ? ` (${line.variantLabel})` : ""}
+                  </p>
+                ))}
+                <p className="mt-1 font-semibold">{naira(koboToNaira(order.totalAmount))}</p>
+              </div>
+
+              {order.fulfillmentMode === "ship" && order.shippingAddress && (
+                <div className="rounded-lg border border-border-warm p-3 text-sm text-muted-ink">
+                  <p>{order.shippingAddress.fullName} · {order.shippingAddress.phone}</p>
+                  <p>
+                    {order.shippingAddress.address}, {order.shippingAddress.city}, {order.shippingAddress.state}
+                  </p>
+                </div>
+              )}
+
+              {order.fulfillmentStatus === "pending" && (
+                <div className="flex items-center gap-2 border-t border-border-warm pt-3">
+                  {order.fulfillmentMode === "pickup" ? (
+                    <Button
+                      size="sm"
+                      onClick={() => markStatus(order, "fulfilled")}
+                      disabled={busyId === order._id}
+                    >
+                      Mark Picked Up
+                    </Button>
+                  ) : (
+                    <>
+                      <Input
+                        placeholder="Tracking number (optional)"
+                        className="max-w-[220px]"
+                        value={trackingDrafts[order._id] ?? ""}
+                        onChange={(e) =>
+                          setTrackingDrafts((prev) => ({ ...prev, [order._id]: e.target.value }))
+                        }
+                      />
+                      <Button
+                        size="sm"
+                        onClick={() => markStatus(order, "shipped")}
+                        disabled={busyId === order._id}
+                      >
+                        Mark Shipped
+                      </Button>
+                    </>
+                  )}
+                </div>
+              )}
+
+              {order.fulfillmentStatus === "shipped" && order.trackingNumber && (
+                <p className="text-xs text-muted-ink">Tracking: {order.trackingNumber}</p>
+              )}
+            </div>
+          ))}
+        </div>
+      )}
+    </div>
+  );
+}

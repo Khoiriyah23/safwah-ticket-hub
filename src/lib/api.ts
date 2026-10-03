@@ -314,6 +314,7 @@ export type OrganizerEvent = {
   applicationRequired?: boolean;
   registrationClosed?: boolean;
   checkInMode?: "single" | "multi-day";
+  merchEnabled?: boolean;
 };
 
 export type OrganizerEventsResponse = {
