@@ -321,7 +321,7 @@ className="relative aspect-video w-full bg-muted block"      >
   </Button>
 )}
 
-{!isPaid && (
+{event.bulkTicketing && (
   <Button
     asChild
     variant="outline"
