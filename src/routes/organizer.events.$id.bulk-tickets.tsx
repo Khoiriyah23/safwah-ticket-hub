@@ -18,6 +18,7 @@ type Batch = {
   skippedRows: SkippedRow[];
   zipUrl: string | null;
   errorMessage: string | null;
+  createdAt?: string;
 };
 
 function BulkTicketsPage() {
@@ -29,6 +30,31 @@ function BulkTicketsPage() {
   const [batch, setBatch] = useState<Batch | null>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
   const pollRef = useRef<ReturnType<typeof setInterval> | null>(null);
+  const [history, setHistory] = useState<Batch[]>([]);
+
+  async function loadHistory() {
+    try {
+      const res = await apiFetch<{ success: boolean; batches: Batch[] }>(
+        `/api/organizers/events/${id}/bulk-tickets`,
+      );
+      const batches = res.batches ?? [];
+      setHistory(batches);
+      // Resume progress if a recent batch is still running (ignore stale
+      // "processing" records older than 30 minutes — likely a dead job).
+      const running = batches.find(
+        (b) =>
+          b.status === "processing" &&
+          b.createdAt &&
+          Date.now() - new Date(b.createdAt).getTime() < 30 * 60 * 1000,
+      );
+      if (running) {
+        setBatch(running);
+        pollBatch(running._id);
+      }
+    } catch {
+      // history is a convenience — the page works without it
+    }
+  }
 
   useEffect(() => {
     apiFetch<OrganizerEventsResponse>("/api/organizers/events")
@@ -45,6 +71,10 @@ function BulkTicketsPage() {
     };
   }, []);
 
+  useEffect(() => {
+    loadHistory();
+  }, [id]);
+
   function pollBatch(batchId: string) {
     if (pollRef.current) clearInterval(pollRef.current);
     pollRef.current = setInterval(async () => {
@@ -56,6 +86,7 @@ function BulkTicketsPage() {
         if (res.batch.status !== "processing" && pollRef.current) {
           clearInterval(pollRef.current);
           pollRef.current = null;
+          loadHistory();
         }
       } catch {
         // transient network error — keep polling, next tick may succeed
@@ -218,6 +249,53 @@ function BulkTicketsPage() {
               {batch.errorMessage ?? "Something went wrong processing this batch."}
             </p>
           )}
+        </div>
+      )}
+
+      {history.filter((b) => b._id !== batch?._id).length > 0 && (
+        <div className="rounded-2xl border border-border-warm bg-surface p-6">
+          <p className="mb-3 font-mono text-[10px] uppercase tracking-widest text-muted-ink">
+            Previous uploads
+          </p>
+          <div className="flex flex-col divide-y divide-border-warm">
+            {history
+              .filter((b) => b._id !== batch?._id)
+              .map((b) => (
+                <div
+                  key={b._id}
+                  className="flex flex-wrap items-center justify-between gap-3 py-3"
+                >
+                  <div className="text-sm text-ink">
+                    <span className="font-medium">{b.ticketsCreated}</span> ticket
+                    {b.ticketsCreated === 1 ? "" : "s"}
+                    {b.skippedRows.length > 0 && (
+                      <span className="text-muted-ink">
+                        {" · "}
+                        {b.skippedRows.length} skipped
+                      </span>
+                    )}
+                    <p className="text-xs text-muted-ink">
+                      {b.createdAt ? new Date(b.createdAt).toLocaleString() : ""} · {b.status}
+                    </p>
+                  </div>
+                  {b.status === "completed" && b.zipUrl && (
+                    <a
+                      href={b.zipUrl}
+                      download
+                      className="inline-flex items-center gap-2 rounded-xl border border-border-warm px-3 py-1.5 text-xs font-medium text-ink hover:bg-surface"
+                    >
+                      <Download className="h-3.5 w-3.5" />
+                      Download ZIP
+                    </a>
+                  )}
+                  {b.status === "failed" && (
+                    <p className="max-w-xs text-xs text-red-600">
+                      {b.errorMessage ?? "Failed"}
+                    </p>
+                  )}
+                </div>
+              ))}
+          </div>
         </div>
       )}
     </div>
