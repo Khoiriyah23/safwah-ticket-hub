@@ -93,6 +93,7 @@ type EventDraft = {
   tiers: Tier[];
   multiDayCheckIn: boolean;
   applicationRequired: boolean;
+  bulkTicketing: boolean;
   questions: ApplicationQuestionDraft[];
   step: 1 | 2 | 3;
 };
@@ -203,6 +204,7 @@ function CreateEventPage() {
   // Application gating (optional) — attendees apply and must be approved
   // by the organizer before they can claim/buy a ticket.
   const [applicationRequired, setApplicationRequired] = useState(false);
+  const [bulkTicketing, setBulkTicketing] = useState(false);
   const [questions, setQuestions] = useState<ApplicationQuestionDraft[]>([]);
 
   function addQuestion() {
@@ -270,6 +272,7 @@ function CreateEventPage() {
         setTiers(draft.tiers);
         setMultiDayCheckIn(draft.multiDayCheckIn);
         setApplicationRequired(draft.applicationRequired);
+        setBulkTicketing(draft.bulkTicketing ?? false);
         setQuestions(draft.questions);
         setStep(draft.step);
       } else {
@@ -309,6 +312,7 @@ function CreateEventPage() {
         tiers,
         multiDayCheckIn,
         applicationRequired,
+        bulkTicketing,
         questions,
         step,
       };
@@ -322,7 +326,7 @@ function CreateEventPage() {
   }, [
     eventType, title, description, category, startDate, endDate, coverImage,
     isOnline, onlineLink, venueName, address, lat, lng, city, state, country,
-    countryIso, stateIso, tiers, multiDayCheckIn, applicationRequired, questions, step,
+    countryIso, stateIso, tiers, multiDayCheckIn, applicationRequired, bulkTicketing, questions, step,
   ]);
 
   const step1Valid =
@@ -410,6 +414,9 @@ function CreateEventPage() {
         body.checkInMode = "multi-day";
         const perDay = Math.max(1, Math.floor(Number(checkInsPerDay) || 1));
         body.checkInsPerDay = perDay;
+      }
+      if (eventType === "invitation" && bulkTicketing) {
+        body.bulkTicketing = true;
       }
       if (applicationRequired) {
         body.applicationRequired = true;
@@ -599,6 +606,18 @@ function CreateEventPage() {
                   className="max-w-[120px]"
                 />
               </Field>
+            )}
+
+            {eventType === "invitation" && (
+              <div className="flex items-center justify-between rounded-lg border border-border-warm p-3">
+                <div>
+                  <p className="text-sm font-medium text-ink">Issue tickets in bulk</p>
+                  <p className="text-xs text-muted-ink">
+                    Upload your attendee list (CSV) and download a QR ticket for each person — you send them yourself
+                  </p>
+                </div>
+                <Switch checked={bulkTicketing} onCheckedChange={setBulkTicketing} />
+              </div>
             )}
 
             <div className="flex items-center justify-between rounded-lg border border-border-warm p-3">

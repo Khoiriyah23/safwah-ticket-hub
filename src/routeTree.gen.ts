@@ -39,7 +39,9 @@ import { Route as EventsIdMerchRouteImport } from './routes/events_.$id.merch'
 import { Route as OrganizerEventsIdScannersRouteImport } from './routes/organizer.events.$id.scanners'
 import { Route as OrganizerEventsIdPackageVerifyRouteImport } from './routes/organizer.events.$id.package-verify'
 import { Route as OrganizerEventsIdPackageRouteImport } from './routes/organizer.events.$id.package'
+import { Route as OrganizerEventsIdMerchOrdersRouteImport } from './routes/organizer.events.$id.merch-orders'
 import { Route as OrganizerEventsIdEditRouteImport } from './routes/organizer.events.$id.edit'
+import { Route as OrganizerEventsIdBulkTicketsRouteImport } from './routes/organizer.events.$id.bulk-tickets'
 import { Route as OrganizerEventsIdAttendeesRouteImport } from './routes/organizer.events.$id.attendees'
 import { Route as OrganizerEventsIdAttendanceRouteImport } from './routes/organizer.events.$id.attendance'
 import { Route as OrganizerEventsIdApplicationsRouteImport } from './routes/organizer.events.$id.applications'
@@ -198,11 +200,23 @@ const OrganizerEventsIdPackageRoute =
     path: '/events/$id/package',
     getParentRoute: () => OrganizerRoute,
   } as any)
+const OrganizerEventsIdMerchOrdersRoute =
+  OrganizerEventsIdMerchOrdersRouteImport.update({
+    id: '/events/$id/merch-orders',
+    path: '/events/$id/merch-orders',
+    getParentRoute: () => OrganizerRoute,
+  } as any)
 const OrganizerEventsIdEditRoute = OrganizerEventsIdEditRouteImport.update({
   id: '/events/$id/edit',
   path: '/events/$id/edit',
   getParentRoute: () => OrganizerRoute,
 } as any)
+const OrganizerEventsIdBulkTicketsRoute =
+  OrganizerEventsIdBulkTicketsRouteImport.update({
+    id: '/events/$id/bulk-tickets',
+    path: '/events/$id/bulk-tickets',
+    getParentRoute: () => OrganizerRoute,
+  } as any)
 const OrganizerEventsIdAttendeesRoute =
   OrganizerEventsIdAttendeesRouteImport.update({
     id: '/events/$id/attendees',
@@ -260,7 +274,9 @@ export interface FileRoutesByFullPath {
   '/organizer/events/$id/applications': typeof OrganizerEventsIdApplicationsRoute
   '/organizer/events/$id/attendance': typeof OrganizerEventsIdAttendanceRoute
   '/organizer/events/$id/attendees': typeof OrganizerEventsIdAttendeesRoute
+  '/organizer/events/$id/bulk-tickets': typeof OrganizerEventsIdBulkTicketsRoute
   '/organizer/events/$id/edit': typeof OrganizerEventsIdEditRoute
+  '/organizer/events/$id/merch-orders': typeof OrganizerEventsIdMerchOrdersRoute
   '/organizer/events/$id/package': typeof OrganizerEventsIdPackageRoute
   '/organizer/events/$id/package-verify': typeof OrganizerEventsIdPackageVerifyRoute
   '/organizer/events/$id/scanners': typeof OrganizerEventsIdScannersRoute
@@ -295,7 +311,9 @@ export interface FileRoutesByTo {
   '/organizer/events/$id/applications': typeof OrganizerEventsIdApplicationsRoute
   '/organizer/events/$id/attendance': typeof OrganizerEventsIdAttendanceRoute
   '/organizer/events/$id/attendees': typeof OrganizerEventsIdAttendeesRoute
+  '/organizer/events/$id/bulk-tickets': typeof OrganizerEventsIdBulkTicketsRoute
   '/organizer/events/$id/edit': typeof OrganizerEventsIdEditRoute
+  '/organizer/events/$id/merch-orders': typeof OrganizerEventsIdMerchOrdersRoute
   '/organizer/events/$id/package': typeof OrganizerEventsIdPackageRoute
   '/organizer/events/$id/package-verify': typeof OrganizerEventsIdPackageVerifyRoute
   '/organizer/events/$id/scanners': typeof OrganizerEventsIdScannersRoute
@@ -333,7 +351,9 @@ export interface FileRoutesById {
   '/organizer/events/$id/applications': typeof OrganizerEventsIdApplicationsRoute
   '/organizer/events/$id/attendance': typeof OrganizerEventsIdAttendanceRoute
   '/organizer/events/$id/attendees': typeof OrganizerEventsIdAttendeesRoute
+  '/organizer/events/$id/bulk-tickets': typeof OrganizerEventsIdBulkTicketsRoute
   '/organizer/events/$id/edit': typeof OrganizerEventsIdEditRoute
+  '/organizer/events/$id/merch-orders': typeof OrganizerEventsIdMerchOrdersRoute
   '/organizer/events/$id/package': typeof OrganizerEventsIdPackageRoute
   '/organizer/events/$id/package-verify': typeof OrganizerEventsIdPackageVerifyRoute
   '/organizer/events/$id/scanners': typeof OrganizerEventsIdScannersRoute
@@ -372,7 +392,9 @@ export interface FileRouteTypes {
     | '/organizer/events/$id/applications'
     | '/organizer/events/$id/attendance'
     | '/organizer/events/$id/attendees'
+    | '/organizer/events/$id/bulk-tickets'
     | '/organizer/events/$id/edit'
+    | '/organizer/events/$id/merch-orders'
     | '/organizer/events/$id/package'
     | '/organizer/events/$id/package-verify'
     | '/organizer/events/$id/scanners'
@@ -407,7 +429,9 @@ export interface FileRouteTypes {
     | '/organizer/events/$id/applications'
     | '/organizer/events/$id/attendance'
     | '/organizer/events/$id/attendees'
+    | '/organizer/events/$id/bulk-tickets'
     | '/organizer/events/$id/edit'
+    | '/organizer/events/$id/merch-orders'
     | '/organizer/events/$id/package'
     | '/organizer/events/$id/package-verify'
     | '/organizer/events/$id/scanners'
@@ -444,7 +468,9 @@ export interface FileRouteTypes {
     | '/organizer/events/$id/applications'
     | '/organizer/events/$id/attendance'
     | '/organizer/events/$id/attendees'
+    | '/organizer/events/$id/bulk-tickets'
     | '/organizer/events/$id/edit'
+    | '/organizer/events/$id/merch-orders'
     | '/organizer/events/$id/package'
     | '/organizer/events/$id/package-verify'
     | '/organizer/events/$id/scanners'
@@ -682,11 +708,25 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof OrganizerEventsIdPackageRouteImport
       parentRoute: typeof OrganizerRoute
     }
+    '/organizer/events/$id/merch-orders': {
+      id: '/organizer/events/$id/merch-orders'
+      path: '/events/$id/merch-orders'
+      fullPath: '/organizer/events/$id/merch-orders'
+      preLoaderRoute: typeof OrganizerEventsIdMerchOrdersRouteImport
+      parentRoute: typeof OrganizerRoute
+    }
     '/organizer/events/$id/edit': {
       id: '/organizer/events/$id/edit'
       path: '/events/$id/edit'
       fullPath: '/organizer/events/$id/edit'
       preLoaderRoute: typeof OrganizerEventsIdEditRouteImport
+      parentRoute: typeof OrganizerRoute
+    }
+    '/organizer/events/$id/bulk-tickets': {
+      id: '/organizer/events/$id/bulk-tickets'
+      path: '/events/$id/bulk-tickets'
+      fullPath: '/organizer/events/$id/bulk-tickets'
+      preLoaderRoute: typeof OrganizerEventsIdBulkTicketsRouteImport
       parentRoute: typeof OrganizerRoute
     }
     '/organizer/events/$id/attendees': {
@@ -749,7 +789,9 @@ interface OrganizerRouteChildren {
   OrganizerEventsIdApplicationsRoute: typeof OrganizerEventsIdApplicationsRoute
   OrganizerEventsIdAttendanceRoute: typeof OrganizerEventsIdAttendanceRoute
   OrganizerEventsIdAttendeesRoute: typeof OrganizerEventsIdAttendeesRoute
+  OrganizerEventsIdBulkTicketsRoute: typeof OrganizerEventsIdBulkTicketsRoute
   OrganizerEventsIdEditRoute: typeof OrganizerEventsIdEditRoute
+  OrganizerEventsIdMerchOrdersRoute: typeof OrganizerEventsIdMerchOrdersRoute
   OrganizerEventsIdPackageRoute: typeof OrganizerEventsIdPackageRoute
   OrganizerEventsIdPackageVerifyRoute: typeof OrganizerEventsIdPackageVerifyRoute
   OrganizerEventsIdScannersRoute: typeof OrganizerEventsIdScannersRoute
@@ -764,7 +806,9 @@ const OrganizerRouteChildren: OrganizerRouteChildren = {
   OrganizerEventsIdApplicationsRoute: OrganizerEventsIdApplicationsRoute,
   OrganizerEventsIdAttendanceRoute: OrganizerEventsIdAttendanceRoute,
   OrganizerEventsIdAttendeesRoute: OrganizerEventsIdAttendeesRoute,
+  OrganizerEventsIdBulkTicketsRoute: OrganizerEventsIdBulkTicketsRoute,
   OrganizerEventsIdEditRoute: OrganizerEventsIdEditRoute,
+  OrganizerEventsIdMerchOrdersRoute: OrganizerEventsIdMerchOrdersRoute,
   OrganizerEventsIdPackageRoute: OrganizerEventsIdPackageRoute,
   OrganizerEventsIdPackageVerifyRoute: OrganizerEventsIdPackageVerifyRoute,
   OrganizerEventsIdScannersRoute: OrganizerEventsIdScannersRoute,

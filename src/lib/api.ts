@@ -130,6 +130,7 @@ export type ApiEvent = {
   registrationClosed?: boolean;
   checkInMode?: "single" | "multi-day";
   checkInsPerDay?: number;
+  bulkTicketing?: boolean;
   merchEnabled?: boolean;
   merchFulfillmentMode?: "pickup" | "ship" | "both";
   lowestPrice?: number; // kobo
@@ -314,6 +315,8 @@ export type OrganizerEvent = {
   applicationRequired?: boolean;
   registrationClosed?: boolean;
   checkInMode?: "single" | "multi-day";
+  merchEnabled?: boolean;
+  bulkTicketing?: boolean;
 };
 
 export type OrganizerEventsResponse = {
