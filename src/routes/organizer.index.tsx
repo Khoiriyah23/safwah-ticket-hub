@@ -275,6 +275,21 @@ className="relative aspect-video w-full bg-muted block"      >
               Attendees
             </Link>
           </Button>
+        {event.merchEnabled && (
+            <Button
+              asChild
+              variant="outline"
+              size="sm"
+              className="hover:border-brand-purple hover:bg-brand-purple/10 hover:text-brand-purple"
+            >
+              <Link
+                to="/organizer/events/$id/merch-orders"
+                params={{ id: event._id }}
+              >
+                Merch Orders
+              </Link>
+            </Button>
+        )}
         {event.applicationRequired && (
             <Button
               asChild
@@ -291,20 +306,36 @@ className="relative aspect-video w-full bg-muted block"      >
             </Button>
           )}
         {event.checkInMode === "multi-day" && (
-            <Button
-              asChild
-              variant="outline"
-              size="sm"
-              className="hover:border-brand-purple hover:bg-brand-purple/10 hover:text-brand-purple"
-            >
-              <Link
-                to="/organizer/events/$id/attendance"
-                params={{ id: event._id }}
-              >
-                Attendance
-              </Link>
-            </Button>
-          )}
+  <Button
+    asChild
+    variant="outline"
+    size="sm"
+    className="hover:border-brand-purple hover:bg-brand-purple/10 hover:text-brand-purple"
+  >
+    <Link
+      to="/organizer/events/$id/attendance"
+      params={{ id: event._id }}
+    >
+      Attendance
+    </Link>
+  </Button>
+)}
+
+{event.bulkTicketing && (
+  <Button
+    asChild
+    variant="outline"
+    size="sm"
+    className="hover:border-brand-purple hover:bg-brand-purple/10 hover:text-brand-purple"
+  >
+    <Link
+      to="/organizer/events/$id/bulk-tickets"
+      params={{ id: event._id }}
+    >
+      Bulk Tickets
+    </Link>
+  </Button>
+)}
         {!isPublished && !isPaid && (event.invitation?.totalCapacity ?? 0) <= 0 && (
             <Button asChild variant="outline" size="sm">
               <Link
