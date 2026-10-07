@@ -11,6 +11,12 @@ export default defineConfig({
     tailwindcss(),
     tsconfigPaths(),
   ],
+  build: {
+    // Keep font files out of the CSS as base64: inlining bloats the
+    // render-blocking stylesheet. Fonts load on demand instead.
+    assetsInlineLimit: (filePath: string) =>
+      /\.(woff2?|ttf|otf)$/.test(filePath) ? false : undefined,
+  },
   server: {
     host: '0.0.0.0',
     port: 5173,
