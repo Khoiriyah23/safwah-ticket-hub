@@ -21,6 +21,50 @@ type PayResp = { success: boolean; authorizationUrl: string; reference: string }
 
 type Selection = { variantLabel?: string; qty: number };
 
+type ShippingDraft = {
+  fullName: string;
+  phone: string;
+  address: string;
+  city: string;
+  state: string;
+};
+
+type CartDraft = {
+  selections: Record<string, Selection>;
+  chosenMode: "pickup" | "ship";
+  shipping: ShippingDraft;
+  savedAt: number;
+  checkoutStartedAt?: number;
+};
+
+// A saved cart lives on this device for a week, per event.
+const DRAFT_TTL_MS = 7 * 24 * 60 * 60 * 1000;
+const draftKey = (eventId: string) => `safwah_merch_cart_${eventId}`;
+
+function readDraft(eventId: string): CartDraft | null {
+  try {
+    const raw = window.localStorage.getItem(draftKey(eventId));
+    if (!raw) return null;
+    const draft = JSON.parse(raw) as CartDraft;
+    if (!draft.savedAt || Date.now() - draft.savedAt > DRAFT_TTL_MS) {
+      window.localStorage.removeItem(draftKey(eventId));
+      return null;
+    }
+    return draft;
+  } catch {
+    return null;
+  }
+}
+
+function writeDraft(eventId: string, draft: CartDraft | null) {
+  try {
+    if (draft) window.localStorage.setItem(draftKey(eventId), JSON.stringify(draft));
+    else window.localStorage.removeItem(draftKey(eventId));
+  } catch {
+    /* storage unavailable — saving a cart is a convenience, not a requirement */
+  }
+}
+
 function Field({ label, children }: { label: string; children: React.ReactNode }) {
   return (
     <div>
@@ -49,6 +93,8 @@ function MerchShop() {
   });
   const [busy, setBusy] = useState(false);
   const [checkoutError, setCheckoutError] = useState<string | null>(null);
+  const [draftReady, setDraftReady] = useState(false);
+  const [restored, setRestored] = useState(false);
 
   useEffect(() => {
     apiFetch<{
@@ -66,6 +112,82 @@ function MerchShop() {
       .finally(() => setLoading(false));
   }, [id]);
 
+  // Restore a saved cart once the shop has loaded.
+  useEffect(() => {
+    if (loading || notAvailable || draftReady) return;
+    let cancelled = false;
+    (async () => {
+      const draft = readDraft(resolvedEventId);
+      if (!draft) {
+        if (!cancelled) setDraftReady(true);
+        return;
+      }
+
+      // If this cart was already checked out and paid, drop it instead of restoring it.
+      if (draft.checkoutStartedAt) {
+        try {
+          const res = await apiFetch<{
+            orders: { event: { _id: string } | null; paidAt: string | null }[];
+          }>("/api/merch-orders/mine");
+          const alreadyPaid = res.orders.some(
+            (o) =>
+              o.event?._id === resolvedEventId &&
+              o.paidAt &&
+              new Date(o.paidAt).getTime() >= (draft.checkoutStartedAt ?? 0),
+          );
+          if (alreadyPaid) {
+            writeDraft(resolvedEventId, null);
+            if (!cancelled) setDraftReady(true);
+            return;
+          }
+        } catch {
+          /* couldn't check — restore the cart anyway */
+        }
+      }
+
+      if (cancelled) return;
+
+      // Keep only lines that still exist in the shop.
+      const valid: Record<string, Selection> = {};
+      for (const item of items) {
+        const sel = draft.selections?.[item._id];
+        if (!sel || sel.qty <= 0) continue;
+        if (item.variants.length > 0 && !item.variants.some((v) => v.label === sel.variantLabel)) {
+          continue;
+        }
+        valid[item._id] = sel;
+      }
+      if (Object.keys(valid).length > 0) {
+        setSelections(valid);
+        setShipping((s) => ({ ...s, ...draft.shipping }));
+        if (fulfillmentMode === "both") setChosenMode(draft.chosenMode);
+        setRestored(true);
+      }
+      setDraftReady(true);
+    })();
+    return () => {
+      cancelled = true;
+    };
+  }, [loading, notAvailable, draftReady, resolvedEventId, items, fulfillmentMode]);
+
+  // Save the cart as the buyer builds it, so they can come back later.
+  useEffect(() => {
+    if (!draftReady) return;
+    const hasLines = Object.values(selections).some((s) => s.qty > 0);
+    if (!hasLines) {
+      writeDraft(resolvedEventId, null);
+      return;
+    }
+    const existing = readDraft(resolvedEventId);
+    writeDraft(resolvedEventId, {
+      selections,
+      chosenMode,
+      shipping,
+      savedAt: Date.now(),
+      checkoutStartedAt: existing?.checkoutStartedAt,
+    });
+  }, [draftReady, selections, chosenMode, shipping, resolvedEventId]);
+
   function setQty(itemId: string, delta: number, defaultVariant?: string) {
     setSelections((prev) => {
       const current = prev[itemId] ?? { variantLabel: defaultVariant, qty: 0 };
@@ -79,6 +201,12 @@ function MerchShop() {
       ...prev,
       [itemId]: { variantLabel, qty: prev[itemId]?.qty ?? 0 },
     }));
+  }
+
+  function clearCart() {
+    setSelections({});
+    setRestored(false);
+    writeDraft(resolvedEventId, null);
   }
 
   const cartLines = items
@@ -128,6 +256,14 @@ function MerchShop() {
         /* ignore */
       }
 
+      writeDraft(resolvedEventId, {
+        selections,
+        chosenMode,
+        shipping,
+        savedAt: Date.now(),
+        checkoutStartedAt: Date.now(),
+      });
+
       const callbackUrl = `${window.location.origin}/payment/verify`;
       window.location.href = `${payResp.authorizationUrl}?callback_url=${encodeURIComponent(callbackUrl)}`;
     } catch (err) {
@@ -162,6 +298,19 @@ function MerchShop() {
         <ArrowLeft className="h-4 w-4" /> Back to event
       </Link>
       <h1 className="mt-3 font-display text-3xl text-ink">Merch</h1>
+
+      {restored && cartLines.length > 0 && (
+        <div className="mt-6 flex items-center justify-between gap-3 rounded-xl border border-border-warm bg-surface px-4 py-3 text-sm">
+          <p className="text-ink">We saved your cart from earlier. Pick up where you left off.</p>
+          <button
+            type="button"
+            onClick={clearCart}
+            className="shrink-0 text-xs font-medium text-brand-purple underline"
+          >
+            Clear cart
+          </button>
+        </div>
+      )}
 
       <div className="mt-6 flex flex-col gap-4">
         {items.map((item) => {
