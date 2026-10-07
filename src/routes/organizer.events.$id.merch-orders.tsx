@@ -70,7 +70,7 @@ function MerchOrdersPage() {
       .finally(() => setLoading(false));
   }, [id]);
 
-  async function markStatus(order: MerchOrder, status: "fulfilled" | "shipped") {
+  async function markStatus(order: MerchOrder, status: "fulfilled" | "shipped" | "delivered") {
     setBusyId(order._id);
     try {
       const trackingNumber =
@@ -83,7 +83,13 @@ function MerchOrdersPage() {
         }
       );
       setOrders((prev) => prev.map((o) => (o._id === order._id ? resp.order : o)));
-      toast.success(status === "shipped" ? "Marked as shipped" : "Marked as picked up");
+      toast.success(
+        status === "shipped"
+          ? "Marked as shipped"
+          : status === "delivered"
+            ? "Marked as delivered"
+            : "Marked as picked up",
+      );
     } catch (err) {
       toast.error((err as { message?: string })?.message ?? "Could not update order.");
     } finally {
@@ -138,6 +144,9 @@ function MerchOrdersPage() {
                 <div>
                   <p className="font-medium text-ink">{order.buyerSnapshot.fullName}</p>
                   <p className="text-sm text-muted-ink">{order.buyerSnapshot.email}</p>
+                  <p className="mt-1 font-mono text-xs text-muted-ink">
+                    Order code: {order._id.slice(-6).toUpperCase()}
+                  </p>
                 </div>
                 <span className="shrink-0 rounded-full bg-brand-purple/10 px-3 py-1 text-xs font-medium text-brand-purple">
                   {statusLabel(order.fulfillmentStatus, order.fulfillmentMode)}
@@ -195,8 +204,21 @@ function MerchOrdersPage() {
                 </div>
               )}
 
-              {order.fulfillmentStatus === "shipped" && order.trackingNumber && (
-                <p className="text-xs text-muted-ink">Tracking: {order.trackingNumber}</p>
+              {order.fulfillmentStatus === "shipped" && (
+                <div className="flex items-center justify-between gap-3 border-t border-border-warm pt-3">
+                  {order.trackingNumber ? (
+                    <p className="text-xs text-muted-ink">Tracking: {order.trackingNumber}</p>
+                  ) : (
+                    <span />
+                  )}
+                  <Button
+                    size="sm"
+                    onClick={() => markStatus(order, "delivered")}
+                    disabled={busyId === order._id}
+                  >
+                    Mark Delivered
+                  </Button>
+                </div>
               )}
             </div>
           ))}

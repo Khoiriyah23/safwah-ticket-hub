@@ -260,6 +260,9 @@ function PaymentVerify() {
             ? "Your order is on its way — the organizer will ship it soon."
             : "Show this order at the event to pick up your items."}
         </p>
+        <Link to="/my-orders" className="mt-3 text-sm font-medium text-brand-purple underline">
+          Track this order in My Orders
+        </Link>
         <div className="mt-6 w-full max-w-md rounded-xl border border-border-warm bg-surface px-5 py-4 text-left">
           {order.items.map((line, i) => (
             <p key={i} className="text-sm text-ink">
