@@ -14,6 +14,7 @@ import { Route as SetPasswordRouteImport } from './routes/set-password'
 import { Route as RegisterRouteImport } from './routes/register'
 import { Route as OrganizerRouteImport } from './routes/organizer'
 import { Route as MyTicketsRouteImport } from './routes/my-tickets'
+import { Route as MyOrdersRouteImport } from './routes/my-orders'
 import { Route as LoginRouteImport } from './routes/login'
 import { Route as ForgotPasswordRouteImport } from './routes/forgot-password'
 import { Route as DesignSystemRouteImport } from './routes/design-system'
@@ -70,6 +71,11 @@ const OrganizerRoute = OrganizerRouteImport.update({
 const MyTicketsRoute = MyTicketsRouteImport.update({
   id: '/my-tickets',
   path: '/my-tickets',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const MyOrdersRoute = MyOrdersRouteImport.update({
+  id: '/my-orders',
+  path: '/my-orders',
   getParentRoute: () => rootRouteImport,
 } as any)
 const LoginRoute = LoginRouteImport.update({
@@ -249,6 +255,7 @@ export interface FileRoutesByFullPath {
   '/design-system': typeof DesignSystemRoute
   '/forgot-password': typeof ForgotPasswordRoute
   '/login': typeof LoginRoute
+  '/my-orders': typeof MyOrdersRoute
   '/my-tickets': typeof MyTicketsRoute
   '/organizer': typeof OrganizerRouteWithChildren
   '/register': typeof RegisterRoute
@@ -287,6 +294,7 @@ export interface FileRoutesByTo {
   '/design-system': typeof DesignSystemRoute
   '/forgot-password': typeof ForgotPasswordRoute
   '/login': typeof LoginRoute
+  '/my-orders': typeof MyOrdersRoute
   '/my-tickets': typeof MyTicketsRoute
   '/register': typeof RegisterRoute
   '/set-password': typeof SetPasswordRoute
@@ -326,6 +334,7 @@ export interface FileRoutesById {
   '/design-system': typeof DesignSystemRoute
   '/forgot-password': typeof ForgotPasswordRoute
   '/login': typeof LoginRoute
+  '/my-orders': typeof MyOrdersRoute
   '/my-tickets': typeof MyTicketsRoute
   '/organizer': typeof OrganizerRouteWithChildren
   '/register': typeof RegisterRoute
@@ -367,6 +376,7 @@ export interface FileRouteTypes {
     | '/design-system'
     | '/forgot-password'
     | '/login'
+    | '/my-orders'
     | '/my-tickets'
     | '/organizer'
     | '/register'
@@ -405,6 +415,7 @@ export interface FileRouteTypes {
     | '/design-system'
     | '/forgot-password'
     | '/login'
+    | '/my-orders'
     | '/my-tickets'
     | '/register'
     | '/set-password'
@@ -443,6 +454,7 @@ export interface FileRouteTypes {
     | '/design-system'
     | '/forgot-password'
     | '/login'
+    | '/my-orders'
     | '/my-tickets'
     | '/organizer'
     | '/register'
@@ -483,6 +495,7 @@ export interface RootRouteChildren {
   DesignSystemRoute: typeof DesignSystemRoute
   ForgotPasswordRoute: typeof ForgotPasswordRoute
   LoginRoute: typeof LoginRoute
+  MyOrdersRoute: typeof MyOrdersRoute
   MyTicketsRoute: typeof MyTicketsRoute
   OrganizerRoute: typeof OrganizerRouteWithChildren
   RegisterRoute: typeof RegisterRoute
@@ -531,6 +544,13 @@ declare module '@tanstack/react-router' {
       path: '/my-tickets'
       fullPath: '/my-tickets'
       preLoaderRoute: typeof MyTicketsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/my-orders': {
+      id: '/my-orders'
+      path: '/my-orders'
+      fullPath: '/my-orders'
+      preLoaderRoute: typeof MyOrdersRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/login': {
@@ -825,6 +845,7 @@ const rootRouteChildren: RootRouteChildren = {
   DesignSystemRoute: DesignSystemRoute,
   ForgotPasswordRoute: ForgotPasswordRoute,
   LoginRoute: LoginRoute,
+  MyOrdersRoute: MyOrdersRoute,
   MyTicketsRoute: MyTicketsRoute,
   OrganizerRoute: OrganizerRouteWithChildren,
   RegisterRoute: RegisterRoute,

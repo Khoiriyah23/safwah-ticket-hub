@@ -228,7 +228,9 @@ className="relative aspect-video w-full bg-muted block"      >
 
         <div className="mt-3 grid grid-cols-3 gap-2 border-t border-border-warm pt-3 text-sm font-semibold text-ink">
           <div>
-            <p className="text-xs font-normal text-muted-ink">{isPaid ? "Sold" : "Claimed"}</p>
+            <p className="text-xs font-normal text-muted-ink">{isPaid ? "Sold" : event.bulkTicketing ? "Tickets issued" : "Claimed"}
+              
+            </p>
             <p>{isPaid ? sold : claimed}</p>
           </div>
           <div>

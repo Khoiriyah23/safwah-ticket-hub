@@ -78,6 +78,9 @@ export function Header() {
                   <Link to="/my-tickets">My Tickets</Link>
                 </DropdownMenuItem>
                 <DropdownMenuItem asChild>
+                  <Link to="/my-orders">My Orders</Link>
+                </DropdownMenuItem>
+                <DropdownMenuItem asChild>
                   <Link to="/account">My Account</Link>
                 </DropdownMenuItem>
                 {user.role === "organizer" && (
@@ -146,6 +149,13 @@ export function Header() {
                   className="rounded-lg px-3 py-2 text-sm font-medium text-charcoal hover:bg-ink/5 hover:text-ink"
                 >
                   My Tickets
+                </Link>
+                <Link
+                  to="/my-orders"
+                  onClick={close}
+                  className="rounded-lg px-3 py-2 text-sm font-medium text-charcoal hover:bg-ink/5 hover:text-ink"
+                >
+                  My Orders
                 </Link>
                 <Link
                   to="/account"
