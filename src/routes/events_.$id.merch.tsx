@@ -1,11 +1,12 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
-import { Minus, Plus, Loader2, ArrowLeft } from "lucide-react";
-import { toast } from "sonner";
+import { Loader2, ArrowLeft, ShoppingBag, Trash2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { RequireAuth } from "@/components/RequireAuth";
+import { MerchProductCard } from "@/components/MerchProductCard";
+import { MerchProductSheet } from "@/components/MerchProductSheet";
 import { apiFetch, naira, koboToNaira, type ApiMerchItem } from "@/lib/api";
 
 export const Route = createFileRoute("/events_/$id/merch")({
@@ -84,7 +85,7 @@ function MerchShop() {
   const [notAvailable, setNotAvailable] = useState(false);
   const [selections, setSelections] = useState<Record<string, Selection>>({});
   const [chosenMode, setChosenMode] = useState<"pickup" | "ship">("pickup");
-  const [shipping, setShipping] = useState({
+  const [shipping, setShipping] = useState<ShippingDraft>({
     fullName: "",
     phone: "",
     address: "",
@@ -95,6 +96,7 @@ function MerchShop() {
   const [checkoutError, setCheckoutError] = useState<string | null>(null);
   const [draftReady, setDraftReady] = useState(false);
   const [restored, setRestored] = useState(false);
+  const [openItemId, setOpenItemId] = useState<string | null>(null);
 
   useEffect(() => {
     apiFetch<{
@@ -188,19 +190,23 @@ function MerchShop() {
     });
   }, [draftReady, selections, chosenMode, shipping, resolvedEventId]);
 
-  function setQty(itemId: string, delta: number, defaultVariant?: string) {
+  // Set (or remove, when qty is 0) one item's line in the cart.
+  function saveSelection(itemId: string, variantLabel: string | undefined, qty: number) {
     setSelections((prev) => {
-      const current = prev[itemId] ?? { variantLabel: defaultVariant, qty: 0 };
-      const nextQty = Math.max(0, current.qty + delta);
-      return { ...prev, [itemId]: { ...current, qty: nextQty } };
+      const next = { ...prev };
+      if (qty <= 0) {
+        delete next[itemId];
+      } else {
+        next[itemId] = { variantLabel, qty };
+      }
+      return next;
     });
   }
 
-  function setVariant(itemId: string, variantLabel: string) {
-    setSelections((prev) => ({
-      ...prev,
-      [itemId]: { variantLabel, qty: prev[itemId]?.qty ?? 0 },
-    }));
+  // Quick +/- from the product card (items without sizes).
+  function changeQty(itemId: string, delta: number) {
+    const current = selections[itemId];
+    saveSelection(itemId, current?.variantLabel, (current?.qty ?? 0) + delta);
   }
 
   function clearCart() {
@@ -213,7 +219,12 @@ function MerchShop() {
     .map((item) => ({ item, sel: selections[item._id] }))
     .filter(({ sel }) => sel && sel.qty > 0);
 
+  const cartCount = cartLines.reduce((sum, { sel }) => sum + (sel?.qty ?? 0), 0);
   const totalKobo = cartLines.reduce((sum, { item, sel }) => sum + item.price * (sel?.qty ?? 0), 0);
+  const openItem = items.find((i) => i._id === openItemId) ?? null;
+  const showShipping =
+    cartLines.length > 0 &&
+    (fulfillmentMode === "ship" || (fulfillmentMode === "both" && chosenMode === "ship"));
 
   async function handleCheckout() {
     if (cartLines.length === 0) return;
@@ -223,7 +234,13 @@ function MerchShop() {
       const resolvedMode = fulfillmentMode === "both" ? chosenMode : fulfillmentMode;
 
       if (resolvedMode === "ship") {
-        if (!shipping.fullName || !shipping.phone || !shipping.address || !shipping.city || !shipping.state) {
+        if (
+          !shipping.fullName ||
+          !shipping.phone ||
+          !shipping.address ||
+          !shipping.city ||
+          !shipping.state
+        ) {
           setCheckoutError("Please fill in your shipping details.");
           setBusy(false);
           return;
@@ -267,14 +284,24 @@ function MerchShop() {
       const callbackUrl = `${window.location.origin}/payment/verify`;
       window.location.href = `${payResp.authorizationUrl}?callback_url=${encodeURIComponent(callbackUrl)}`;
     } catch (err) {
-      setCheckoutError((err as { message?: string })?.message ?? "Something went wrong. Please try again.");
+      setCheckoutError(
+        (err as { message?: string })?.message ?? "Something went wrong. Please try again.",
+      );
     } finally {
       setBusy(false);
     }
   }
 
   if (loading) {
-    return <div className="mx-auto max-w-3xl px-4 py-16 text-center text-sm text-muted-ink">Loading…</div>;
+    return (
+      <div className="mx-auto w-full max-w-5xl px-4 py-10 sm:px-6">
+        <div className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-3">
+          {[0, 1, 2, 3, 4, 5].map((i) => (
+            <div key={i} className="aspect-[4/5] animate-pulse rounded-2xl bg-muted" />
+          ))}
+        </div>
+      </div>
+    );
   }
 
   if (notAvailable) {
@@ -289,7 +316,7 @@ function MerchShop() {
   }
 
   return (
-    <div className="mx-auto max-w-3xl px-4 py-10">
+    <div className="mx-auto w-full max-w-5xl px-4 pb-36 pt-6 sm:px-6 sm:pt-10">
       <Link
         to="/events/$id"
         params={{ id }}
@@ -297,10 +324,14 @@ function MerchShop() {
       >
         <ArrowLeft className="h-4 w-4" /> Back to event
       </Link>
-      <h1 className="mt-3 font-display text-3xl text-ink">Merch</h1>
+
+      <h1 className="mt-4 font-display text-2xl text-ink sm:text-3xl">Event merch</h1>
+      <p className="mt-1 text-sm text-muted-ink">
+        Tap an item to see the details, choose your size and add it to your cart.
+      </p>
 
       {restored && cartLines.length > 0 && (
-        <div className="mt-6 flex items-center justify-between gap-3 rounded-xl border border-border-warm bg-surface px-4 py-3 text-sm">
+        <div className="mt-5 flex items-center justify-between gap-3 rounded-xl border border-border-warm bg-surface px-4 py-3 text-sm">
           <p className="text-ink">We saved your cart from earlier. Pick up where you left off.</p>
           <button
             type="button"
@@ -312,134 +343,180 @@ function MerchShop() {
         </div>
       )}
 
-      <div className="mt-6 flex flex-col gap-4">
-        {items.map((item) => {
-          const sel = selections[item._id];
-          return (
-            <div
+      {items.length === 0 ? (
+        <div className="mt-8 flex flex-col items-center gap-3 rounded-2xl border border-border-warm bg-surface p-10 text-center">
+          <ShoppingBag className="h-10 w-10 text-muted-ink" strokeWidth={1.5} />
+          <p className="text-sm text-muted-ink">No merch is for sale yet. Check back soon.</p>
+        </div>
+      ) : (
+        <div className="mt-6 grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-3">
+          {items.map((item) => (
+            <MerchProductCard
               key={item._id}
-              className="flex flex-col gap-3 rounded-2xl border border-border-warm bg-surface p-4 sm:flex-row sm:items-center"
-            >
-              <div className="h-24 w-24 shrink-0 overflow-hidden rounded-xl bg-muted">
-                {item.images[0] && (
-                  <img src={item.images[0]} alt={item.name} className="h-full w-full object-cover" />
-                )}
-              </div>
-              <div className="flex-1">
-                <h3 className="font-display text-lg text-ink">{item.name}</h3>
-                {item.description && <p className="text-sm text-muted-ink">{item.description}</p>}
-                <p className="mt-1 text-sm font-semibold text-ink">
-                  {naira(koboToNaira(item.price))}
-                </p>
-                {item.variants.length > 0 && (
-                  <select
-                    className="mt-2 h-9 w-full max-w-[180px] rounded-md border border-border-warm bg-background px-2 text-sm"
-                    value={sel?.variantLabel ?? ""}
-                    onChange={(e) => setVariant(item._id, e.target.value)}
-                  >
-                    <option value="" disabled>
-                      Choose size
-                    </option>
-                    {item.variants.map((v) => (
-                      <option key={v.label} value={v.label}>
-                        {v.label}
-                      </option>
-                    ))}
-                  </select>
-                )}
-              </div>
-              <div className="flex items-center gap-3">
-                <Button
-                  size="icon"
-                  variant="outline"
-                  onClick={() => setQty(item._id, -1)}
-                  disabled={!sel?.qty}
-                >
-                  <Minus className="h-4 w-4" />
-                </Button>
-                <span className="w-6 text-center text-sm font-semibold text-ink">{sel?.qty ?? 0}</span>
-                <Button
-                  size="icon"
-                  variant="outline"
-                  onClick={() => setQty(item._id, 1)}
-                  disabled={item.variants.length > 0 && !sel?.variantLabel}
-                >
-                  <Plus className="h-4 w-4" />
-                </Button>
-              </div>
-            </div>
-          );
-        })}
-      </div>
-
-      {fulfillmentMode === "both" && cartLines.length > 0 && (
-        <div className="mt-6 flex gap-4 rounded-2xl border border-border-warm bg-surface p-4">
-          <label className="flex items-center gap-2 text-sm">
-            <input
-              type="radio"
-              checked={chosenMode === "pickup"}
-              onChange={() => setChosenMode("pickup")}
+              item={item}
+              qty={selections[item._id]?.qty ?? 0}
+              onOpen={() => setOpenItemId(item._id)}
+              onChangeQty={(delta) => changeQty(item._id, delta)}
             />
-            Pickup at the event
-          </label>
-          <label className="flex items-center gap-2 text-sm">
-            <input type="radio" checked={chosenMode === "ship"} onChange={() => setChosenMode("ship")} />
-            Ship to me
-          </label>
+          ))}
         </div>
       )}
 
-      {(fulfillmentMode === "ship" || (fulfillmentMode === "both" && chosenMode === "ship")) &&
-        cartLines.length > 0 && (
-          <div className="mt-4 flex flex-col gap-3 rounded-2xl border border-border-warm bg-surface p-4">
-            <h2 className="font-display text-lg text-ink">Shipping Details</h2>
-            <Field label="Full Name">
+      {cartLines.length > 0 && (
+        <section className="mt-8 rounded-2xl border border-border-warm bg-surface p-4 sm:p-5">
+          <h2 className="font-display text-lg text-ink">Your cart</h2>
+          <ul className="mt-2 divide-y divide-border-warm">
+            {cartLines.map(({ item, sel }) => (
+              <li key={item._id} className="flex items-center gap-3 py-3">
+                <div className="h-12 w-12 shrink-0 overflow-hidden rounded-lg bg-muted">
+                  {item.images[0] && (
+                    <img src={item.images[0]} alt="" className="h-full w-full object-cover" />
+                  )}
+                </div>
+                <button
+                  type="button"
+                  onClick={() => setOpenItemId(item._id)}
+                  className="min-w-0 flex-1 text-left"
+                >
+                  <p className="truncate text-sm font-medium text-ink">{item.name}</p>
+                  <p className="text-xs text-muted-ink">
+                    {sel?.variantLabel ? `${sel.variantLabel} · ` : ""}
+                    {sel?.qty} × {naira(koboToNaira(item.price))}
+                  </p>
+                </button>
+                <p className="text-sm font-semibold text-ink">
+                  {naira(koboToNaira(item.price * (sel?.qty ?? 0)))}
+                </p>
+                <button
+                  type="button"
+                  onClick={() => saveSelection(item._id, sel?.variantLabel, 0)}
+                  className="rounded-md p-2 text-muted-ink hover:text-ink"
+                  aria-label={`Remove ${item.name} from cart`}
+                >
+                  <Trash2 className="h-4 w-4" />
+                </button>
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
+
+      {cartLines.length > 0 && fulfillmentMode === "both" && (
+        <div className="mt-4 grid gap-3 sm:grid-cols-2">
+          {(["pickup", "ship"] as const).map((mode) => (
+            <button
+              key={mode}
+              type="button"
+              onClick={() => setChosenMode(mode)}
+              aria-pressed={chosenMode === mode}
+              className={`rounded-2xl border p-4 text-left transition-colors ${
+                chosenMode === mode
+                  ? "border-brand-purple bg-brand-purple/5"
+                  : "border-border-warm bg-surface"
+              }`}
+            >
+              <p className="text-sm font-medium text-ink">
+                {mode === "pickup" ? "Pickup at the event" : "Ship to me"}
+              </p>
+              <p className="mt-0.5 text-xs text-muted-ink">
+                {mode === "pickup"
+                  ? "Collect your items at the event with your order code."
+                  : "The organizer ships your order to your address."}
+              </p>
+            </button>
+          ))}
+        </div>
+      )}
+
+      {cartLines.length > 0 && fulfillmentMode === "pickup" && (
+        <p className="mt-4 rounded-xl border border-border-warm bg-surface px-4 py-3 text-sm text-muted-ink">
+          These items are collected at the event. You'll get an order code after you pay.
+        </p>
+      )}
+
+      {showShipping && (
+        <section className="mt-4 flex flex-col gap-3 rounded-2xl border border-border-warm bg-surface p-4 sm:p-5">
+          <h2 className="font-display text-lg text-ink">Shipping details</h2>
+          <Field label="Full name">
+            <Input
+              className="h-11"
+              autoComplete="name"
+              value={shipping.fullName}
+              onChange={(e) => setShipping((s) => ({ ...s, fullName: e.target.value }))}
+            />
+          </Field>
+          <Field label="Phone">
+            <Input
+              className="h-11"
+              type="tel"
+              inputMode="tel"
+              autoComplete="tel"
+              value={shipping.phone}
+              onChange={(e) => setShipping((s) => ({ ...s, phone: e.target.value }))}
+            />
+          </Field>
+          <Field label="Address">
+            <Input
+              className="h-11"
+              autoComplete="street-address"
+              value={shipping.address}
+              onChange={(e) => setShipping((s) => ({ ...s, address: e.target.value }))}
+            />
+          </Field>
+          <div className="grid gap-3 sm:grid-cols-2">
+            <Field label="City">
               <Input
-                value={shipping.fullName}
-                onChange={(e) => setShipping((s) => ({ ...s, fullName: e.target.value }))}
+                className="h-11"
+                autoComplete="address-level2"
+                value={shipping.city}
+                onChange={(e) => setShipping((s) => ({ ...s, city: e.target.value }))}
               />
             </Field>
-            <Field label="Phone">
+            <Field label="State">
               <Input
-                value={shipping.phone}
-                onChange={(e) => setShipping((s) => ({ ...s, phone: e.target.value }))}
+                className="h-11"
+                autoComplete="address-level1"
+                value={shipping.state}
+                onChange={(e) => setShipping((s) => ({ ...s, state: e.target.value }))}
               />
             </Field>
-            <Field label="Address">
-              <Input
-                value={shipping.address}
-                onChange={(e) => setShipping((s) => ({ ...s, address: e.target.value }))}
-              />
-            </Field>
-            <div className="grid grid-cols-2 gap-3">
-              <Field label="City">
-                <Input
-                  value={shipping.city}
-                  onChange={(e) => setShipping((s) => ({ ...s, city: e.target.value }))}
-                />
-              </Field>
-              <Field label="State">
-                <Input
-                  value={shipping.state}
-                  onChange={(e) => setShipping((s) => ({ ...s, state: e.target.value }))}
-                />
-              </Field>
-            </div>
           </div>
-        )}
+        </section>
+      )}
 
       {cartLines.length > 0 && (
-        <div className="sticky bottom-4 mt-6 flex items-center justify-between rounded-2xl border border-border-warm bg-surface p-4 shadow-lg">
-          <div>
-            <p className="text-xs text-muted-ink">Total</p>
-            <p className="font-display text-xl text-ink">{naira(koboToNaira(totalKobo))}</p>
-            {checkoutError && <p className="mt-1 text-xs text-ember">{checkoutError}</p>}
+        <div className="fixed inset-x-0 bottom-0 z-40 border-t border-border-warm bg-background/95 pb-[env(safe-area-inset-bottom)] backdrop-blur">
+          <div className="mx-auto flex max-w-5xl items-center justify-between gap-3 px-4 py-3 sm:px-6">
+            <div className="min-w-0">
+              <p className="text-xs text-muted-ink">
+                {cartCount} item{cartCount === 1 ? "" : "s"} · Total
+              </p>
+              <p className="font-display text-xl text-ink">{naira(koboToNaira(totalKobo))}</p>
+              {checkoutError && <p className="mt-0.5 text-xs text-ember">{checkoutError}</p>}
+            </div>
+            <Button
+              onClick={handleCheckout}
+              disabled={busy}
+              className="h-12 shrink-0 gap-2 px-6 text-base"
+            >
+              {busy && <Loader2 className="h-4 w-4 animate-spin" />}
+              Checkout
+            </Button>
           </div>
-          <Button onClick={handleCheckout} disabled={busy} className="gap-2">
-            {busy && <Loader2 className="h-4 w-4 animate-spin" />}
-            Checkout
-          </Button>
         </div>
+      )}
+
+      {openItem && (
+        <MerchProductSheet
+          key={openItem._id}
+          item={openItem}
+          current={selections[openItem._id]}
+          onClose={() => setOpenItemId(null)}
+          onSave={(variantLabel, qty) => {
+            saveSelection(openItem._id, variantLabel, qty);
+            setOpenItemId(null);
+          }}
+        />
       )}
     </div>
   );
