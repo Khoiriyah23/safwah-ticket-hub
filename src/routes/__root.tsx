@@ -4,6 +4,7 @@ import { Outlet, Link, createRootRouteWithContext, useRouterState } from "@tanst
 import { toast } from "sonner";
 import { Header } from "../components/Header";
 import { Footer } from "../components/Footer";
+import { UpdateBanner } from "../components/UpdateBanner";
 import { AuthProvider, useAuth } from "../lib/auth";
 import { Toaster } from "../components/ui/sonner";
 import { apiFetch } from "../lib/api";
@@ -81,6 +82,7 @@ function RootComponent() {
       <AuthProvider>
         <div className={`flex min-h-screen flex-col ${isAuthPage ? "bg-white" : "bg-paper"}`}>
           <Header />
+          <UpdateBanner />
           <VerificationBanner />
           <main className="flex flex-1 flex-col">
             <Outlet />
