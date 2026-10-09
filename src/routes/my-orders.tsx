@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { Package } from "lucide-react";
+import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { RequireAuth } from "@/components/RequireAuth";
 import { apiFetch, naira, koboToNaira } from "@/lib/api";
@@ -121,6 +122,8 @@ function MyOrdersPage() {
   const [orders, setOrders] = useState<MyMerchOrder[] | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState(true);
+  const [confirmingId, setConfirmingId] = useState<string | null>(null);
+  const [busyId, setBusyId] = useState<string | null>(null);
 
   useEffect(() => {
     let cancelled = false;
@@ -140,6 +143,34 @@ function MyOrdersPage() {
       cancelled = true;
     };
   }, []);
+
+  async function markReceived(orderId: string) {
+    setBusyId(orderId);
+    try {
+      await apiFetch(`/api/merch-orders/${orderId}/received`, { method: "PATCH" });
+      setOrders((prev) =>
+        prev
+          ? prev.map((o) =>
+              o._id === orderId
+                ? {
+                    ...o,
+                    fulfillmentStatus: "delivered" as const,
+                    deliveredAt: new Date().toISOString(),
+                  }
+                : o,
+            )
+          : prev,
+      );
+      setConfirmingId(null);
+      toast.success("Thanks! Your order is marked as delivered.");
+    } catch (err) {
+      toast.error(
+        (err as { message?: string })?.message ?? "Couldn't update your order. Try again.",
+      );
+    } finally {
+      setBusyId(null);
+    }
+  }
 
   return (
     <div className="mx-auto w-full max-w-3xl px-4 py-10 sm:px-6">
@@ -226,6 +257,48 @@ function MyOrdersPage() {
                 <p className="text-sm text-ink">
                   Tracking number: <span className="font-mono">{order.trackingNumber}</span>
                 </p>
+              )}
+
+              {order.fulfillmentMode === "ship" && order.fulfillmentStatus === "shipped" && (
+                <div className="rounded-lg border border-border-warm p-3">
+                  {confirmingId === order._id ? (
+                    <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+                      <p className="text-sm text-ink">
+                        Have you received all the items in this order?
+                      </p>
+                      <div className="flex gap-2">
+                        <Button
+                          size="sm"
+                          onClick={() => markReceived(order._id)}
+                          disabled={busyId === order._id}
+                        >
+                          Yes, I received it
+                        </Button>
+                        <Button
+                          size="sm"
+                          variant="outline"
+                          onClick={() => setConfirmingId(null)}
+                          disabled={busyId === order._id}
+                        >
+                          Not yet
+                        </Button>
+                      </div>
+                    </div>
+                  ) : (
+                    <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
+                      <p className="text-sm text-muted-ink">
+                        Got your order? Let us know so it shows as delivered.
+                      </p>
+                      <Button
+                        size="sm"
+                        variant="outline"
+                        onClick={() => setConfirmingId(order._id)}
+                      >
+                        I received my order
+                      </Button>
+                    </div>
+                  )}
+                </div>
               )}
 
               {order.fulfillmentMode === "ship" && order.shippingAddress && (
