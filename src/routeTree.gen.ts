@@ -34,6 +34,7 @@ import { Route as AdminUsersRouteImport } from './routes/admin.users'
 import { Route as AdminTransactionsRouteImport } from './routes/admin.transactions'
 import { Route as AdminOrganizersRouteImport } from './routes/admin.organizers'
 import { Route as AdminGuestPackagesRouteImport } from './routes/admin.guest-packages'
+import { Route as AdminFreeTierRouteImport } from './routes/admin.free-tier'
 import { Route as AdminEventsRouteImport } from './routes/admin.events'
 import { Route as OrganizerScanEventIdRouteImport } from './routes/organizer_.scan.$eventId'
 import { Route as EventsIdMerchRouteImport } from './routes/events_.$id.merch'
@@ -173,6 +174,11 @@ const AdminGuestPackagesRoute = AdminGuestPackagesRouteImport.update({
   path: '/guest-packages',
   getParentRoute: () => AdminRoute,
 } as any)
+const AdminFreeTierRoute = AdminFreeTierRouteImport.update({
+  id: '/free-tier',
+  path: '/free-tier',
+  getParentRoute: () => AdminRoute,
+} as any)
 const AdminEventsRoute = AdminEventsRouteImport.update({
   id: '/events',
   path: '/events',
@@ -262,6 +268,7 @@ export interface FileRoutesByFullPath {
   '/set-password': typeof SetPasswordRoute
   '/verify-email': typeof VerifyEmailRoute
   '/admin/events': typeof AdminEventsRoute
+  '/admin/free-tier': typeof AdminFreeTierRoute
   '/admin/guest-packages': typeof AdminGuestPackagesRoute
   '/admin/organizers': typeof AdminOrganizersRoute
   '/admin/transactions': typeof AdminTransactionsRoute
@@ -300,6 +307,7 @@ export interface FileRoutesByTo {
   '/set-password': typeof SetPasswordRoute
   '/verify-email': typeof VerifyEmailRoute
   '/admin/events': typeof AdminEventsRoute
+  '/admin/free-tier': typeof AdminFreeTierRoute
   '/admin/guest-packages': typeof AdminGuestPackagesRoute
   '/admin/organizers': typeof AdminOrganizersRoute
   '/admin/transactions': typeof AdminTransactionsRoute
@@ -341,6 +349,7 @@ export interface FileRoutesById {
   '/set-password': typeof SetPasswordRoute
   '/verify-email': typeof VerifyEmailRoute
   '/admin/events': typeof AdminEventsRoute
+  '/admin/free-tier': typeof AdminFreeTierRoute
   '/admin/guest-packages': typeof AdminGuestPackagesRoute
   '/admin/organizers': typeof AdminOrganizersRoute
   '/admin/transactions': typeof AdminTransactionsRoute
@@ -383,6 +392,7 @@ export interface FileRouteTypes {
     | '/set-password'
     | '/verify-email'
     | '/admin/events'
+    | '/admin/free-tier'
     | '/admin/guest-packages'
     | '/admin/organizers'
     | '/admin/transactions'
@@ -421,6 +431,7 @@ export interface FileRouteTypes {
     | '/set-password'
     | '/verify-email'
     | '/admin/events'
+    | '/admin/free-tier'
     | '/admin/guest-packages'
     | '/admin/organizers'
     | '/admin/transactions'
@@ -461,6 +472,7 @@ export interface FileRouteTypes {
     | '/set-password'
     | '/verify-email'
     | '/admin/events'
+    | '/admin/free-tier'
     | '/admin/guest-packages'
     | '/admin/organizers'
     | '/admin/transactions'
@@ -686,6 +698,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AdminGuestPackagesRouteImport
       parentRoute: typeof AdminRoute
     }
+    '/admin/free-tier': {
+      id: '/admin/free-tier'
+      path: '/free-tier'
+      fullPath: '/admin/free-tier'
+      preLoaderRoute: typeof AdminFreeTierRouteImport
+      parentRoute: typeof AdminRoute
+    }
     '/admin/events': {
       id: '/admin/events'
       path: '/events'
@@ -782,6 +801,7 @@ declare module '@tanstack/react-router' {
 
 interface AdminRouteChildren {
   AdminEventsRoute: typeof AdminEventsRoute
+  AdminFreeTierRoute: typeof AdminFreeTierRoute
   AdminGuestPackagesRoute: typeof AdminGuestPackagesRoute
   AdminOrganizersRoute: typeof AdminOrganizersRoute
   AdminTransactionsRoute: typeof AdminTransactionsRoute
@@ -791,6 +811,7 @@ interface AdminRouteChildren {
 
 const AdminRouteChildren: AdminRouteChildren = {
   AdminEventsRoute: AdminEventsRoute,
+  AdminFreeTierRoute: AdminFreeTierRoute,
   AdminGuestPackagesRoute: AdminGuestPackagesRoute,
   AdminOrganizersRoute: AdminOrganizersRoute,
   AdminTransactionsRoute: AdminTransactionsRoute,

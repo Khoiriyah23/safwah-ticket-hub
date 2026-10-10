@@ -18,6 +18,48 @@ export const Route = createFileRoute("/organizer/")({
   component: MyEventsPage,
 });
 
+type FreeTierStatus = {
+  enabled: boolean;
+  eventsAllowed: number;
+  eventsUsed: number;
+  eventsRemaining: number;
+  guestsPerEvent: number;
+};
+
+// One shared free-tier status for every event card, fetched once per visit
+// (all cards share a single request) and refreshed after a publish.
+let freeTierState: FreeTierStatus | null = null;
+let freeTierInflight: Promise<void> | null = null;
+const freeTierListeners = new Set<(s: FreeTierStatus | null) => void>();
+
+function refreshFreeTier(): Promise<void> {
+  if (freeTierInflight) return freeTierInflight;
+  freeTierInflight = apiFetch<{ freeTier: FreeTierStatus }>("/api/organizers/free-tier")
+    .then((res) => {
+      freeTierState = res.freeTier;
+    })
+    .catch(() => {
+      freeTierState = null;
+    })
+    .finally(() => {
+      freeTierInflight = null;
+      freeTierListeners.forEach((listener) => listener(freeTierState));
+    });
+  return freeTierInflight;
+}
+
+function useFreeTier(): FreeTierStatus | null {
+  const [status, setStatus] = useState<FreeTierStatus | null>(freeTierState);
+  useEffect(() => {
+    freeTierListeners.add(setStatus);
+    void refreshFreeTier();
+    return () => {
+      freeTierListeners.delete(setStatus);
+    };
+  }, []);
+  return status;
+}
+
 const SCROLL_KEY = "safwah_my_events_scroll";
 const SCROLL_PANEL_ID = "organizer-content-scroll";
 const SCROLL_TTL_MS = 30 * 60 * 1000;
@@ -115,6 +157,7 @@ function MyEventsPage() {
     async function handlePublish(id: string) {
     try {
       await apiFetch(`/api/events/${id}/publish`, { method: "PATCH" });
+      void refreshFreeTier();
       toast.success("Event published.");
       setEvents((prev) => prev ? prev.map((e) => e._id === id ? { ...e, status: "published" } : e) : prev);
     } catch (err) {
@@ -240,6 +283,13 @@ function OrganizerEventCard({
   const stats = event.stats ?? {};
   const sold = stats.totalTicketsSold ?? 0;
   const claimed = event.invitation?.claimedCount ?? 0;
+  const freeTier = useFreeTier();
+  const canPublishFree =
+    !!freeTier?.enabled &&
+    freeTier.eventsRemaining > 0 &&
+    event.eventType === "invitation" &&
+    !event.bulkTicketing &&
+    (event.invitation?.totalCapacity ?? 0) <= 0;
   const revenue = Math.round((stats.totalRevenue ?? 0) / 100);
   const isPaid = event.eventType === "paid";
   const isPublished = event.status === "published";
@@ -396,6 +446,12 @@ className="relative aspect-video w-full bg-muted block"      >
     </Link>
   </Button>
 )}
+        {canPublishFree && freeTier && (
+          <p className="col-span-2 rounded-lg bg-sage/10 px-3 py-2 text-xs text-sage">
+            Free tier: publishing uses 1 of your {freeTier.eventsAllowed} free events (
+            {freeTier.eventsRemaining} left) and includes {freeTier.guestsPerEvent} guests.
+          </p>
+        )}
         {!isPublished && !isPaid && (event.invitation?.totalCapacity ?? 0) <= 0 && (
             <Button asChild variant="outline" size="sm">
               <Link
@@ -406,14 +462,14 @@ className="relative aspect-video w-full bg-muted block"      >
               </Link>
             </Button>
           )}
-          {!isPublished && (isPaid || (event.invitation?.totalCapacity ?? 0) > 0) && (
+          {!isPublished && (isPaid || (event.invitation?.totalCapacity ?? 0) > 0 || canPublishFree) && (
             <Button
               variant="outline"
               size="sm"
               className="border-sage/40 text-sage hover:bg-sage/5"
               onClick={() => onPublish(event._id)}
             >
-              Publish
+              {canPublishFree ? "Publish (free)" : "Publish"}
             </Button>
           )}
           {isPublished && (
