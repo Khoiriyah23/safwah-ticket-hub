@@ -18,6 +18,51 @@ export const Route = createFileRoute("/organizer/")({
   component: MyEventsPage,
 });
 
+const SCROLL_KEY = "safwah_my_events_scroll";
+const SCROLL_PANEL_ID = "organizer-content-scroll";
+const SCROLL_TTL_MS = 30 * 60 * 1000;
+
+// On desktop the dashboard scrolls inside its own panel; on phones the page itself scrolls.
+function scrollPanel(): HTMLElement | null {
+  const panel = document.getElementById(SCROLL_PANEL_ID);
+  if (!panel) return null;
+  const overflowY = window.getComputedStyle(panel).overflowY;
+  return overflowY === "auto" || overflowY === "scroll" ? panel : null;
+}
+
+function saveMyEventsScroll(firstEventId?: string) {
+  try {
+    const panel = scrollPanel();
+    const y = panel ? panel.scrollTop : window.scrollY;
+    window.sessionStorage.setItem(SCROLL_KEY, JSON.stringify({ y, at: Date.now(), firstEventId }));
+  } catch {
+    /* storage unavailable — losing the scroll position is harmless */
+  }
+}
+
+// Returns the saved position once, and only if it is still fresh and the list
+// hasn't changed at the top (e.g. a new event was created in the meantime).
+function takeSavedScroll(firstEventId?: string): number | null {
+  try {
+    const raw = window.sessionStorage.getItem(SCROLL_KEY);
+    if (!raw) return null;
+    window.sessionStorage.removeItem(SCROLL_KEY);
+    const saved = JSON.parse(raw) as { y: number; at: number; firstEventId?: string };
+    if (!Number.isFinite(saved.y) || saved.y <= 0) return null;
+    if (Date.now() - saved.at > SCROLL_TTL_MS) return null;
+    if (saved.firstEventId !== firstEventId) return null;
+    return saved.y;
+  } catch {
+    return null;
+  }
+}
+
+function applyScroll(y: number) {
+  const panel = scrollPanel();
+  if (panel) panel.scrollTop = y;
+  else window.scrollTo(0, y);
+}
+
 function MyEventsPage() {
   const { confirm, ConfirmDialog } = useConfirmDialog();
   const [events, setEvents] = useState<OrganizerEvent[] | null>(null);
@@ -42,6 +87,14 @@ function MyEventsPage() {
       cancelled = true;
     };
   }, []);
+
+  // Put the dashboard back where the organizer left it, once the cards exist.
+  useEffect(() => {
+    if (loading || !events || events.length === 0) return;
+    const y = takeSavedScroll(events[0]?._id);
+    if (y === null) return;
+    requestAnimationFrame(() => requestAnimationFrame(() => applyScroll(y)));
+  }, [loading, events]);
 
   async function handleUnpublish(id: string) {
     const ok = await confirm({
@@ -149,7 +202,12 @@ function MyEventsPage() {
       )}
 
       {!loading && !error && events && events.length > 0 && (
-        <div className="grid gap-5 md:grid-cols-2">
+        <div
+          className="grid gap-5 md:grid-cols-2"
+          onClickCapture={(e) => {
+            if ((e.target as HTMLElement).closest("a")) saveMyEventsScroll(events[0]?._id);
+          }}
+        >
           {events.map((ev) => (
            <OrganizerEventCard
               key={ev._id}
@@ -229,7 +287,7 @@ className="relative aspect-video w-full bg-muted block"      >
         <div className="mt-3 grid grid-cols-3 gap-2 border-t border-border-warm pt-3 text-sm font-semibold text-ink">
           <div>
             <p className="text-xs font-normal text-muted-ink">{isPaid ? "Sold" : event.bulkTicketing ? "Tickets issued" : "Claimed"}
-              
+
             </p>
             <p>{isPaid ? sold : claimed}</p>
           </div>
