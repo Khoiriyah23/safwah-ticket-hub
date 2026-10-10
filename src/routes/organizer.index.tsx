@@ -289,6 +289,7 @@ function OrganizerEventCard({
     freeTier.eventsRemaining > 0 &&
     event.eventType === "invitation" &&
     !event.bulkTicketing &&
+    event.status !== "published" &&
     (event.invitation?.totalCapacity ?? 0) <= 0;
   const revenue = Math.round((stats.totalRevenue ?? 0) / 100);
   const isPaid = event.eventType === "paid";
