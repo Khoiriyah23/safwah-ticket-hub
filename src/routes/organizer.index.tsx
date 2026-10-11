@@ -60,6 +60,48 @@ function useFreeTier(): FreeTierStatus | null {
   return status;
 }
 
+// Paid merch orders still waiting for the organizer (pickup or shipping), per
+// event. One shared request for all the cards, refreshed whenever My Events
+// opens or the tab regains focus.
+let merchPendingState: Record<string, number> = {};
+let merchPendingInflight: Promise<void> | null = null;
+const merchPendingListeners = new Set<(s: Record<string, number>) => void>();
+
+function refreshMerchPending(): Promise<void> {
+  if (merchPendingInflight) return merchPendingInflight;
+  merchPendingInflight = apiFetch<{ counts: Record<string, number> }>(
+    "/api/organizers/merch-orders/summary",
+  )
+    .then((res) => {
+      merchPendingState = res.counts ?? {};
+    })
+    .catch(() => {
+      /* the badge is a convenience — keep the last known counts */
+    })
+    .finally(() => {
+      merchPendingInflight = null;
+      merchPendingListeners.forEach((listener) => listener(merchPendingState));
+    });
+  return merchPendingInflight;
+}
+
+function useMerchPending(): Record<string, number> {
+  const [counts, setCounts] = useState(merchPendingState);
+  useEffect(() => {
+    merchPendingListeners.add(setCounts);
+    void refreshMerchPending();
+    const onVisible = () => {
+      if (document.visibilityState === "visible") void refreshMerchPending();
+    };
+    document.addEventListener("visibilitychange", onVisible);
+    return () => {
+      merchPendingListeners.delete(setCounts);
+      document.removeEventListener("visibilitychange", onVisible);
+    };
+  }, []);
+  return counts;
+}
+
 const SCROLL_KEY = "safwah_my_events_scroll";
 const SCROLL_PANEL_ID = "organizer-content-scroll";
 const SCROLL_TTL_MS = 30 * 60 * 1000;
@@ -110,6 +152,8 @@ function MyEventsPage() {
   const [events, setEvents] = useState<OrganizerEvent[] | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(false);
+  const merchCountsAll = useMerchPending();
+  const totalMerchPending = Object.values(merchCountsAll).reduce((sum, n) => sum + n, 0);
 
   useEffect(() => {
     let cancelled = false;
@@ -216,6 +260,14 @@ function MyEventsPage() {
         </Button>
       </div>
 
+      {totalMerchPending > 0 && (
+        <div className="rounded-xl border border-brand-purple/30 bg-brand-purple/5 px-4 py-3 text-sm text-ink">
+          You have <span className="font-semibold">{totalMerchPending}</span> merch order
+          {totalMerchPending === 1 ? "" : "s"} waiting to be picked up or shipped. Open the
+          "Merch orders" button on the event card to handle {totalMerchPending === 1 ? "it" : "them"}.
+        </div>
+      )}
+
       {loading && (
         <div className="grid gap-5 md:grid-cols-2">
           <SkeletonCard />
@@ -284,11 +336,14 @@ function OrganizerEventCard({
   const sold = stats.totalTicketsSold ?? 0;
   const claimed = event.invitation?.claimedCount ?? 0;
   const freeTier = useFreeTier();
+  const merchCounts = useMerchPending();
+  const merchPending = merchCounts[event._id] ?? 0;
   const canPublishFree =
     !!freeTier?.enabled &&
     freeTier.eventsRemaining > 0 &&
     event.eventType === "invitation" &&
     !event.bulkTicketing &&
+    event.status !== "published" &&
     (event.invitation?.totalCapacity ?? 0) <= 0;
   const revenue = Math.round((stats.totalRevenue ?? 0) / 100);
   const isPaid = event.eventType === "paid";
@@ -397,6 +452,11 @@ className="relative aspect-video w-full bg-muted block"      >
                 params={{ id: event._id }}
               >
                 Merch Orders
+                {merchPending > 0 && (
+                  <span className="ml-2 inline-flex h-5 min-w-[1.25rem] items-center justify-center rounded-full bg-brand-purple px-1.5 text-[11px] font-semibold text-white">
+                    {merchPending}
+                  </span>
+                )}
               </Link>
             </Button>
         )}
