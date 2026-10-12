@@ -29,6 +29,7 @@ const DOMAIN_TYPOS: Record<string, string> = {
 type Props = {
   open: boolean;
   purpose: "buy" | "claim" | "verify";
+  title?: string;
   redirectPath: string;
   onClose: () => void;
   // Called once a session exists (token already saved), so the caller can
@@ -36,7 +37,7 @@ type Props = {
   onReady: () => void;
 };
 
-export function GuestAccessSheet({ open, purpose, redirectPath, onClose, onReady }: Props) {
+export function GuestAccessSheet({ open, purpose, title, redirectPath, onClose, onReady }: Props) {
   const { login } = useAuth();
   const [email, setEmail] = useState("");
   const [fullName, setFullName] = useState("");
@@ -133,7 +134,10 @@ export function GuestAccessSheet({ open, purpose, redirectPath, onClose, onReady
             }}
           >
             <h3 className="font-display text-2xl text-ink">
-              {purpose === "buy" ? "Where should we send your ticket?" : "Where should we send your RSVP?"}
+              {title ??
+                (purpose === "buy"
+                  ? "Where should we send your ticket?"
+                  : "Where should we send your RSVP?")}
             </h3>
             <p className="mt-2 text-sm text-muted-ink">
               Just your email. No password needed, we'll set up your account for you.
