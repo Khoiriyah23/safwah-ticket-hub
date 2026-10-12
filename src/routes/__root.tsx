@@ -36,7 +36,8 @@ function VerificationBanner() {
   const [sending, setSending] = useState(false);
   const [sent, setSent] = useState(false);
 
-  if (!isAuthenticated || !user || user.isVerified) return null;
+  // Guests (auto-created at checkout) don't need to verify before buying
+  if (!isAuthenticated || !user || user.isVerified || user.isGuest) return null;
 
   async function handleResend() {
     setSending(true);
