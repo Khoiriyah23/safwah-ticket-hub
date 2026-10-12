@@ -12,7 +12,15 @@ const RESEND_SECONDS = 60;
 // Confirms the logged-in visitor's email with a 6-digit code, without
 // leaving the page. Sends a code on mount, auto-submits at 6 digits, and on
 // success stores the fresh session before calling onVerified.
-export function EmailCodeStep({ onVerified }: { onVerified: () => void }) {
+export function EmailCodeStep({
+  onVerified,
+  email,
+}: {
+  onVerified: () => void;
+  // Set when the visitor isn't logged in yet (existing account): the code was
+  // already emailed by the guest request, and verifying signs them in.
+  email?: string;
+}) {
   const { user, login, refreshUser } = useAuth();
   const [code, setCode] = useState("");
   const [busy, setBusy] = useState(false);
@@ -24,7 +32,14 @@ export function EmailCodeStep({ onVerified }: { onVerified: () => void }) {
   const sendCode = async () => {
     setSendError(null);
     try {
-      await apiFetch("/api/auth/send-code", { method: "POST" });
+      if (email) {
+        await apiFetch("/api/auth/guest", {
+          method: "POST",
+          body: JSON.stringify({ email, sendLink: false }),
+        });
+      } else {
+        await apiFetch("/api/auth/send-code", { method: "POST" });
+      }
       setCooldown(RESEND_SECONDS);
     } catch (err) {
       const e = err as { status?: number; message?: string };
@@ -36,7 +51,8 @@ export function EmailCodeStep({ onVerified }: { onVerified: () => void }) {
   useEffect(() => {
     if (sentOnMount.current) return;
     sentOnMount.current = true;
-    void sendCode();
+    // email mode: the guest request that opened this step already sent the code
+    if (!email) void sendCode();
   }, []);
 
   useEffect(() => {
@@ -49,10 +65,13 @@ export function EmailCodeStep({ onVerified }: { onVerified: () => void }) {
     setBusy(true);
     setError(null);
     try {
-      const res = await apiFetch<VerifyResp>("/api/auth/verify-code", {
-        method: "POST",
-        body: JSON.stringify({ code: value }),
-      });
+      const res = await apiFetch<VerifyResp>(
+        email ? "/api/auth/login-code" : "/api/auth/verify-code",
+        {
+          method: "POST",
+          body: JSON.stringify(email ? { email, code: value } : { code: value }),
+        },
+      );
       if (res.token && res.user) login(res.token, res.user);
       else await refreshUser();
       onVerified();
@@ -75,7 +94,7 @@ export function EmailCodeStep({ onVerified }: { onVerified: () => void }) {
       <MailCheck className="h-10 w-10 text-sage" />
       <h3 className="font-display text-2xl text-ink">Enter your code</h3>
       <p className="text-sm text-muted-ink">
-        We sent a 6-digit code to {user?.email ?? "your email"}.
+        We sent a 6-digit code to {email ?? user?.email ?? "your email"}.
       </p>
 
       <Input
