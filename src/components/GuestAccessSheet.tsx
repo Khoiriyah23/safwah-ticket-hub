@@ -12,6 +12,8 @@ type GuestResp = {
   message?: string;
   token?: string;
   user?: User;
+  requiresCode?: boolean;
+  requiresLogin?: boolean;
 };
 
 // Common typos that would silently send a ticket to nowhere.
@@ -45,6 +47,8 @@ export function GuestAccessSheet({ open, purpose, title, redirectPath, onClose, 
   const [error, setError] = useState<string | null>(null);
   const [linkSent, setLinkSent] = useState(false);
   const [codeStep, setCodeStep] = useState(purpose === "verify");
+  const [loginEmail, setLoginEmail] = useState<string | null>(null);
+  const [needsLogin, setNeedsLogin] = useState(false);
 
   if (!open) return null;
 
@@ -71,8 +75,9 @@ export function GuestAccessSheet({ open, purpose, title, redirectPath, onClose, 
         body: JSON.stringify({
           email: trimmed,
           fullName: fullName.trim() || undefined,
-          // paid tickets confirm the email with a 6-digit code, not a link
-          sendLink: purpose !== "buy",
+          // No verify link from here: tickets are emailed anyway, and email
+          // confirmation happens later through the 6-digit code.
+          sendLink: false,
         }),
       });
       if (res.token && res.user) {
@@ -84,8 +89,17 @@ export function GuestAccessSheet({ open, purpose, title, redirectPath, onClose, 
         onReady();
         return;
       }
-      // Existing account: the server never hands out a session for it, it
-      // emails a one-time link instead.
+      // Existing account: no session without proof of the mailbox, so the
+      // server emailed a 6-digit code to type in right here.
+      if (res.requiresCode) {
+        setLoginEmail(trimmed);
+        setCodeStep(true);
+        return;
+      }
+      if (res.requiresLogin) {
+        setNeedsLogin(true);
+        return;
+      }
       setLinkSent(true);
     } catch (err) {
       setError((err as { message?: string })?.message ?? "Something went wrong. Please try again.");
@@ -113,7 +127,17 @@ export function GuestAccessSheet({ open, purpose, title, redirectPath, onClose, 
         </button>
 
         {codeStep ? (
-          <EmailCodeStep onVerified={onReady} />
+          <EmailCodeStep onVerified={onReady} email={loginEmail ?? undefined} />
+        ) : needsLogin ? (
+          <div className="flex flex-col items-center gap-3 py-4 text-center">
+            <h3 className="font-display text-2xl text-ink">Log in to continue</h3>
+            <p className="text-sm text-muted-ink">
+              This email belongs to an account that signs in with a password.
+            </p>
+            <Link to="/login" search={{ redirect: redirectPath } as never} className="w-full">
+              <Button className="h-12 w-full text-base">Log in</Button>
+            </Link>
+          </div>
         ) : linkSent ? (
           <div className="flex flex-col items-center gap-3 py-4 text-center">
             <MailCheck className="h-10 w-10 text-sage" />
