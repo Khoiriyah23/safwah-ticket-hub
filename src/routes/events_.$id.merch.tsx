@@ -5,6 +5,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { RequireAuth } from "@/components/RequireAuth";
+import { GuestAccessSheet } from "@/components/GuestAccessSheet";
 import { MerchProductCard } from "@/components/MerchProductCard";
 import { MerchProductSheet } from "@/components/MerchProductSheet";
 import { apiFetch, naira, koboToNaira, type ApiMerchItem } from "@/lib/api";
@@ -97,6 +98,7 @@ function MerchShop() {
   const [draftReady, setDraftReady] = useState(false);
   const [restored, setRestored] = useState(false);
   const [openItemId, setOpenItemId] = useState<string | null>(null);
+  const [verifySheetOpen, setVerifySheetOpen] = useState(false);
 
   useEffect(() => {
     apiFetch<{
@@ -226,8 +228,24 @@ function MerchShop() {
     cartLines.length > 0 &&
     (fulfillmentMode === "ship" || (fulfillmentMode === "both" && chosenMode === "ship"));
 
+  // Shopping needs a confirmed email. login() writes the verified user to
+  // localStorage synchronously, so checkout can re-run right after the code step.
+  function sessionIsVerified(): boolean {
+    try {
+      const raw = window.localStorage.getItem("safwah_user");
+      const u = raw ? (JSON.parse(raw) as { isVerified?: boolean }) : null;
+      return !u || u.isVerified !== false;
+    } catch {
+      return true;
+    }
+  }
+
   async function handleCheckout() {
     if (cartLines.length === 0) return;
+    if (!sessionIsVerified()) {
+      setVerifySheetOpen(true);
+      return;
+    }
     setBusy(true);
     setCheckoutError(null);
     try {
@@ -317,6 +335,17 @@ function MerchShop() {
 
   return (
     <div className="mx-auto w-full max-w-5xl px-4 pb-36 pt-6 sm:px-6 sm:pt-10">
+      <GuestAccessSheet
+        key={verifySheetOpen ? "open" : "closed"}
+        open={verifySheetOpen}
+        purpose="verify"
+        redirectPath={`/events/${id}/merch`}
+        onClose={() => setVerifySheetOpen(false)}
+        onReady={() => {
+          setVerifySheetOpen(false);
+          void handleCheckout();
+        }}
+      />
       <Link
         to="/events/$id"
         params={{ id }}

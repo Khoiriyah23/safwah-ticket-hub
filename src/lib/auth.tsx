@@ -12,6 +12,7 @@ export type User = {
   phone?: string;
   role: "buyer" | "organizer" | string;
   isVerified?: boolean;
+  isGuest?: boolean;
   avatar?: string;
 };
 
