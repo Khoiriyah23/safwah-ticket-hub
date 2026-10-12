@@ -59,6 +59,12 @@ export function GuestAccessSheet({ open, purpose, redirectPath, onClose, onReady
     setBusy(true);
     setError(null);
     try {
+      // So the emailed link can bring them back to this page afterwards
+      try {
+        window.localStorage.setItem("safwah_return_to", redirectPath);
+      } catch {
+        /* ignore */
+      }
       const res = await apiFetch<GuestResp>("/api/auth/guest", {
         method: "POST",
         body: JSON.stringify({

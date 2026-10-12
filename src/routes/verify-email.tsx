@@ -1,4 +1,4 @@
-import { createFileRoute, Link } from "@tanstack/react-router";
+import { createFileRoute } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 import { Loader2, CheckCircle, XCircle } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -18,6 +18,29 @@ function VerifyEmailPage() {
   const token = search.get("token") ?? "";
   const [status, setStatus] = useState<Status>("verifying");
   const [errorMessage, setErrorMessage] = useState("");
+
+  // Where the visitor was heading when they signed up (set by the guest sheet)
+  const [returnTo] = useState(() => {
+    try {
+      const p = window.localStorage.getItem("safwah_return_to");
+      return p && p.startsWith("/") && !p.startsWith("//") ? p : "/";
+    } catch {
+      return "/";
+    }
+  });
+
+  useEffect(() => {
+    if (status !== "success" || returnTo === "/") return;
+    const t = setTimeout(() => {
+      try {
+        window.localStorage.removeItem("safwah_return_to");
+      } catch {
+        /* ignore */
+      }
+      window.location.assign(returnTo);
+    }, 1200);
+    return () => clearTimeout(t);
+  }, [status, returnTo]);
 
   useEffect(() => {
     if (!token) {
@@ -61,7 +84,7 @@ function VerifyEmailPage() {
         <p className="font-display text-xl text-ink">Email verified</p>
         <p className="text-sm text-muted-ink">You can now buy tickets and host events.</p>
         <Button asChild className="mt-4">
-          <Link to="/">Continue</Link>
+          <a href={returnTo}>Continue</a>
         </Button>
       </div>
     );
