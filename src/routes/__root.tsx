@@ -1,3 +1,4 @@
+import { GuestPasswordBanner } from "@/components/GuestPasswordBanner";
 import { useState } from "react";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { Outlet, Link, createRootRouteWithContext, useRouterState } from "@tanstack/react-router";
@@ -85,6 +86,7 @@ function RootComponent() {
           <Header />
           <UpdateBanner />
           <VerificationBanner />
+<GuestPasswordBanner />
           <main className="flex flex-1 flex-col">
             <Outlet />
           </main>

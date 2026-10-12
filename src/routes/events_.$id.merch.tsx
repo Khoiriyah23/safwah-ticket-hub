@@ -4,7 +4,6 @@ import { Loader2, ArrowLeft, ShoppingBag, Trash2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { RequireAuth } from "@/components/RequireAuth";
 import { GuestAccessSheet } from "@/components/GuestAccessSheet";
 import { MerchProductCard } from "@/components/MerchProductCard";
 import { MerchProductSheet } from "@/components/MerchProductSheet";
@@ -12,11 +11,7 @@ import { apiFetch, naira, koboToNaira, type ApiMerchItem } from "@/lib/api";
 
 export const Route = createFileRoute("/events_/$id/merch")({
   head: () => ({ meta: [{ title: "Merch · Safwah" }] }),
-  component: () => (
-    <RequireAuth>
-      <MerchShop />
-    </RequireAuth>
-  ),
+  component: MerchShop,
 });
 
 type PayResp = { success: boolean; authorizationUrl: string; reference: string };
@@ -98,7 +93,7 @@ function MerchShop() {
   const [draftReady, setDraftReady] = useState(false);
   const [restored, setRestored] = useState(false);
   const [openItemId, setOpenItemId] = useState<string | null>(null);
-  const [verifySheetOpen, setVerifySheetOpen] = useState(false);
+  const [guestSheet, setGuestSheet] = useState<"buy" | "verify" | null>(null);
 
   useEffect(() => {
     apiFetch<{
@@ -228,22 +223,28 @@ function MerchShop() {
     cartLines.length > 0 &&
     (fulfillmentMode === "ship" || (fulfillmentMode === "both" && chosenMode === "ship"));
 
-  // Shopping needs a confirmed email. login() writes the verified user to
-  // localStorage synchronously, so checkout can re-run right after the code step.
-  function sessionIsVerified(): boolean {
+  // Shopping needs a confirmed email. login() writes the session to
+  // localStorage synchronously, so checkout can re-run right after the sheet.
+  function sessionState(): "none" | "unverified" | "ok" {
     try {
+      if (!window.localStorage.getItem("safwah_token")) return "none";
       const raw = window.localStorage.getItem("safwah_user");
       const u = raw ? (JSON.parse(raw) as { isVerified?: boolean }) : null;
-      return !u || u.isVerified !== false;
+      return u && u.isVerified === false ? "unverified" : "ok";
     } catch {
-      return true;
+      return "ok";
     }
   }
 
   async function handleCheckout() {
     if (cartLines.length === 0) return;
-    if (!sessionIsVerified()) {
-      setVerifySheetOpen(true);
+    const state = sessionState();
+    if (state === "none") {
+      setGuestSheet("buy");
+      return;
+    }
+    if (state === "unverified") {
+      setGuestSheet("verify");
       return;
     }
     setBusy(true);
@@ -336,13 +337,14 @@ function MerchShop() {
   return (
     <div className="mx-auto w-full max-w-5xl px-4 pb-36 pt-6 sm:px-6 sm:pt-10">
       <GuestAccessSheet
-        key={verifySheetOpen ? "open" : "closed"}
-        open={verifySheetOpen}
-        purpose="verify"
+        key={guestSheet ?? "closed"}
+        open={guestSheet !== null}
+        purpose={guestSheet ?? "buy"}
+        title="Where should we send your order updates?"
         redirectPath={`/events/${id}/merch`}
-        onClose={() => setVerifySheetOpen(false)}
+        onClose={() => setGuestSheet(null)}
         onReady={() => {
-          setVerifySheetOpen(false);
+          setGuestSheet(null);
           void handleCheckout();
         }}
       />
