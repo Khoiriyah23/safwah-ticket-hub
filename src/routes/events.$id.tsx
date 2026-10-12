@@ -1,3 +1,4 @@
+import { GuestAccessSheet } from "@/components/GuestAccessSheet";
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useEffect, useMemo, useState } from "react";
 import {
@@ -104,6 +105,9 @@ function EventDetail() {
   const [rsvpAlready, setRsvpAlready] = useState(false);
   const [rsvpFull, setRsvpFull] = useState(false);
 
+  // Email-only sheet for logged-out visitors who tap Buy / Claim
+  const [guestSheet, setGuestSheet] = useState<"buy" | "claim" | "verify" | null>(null);
+
  // Application-gate state — only relevant when event.applicationRequired
   const [applicationStatus, setApplicationStatus] = useState<
     "unknown" | "none" | "pending" | "approved" | "rejected" | "loggedOut"
@@ -183,9 +187,32 @@ const [applyError, setApplyError] = useState<string | null>(null);
 
   const redirectPath = `/events/${id}`;
 
+  // login() writes the token to localStorage synchronously, so right after
+  // the guest sheet signs someone in we can continue before React re-renders.
+  const hasSession = () =>
+    isAuthenticated || !!window.localStorage.getItem("safwah_token");
+
+  // Paid tickets need a confirmed email (receipts and payment updates), so an
+  // unverified session goes through the 6-digit code step first.
+  const sessionState = (): "none" | "unverified" | "ok" => {
+    try {
+      if (!window.localStorage.getItem("safwah_token")) return "none";
+      const raw = window.localStorage.getItem("safwah_user");
+      const u = raw ? (JSON.parse(raw) as { isVerified?: boolean }) : null;
+      return u && u.isVerified === false ? "unverified" : "ok";
+    } catch {
+      return "ok";
+    }
+  };
+
   const onCheckout = async () => {
-    if (!isAuthenticated) {
-      navigate({ to: "/login", search: { redirect: redirectPath } as never });
+    const state = sessionState();
+    if (state === "none") {
+      setGuestSheet("buy");
+      return;
+    }
+    if (state === "unverified") {
+      setGuestSheet("verify");
       return;
     }
     if (!event) return;
@@ -248,8 +275,8 @@ const [applyError, setApplyError] = useState<string | null>(null);
   };
 
   const onClaimRsvp = async () => {
-    if (!isAuthenticated) {
-      navigate({ to: "/login", search: { redirect: redirectPath } as never });
+    if (!hasSession()) {
+      setGuestSheet("claim");
       return;
     }
     if (!event) return;
@@ -381,6 +408,19 @@ const [applyError, setApplyError] = useState<string | null>(null);
 
   return (
     <div className="bg-paper">
+      <GuestAccessSheet
+        key={guestSheet ?? "closed"}
+        open={guestSheet !== null}
+        purpose={guestSheet ?? "buy"}
+        redirectPath={redirectPath}
+        onClose={() => setGuestSheet(null)}
+        onReady={() => {
+          const next = guestSheet;
+          setGuestSheet(null);
+          if (next === "buy" || next === "verify") void onCheckout();
+          else if (next === "claim") void onClaimRsvp();
+        }}
+      />
       <div className="mx-auto max-w-7xl px-4 py-8 md:py-10">
         <nav className="mb-6 text-sm text-muted-ink">
           <Link to="/events" className="hover:text-ink">Browse Events</Link>
@@ -1015,7 +1055,7 @@ function InvitationPanel({
             </p>
           ) : (
             <p className="mt-3 text-center text-[11px] text-muted-ink">
-              You'll need a free Safwah account to claim your invitation.
+              Your QR ticket will be sent to your email.
             </p>
           )}
         </>

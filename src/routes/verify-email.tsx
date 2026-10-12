@@ -3,7 +3,7 @@ import { useEffect, useState } from "react";
 import { Loader2, CheckCircle, XCircle } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { apiFetch } from "@/lib/api";
-import { useAuth } from "@/lib/auth";
+import { useAuth, type User } from "@/lib/auth";
 
 export const Route = createFileRoute("/verify-email")({
   head: () => ({ meta: [{ title: "Verify Email · Safwah" }] }),
@@ -13,7 +13,7 @@ export const Route = createFileRoute("/verify-email")({
 type Status = "verifying" | "success" | "error";
 
 function VerifyEmailPage() {
-  const { refreshUser } = useAuth();
+  const { login, refreshUser } = useAuth();
   const search = new URLSearchParams(window.location.search);
   const token = search.get("token") ?? "";
   const [status, setStatus] = useState<Status>("verifying");
@@ -25,12 +25,15 @@ function VerifyEmailPage() {
       setErrorMessage("This link is missing its token — please use the link from your email.");
       return;
     }
-    apiFetch("/api/auth/verify-email", {
+    apiFetch<{ token?: string; user?: User }>("/api/auth/verify-email", {
       method: "POST",
       body: JSON.stringify({ token }),
     })
-      .then(async () => {
-        await refreshUser();
+      .then(async (res) => {
+        // The link proves mailbox ownership: the server returns a fresh
+        // session (the one opened at checkout is retired on first verify).
+        if (res.token && res.user) login(res.token, res.user);
+        else await refreshUser();
         setStatus("success");
       })
       .catch((err) => {
