@@ -1,6 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
-import { Search } from "lucide-react";
+import { ChevronLeft, ChevronRight, Search } from "lucide-react";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { apiFetch } from "@/lib/api";
@@ -28,30 +28,50 @@ function AdminUsersPage() {
   const [users, setUsers] = useState<User[]>([]);
   const [loading, setLoading] = useState(true);
   const [query, setQuery] = useState("");
+  const [debouncedQuery, setDebouncedQuery] = useState("");
   const [roleFilter, setRoleFilter] = useState("");
   const [total, setTotal] = useState(0);
+  const [page, setPage] = useState(1);
+  const [pageSize, setPageSize] = useState(25);
+  const [totalPages, setTotalPages] = useState(1);
+
+  // Search as you type, after a short pause
+  useEffect(() => {
+    const t = setTimeout(() => setDebouncedQuery(query.trim()), 350);
+    return () => clearTimeout(t);
+  }, [query]);
+
+  // Any filter change goes back to the first page
+  useEffect(() => {
+    setPage(1);
+  }, [debouncedQuery, roleFilter, pageSize]);
 
   useEffect(() => {
-    fetchUsers();
-  }, [roleFilter]);
-
-  async function fetchUsers(search = "") {
-    setLoading(true);
-    try {
-      const params = new URLSearchParams();
-      if (roleFilter) params.set("role", roleFilter);
-      if (search) params.set("search", search);
-      const res = await apiFetch<{ users: User[]; total: number }>(
-        `/api/admin/users?${params.toString()}`
-      );
-      setUsers(res.users);
-      setTotal(res.total);
-    } catch {
-      toast.error("Failed to load users.");
-    } finally {
-      setLoading(false);
+    let cancelled = false;
+    async function load() {
+      setLoading(true);
+      try {
+        const params = new URLSearchParams({ page: String(page), limit: String(pageSize) });
+        if (roleFilter) params.set("role", roleFilter);
+        if (debouncedQuery) params.set("search", debouncedQuery);
+        const res = await apiFetch<{ users: User[]; total: number; totalPages: number }>(
+          `/api/admin/users?${params.toString()}`
+        );
+        if (cancelled) return;
+        setUsers(res.users);
+        setTotal(res.total);
+        setTotalPages(Math.max(1, res.totalPages ?? 1));
+      } catch {
+        if (!cancelled) toast.error("Failed to load users.");
+      } finally {
+        if (!cancelled) setLoading(false);
+      }
     }
-  }
+    void load();
+    return () => {
+      cancelled = true;
+    };
+  }, [page, pageSize, roleFilter, debouncedQuery]);
 
   async function handleRoleChange(id: string, role: string) {
     const ok = await confirm({
@@ -85,6 +105,7 @@ function AdminUsersPage() {
       await apiFetch(`/api/admin/users/${id}`, { method: "DELETE" });
       toast.success("User deleted.");
       setUsers((prev) => prev.filter((u) => u._id !== id));
+      setTotal((t) => Math.max(0, t - 1));
     } catch (err) {
       toast.error((err as { message?: string })?.message ?? "Failed to delete user.");
     }
@@ -95,7 +116,9 @@ function AdminUsersPage() {
       <div className="flex items-center justify-between gap-4">
         <div>
           <h1 className="font-display text-3xl text-ink">Users</h1>
-          <p className="mt-1 text-sm text-muted-ink">{total} total users</p>
+          <p className="mt-1 text-sm text-muted-ink">
+            {total.toLocaleString()} {debouncedQuery || roleFilter ? "matching" : "total"} users
+          </p>
         </div>
       </div>
 
@@ -108,7 +131,6 @@ function AdminUsersPage() {
             value={query}
             className="pl-9"
             onChange={(e) => setQuery(e.target.value)}
-            onKeyDown={(e) => e.key === "Enter" && fetchUsers(query)}
           />
         </div>
         {["", "buyer", "organizer", "admin"].map((r) => (
@@ -128,14 +150,19 @@ function AdminUsersPage() {
       </div>
 
       {/* Table */}
-      {loading ? (
+      {loading && users.length === 0 ? (
         <div className="space-y-2">
           {Array.from({ length: 5 }).map((_, i) => (
             <div key={i} className="h-14 animate-pulse rounded-xl bg-border-warm" />
           ))}
         </div>
       ) : (
-        <div className="overflow-hidden rounded-2xl border border-[--hairline] bg-surface shadow-sm">
+        <div
+          className={cn(
+            "overflow-hidden rounded-2xl border border-[--hairline] bg-surface shadow-sm transition-opacity",
+            loading && "opacity-60"
+          )}
+        >
           <table className="w-full text-sm">
             <thead>
               <tr className="bg-navy-050 text-left">
@@ -146,11 +173,25 @@ function AdminUsersPage() {
               </tr>
             </thead>
             <tbody>
+              {!loading && users.length === 0 && (
+                <tr>
+                  <td colSpan={4} className="px-4 py-10 text-center text-sm text-muted-ink">
+                    No users match your search.
+                  </td>
+                </tr>
+              )}
               {users.map((user) => (
                 <tr key={user._id} className="h-[52px] border-b border-[--hairline] last:border-0 hover:bg-navy-025">
                   <td className="px-4 py-3">
                     <p className="font-medium text-ink">{user.fullName}</p>
-                    <p className="text-xs text-muted-ink">{user.email}</p>
+                    <p className="text-xs text-muted-ink">
+                      {user.email}
+                      {!user.isVerified && (
+                        <span className="ml-2 rounded bg-amber-100 px-1.5 py-0.5 text-[10px] font-medium text-amber-700">
+                          Unverified
+                        </span>
+                      )}
+                    </p>
                   </td>
                   <td className="px-4 py-3">
                     <StatusBadge status={user.role} />
@@ -189,6 +230,51 @@ function AdminUsersPage() {
               ))}
             </tbody>
           </table>
+        </div>
+      )}
+      {total > 0 && (
+        <div className="flex flex-wrap items-center justify-between gap-3 text-sm text-muted-ink">
+          <p>
+            Showing {(page - 1) * pageSize + 1}–{Math.min(page * pageSize, total)} of{" "}
+            {total.toLocaleString()}
+          </p>
+          <div className="flex items-center gap-3">
+            <label className="flex items-center gap-2">
+              Rows
+              <select
+                value={pageSize}
+                onChange={(e) => setPageSize(Number(e.target.value))}
+                className="rounded-lg border border-border-warm bg-surface px-2 py-1 text-ink"
+              >
+                {[25, 50, 100].map((n) => (
+                  <option key={n} value={n}>
+                    {n}
+                  </option>
+                ))}
+              </select>
+            </label>
+            <Button
+              size="sm"
+              variant="outline"
+              disabled={page <= 1 || loading}
+              onClick={() => setPage((p) => p - 1)}
+            >
+              <ChevronLeft className="h-4 w-4" />
+              Prev
+            </Button>
+            <span>
+              Page {page} of {totalPages}
+            </span>
+            <Button
+              size="sm"
+              variant="outline"
+              disabled={page >= totalPages || loading}
+              onClick={() => setPage((p) => p + 1)}
+            >
+              Next
+              <ChevronRight className="h-4 w-4" />
+            </Button>
+          </div>
         </div>
       )}
       {ConfirmDialog}
