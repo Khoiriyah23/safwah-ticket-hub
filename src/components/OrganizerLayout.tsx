@@ -1,6 +1,6 @@
 import { useState, type ReactNode } from "react";
 import { Link, useNavigate, useRouterState } from "@tanstack/react-router";
-import { LayoutGrid, Plus, Settings, Menu, X, QrCode, Ticket, ShoppingBag } from "lucide-react";
+import { LayoutGrid, Plus, Settings, Menu, X, QrCode, Ticket, ShoppingBag, ClipboardList } from "lucide-react";
 import { useAuth } from "@/lib/auth";
 import { cn } from "@/lib/utils";
 import { useEffect } from "react";
@@ -10,7 +10,7 @@ const navItems = [
   { to: "/organizer" as const, label: "My Events", icon: LayoutGrid, exact: true },
   { to: "/organizer/create" as const, label: "Create Event", icon: Plus },
   { to: "/organizer/merch" as const, label: "Shop", icon: ShoppingBag },
-  { to: "/organizer/settings" as const, label: "Settings", icon: Settings },
+  { to: "/organizer/orders" as const, label: "Shop Orders", icon: ClipboardList },  { to: "/organizer/settings" as const, label: "Settings", icon: Settings },
 ];
 
 function ProfileSetupBanner() {
