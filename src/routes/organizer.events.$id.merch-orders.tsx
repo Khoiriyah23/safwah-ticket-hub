@@ -23,6 +23,7 @@ type MerchOrder = {
   _id: string;
   buyerSnapshot: { fullName: string; email: string };
   items: OrderItem[];
+  subtotal: number;
   totalAmount: number;
   fulfillmentMode: "pickup" | "ship";
   fulfillmentStatus: "pending" | "fulfilled" | "shipped" | "delivered";
@@ -96,6 +97,7 @@ function MerchOrdersPage() {
         o.items
           .map((l) => `${l.quantity}x ${l.itemName}${l.variantLabel ? ` (${l.variantLabel})` : ""}`)
           .join("; "),
+        Number((o.subtotal / 100).toFixed(2)),
         Number((o.totalAmount / 100).toFixed(2)),
         o.fulfillmentMode === "ship" ? "Shipping" : "Pickup",
         statusLabel(o.fulfillmentStatus, o.fulfillmentMode),
@@ -243,7 +245,7 @@ function MerchOrdersPage() {
                     {line.variantLabel ? ` (${line.variantLabel})` : ""}
                   </p>
                 ))}
-                <p className="mt-1 font-semibold">{naira(koboToNaira(order.totalAmount))}</p>
+                <p className="mt-1 font-semibold">{naira(koboToNaira(order.subtotal))}</p>
               </div>
 
               {order.fulfillmentMode === "ship" && order.shippingAddress && (
