@@ -27,7 +27,10 @@ type OrganizerProfile = {
   } | null;
   paystack: {
     accountName: string;
+    bankName?: string | null;
     bankCode: string;
+    accountNumber?: string | null;
+    subaccountCode?: string;
     isVerified: boolean;
   };
 };
@@ -177,6 +180,14 @@ function AdminOrganizersPage() {
                   </td>
                   <td className="px-4 py-3">
                     <p className="text-xs text-ink">{org.paystack?.accountName}</p>
+                    <p className="text-[11px] text-muted-ink">
+                      {org.paystack?.bankName ??
+                        (org.paystack?.bankCode ? `Bank code ${org.paystack.bankCode}` : "No bank on file")}
+                      {org.paystack?.accountNumber ? ` · ${org.paystack.accountNumber}` : ""}
+                    </p>
+                    {org.paystack?.subaccountCode && (
+                      <p className="font-mono text-[10px] text-muted-ink/70">{org.paystack.subaccountCode}</p>
+                    )}
                     <span className={cn(
                       "text-[10px] font-mono uppercase",
                       org.paystack?.isVerified ? "text-sage" : "text-amber-600"
