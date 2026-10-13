@@ -86,7 +86,7 @@ function MerchOrdersPage() {
   function exportOrders() {
     const rows: CsvCell[][] = [
       [
-        "Order code", "Paid at", "Buyer name", "Buyer email", "Items", "Items total (NGN)", "Buyer paid (NGN)",
+        "Order code", "Paid at", "Buyer name", "Buyer email", "Items", "Total (NGN)",
         "Delivery", "Status", "Tracking number", "Ship to", "Phone", "Address", "City", "State",
       ],
       ...orders.map((o): CsvCell[] => [
@@ -245,7 +245,7 @@ function MerchOrdersPage() {
                     {line.variantLabel ? ` (${line.variantLabel})` : ""}
                   </p>
                 ))}
-                <p className="mt-1 font-semibold">{naira(koboToNaira(order.totalAmount))}</p>
+                <p className="mt-1 font-semibold">{naira(koboToNaira(order.subtotal))}</p>
               </div>
 
               {order.fulfillmentMode === "ship" && order.shippingAddress && (

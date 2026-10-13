@@ -223,7 +223,7 @@ function ShopOrdersPage() {
       const rows: CsvCell[][] = [
         [
           "Order code", "Event", "Paid at", "Buyer name", "Buyer email", "Items",
-          "Items total (NGN)", "Buyer paid (NGN)", "Delivery", "Status", "Tracking number",
+          "Total (NGN)", "Delivery", "Status", "Tracking number",
           "Ship to", "Phone", "Address", "City", "State",
         ],
         ...all.map((o): CsvCell[] => [
@@ -234,7 +234,6 @@ function ShopOrdersPage() {
           o.buyerSnapshot.email,
           itemsText(o),
           Number((o.subtotal / 100).toFixed(2)),
-          Number((o.totalAmount / 100).toFixed(2)),
           o.fulfillmentMode === "ship" ? "Shipping" : "Pickup",
           statusLabel(o.fulfillmentStatus, o.fulfillmentMode),
           o.trackingNumber ?? "",
@@ -468,12 +467,7 @@ function ShopOrdersPage() {
                     {line.variantLabel ? ` (${line.variantLabel})` : ""}
                   </p>
                 ))}
-                <p className="mt-1 font-semibold">
-                  {money(order.subtotal)}{" "}
-                  <span className="text-xs font-normal text-muted-ink">
-                    items · buyer paid {money(order.totalAmount)}
-                  </span>
-                </p>
+                <p className="mt-1 font-semibold">{money(order.subtotal)}</p>
               </div>
 
               {order.fulfillmentMode === "ship" && order.shippingAddress && (
