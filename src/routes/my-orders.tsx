@@ -176,7 +176,7 @@ function MyOrdersPage() {
     <div className="mx-auto w-full max-w-3xl px-4 py-10 sm:px-6">
       <h1 className="font-display text-3xl text-ink sm:text-4xl">My Orders</h1>
       <p className="mt-2 text-sm text-muted-ink">
-        Track your event merch from payment to pickup or delivery.
+        Track your shop orders from payment to pickup or delivery.
       </p>
 
       {loading && (
@@ -194,9 +194,9 @@ function MyOrdersPage() {
       {!loading && !error && orders && orders.length === 0 && (
         <div className="mt-8 flex flex-col items-center gap-3 rounded-2xl border border-border-warm bg-surface p-10 text-center">
           <Package className="h-10 w-10 text-muted-ink" strokeWidth={1.5} />
-          <p className="font-medium text-ink">No merch orders yet</p>
+          <p className="font-medium text-ink">No shop orders yet</p>
           <p className="text-sm text-muted-ink">
-            When you buy merch from an event, you'll be able to follow it here.
+            When you buy from an event shop, you'll be able to follow your order here.
           </p>
           <Link to="/events" className="mt-2">
             <Button>Browse events</Button>

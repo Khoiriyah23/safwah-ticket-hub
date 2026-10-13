@@ -477,7 +477,7 @@ const [applyError, setApplyError] = useState<string | null>(null);
                   params={{ id }}
                   className="mt-3 inline-flex items-center gap-1.5 rounded-full bg-brand-purple px-4 py-1.5 text-xs font-medium text-white transition-colors hover:bg-brand-purple/90"
                 >
-                  Shop Merch
+                  Shop
                 </Link>
               )}
                            <div className="mt-5 grid min-w-0 gap-2 font-mono text-xs uppercase tracking-wider text-muted-ink sm:grid-cols-2">

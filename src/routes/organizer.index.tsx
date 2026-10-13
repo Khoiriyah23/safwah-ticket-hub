@@ -262,9 +262,9 @@ function MyEventsPage() {
 
       {totalMerchPending > 0 && (
         <div className="rounded-xl border border-brand-purple/30 bg-brand-purple/5 px-4 py-3 text-sm text-ink">
-          You have <span className="font-semibold">{totalMerchPending}</span> merch order
+          You have <span className="font-semibold">{totalMerchPending}</span> shop order
           {totalMerchPending === 1 ? "" : "s"} waiting to be picked up or shipped. Open the
-          "Merch orders" button on the event card to handle {totalMerchPending === 1 ? "it" : "them"}.
+          "Shop orders" button on the event card to handle {totalMerchPending === 1 ? "it" : "them"}.
         </div>
       )}
 
@@ -451,7 +451,7 @@ className="relative aspect-video w-full bg-muted block"      >
                 to="/organizer/events/$id/merch-orders"
                 params={{ id: event._id }}
               >
-                Merch Orders
+                Shop Orders
                 {merchPending > 0 && (
                   <span className="ml-2 inline-flex h-5 min-w-[1.25rem] items-center justify-center rounded-full bg-brand-purple px-1.5 text-[11px] font-semibold text-white">
                     {merchPending}
