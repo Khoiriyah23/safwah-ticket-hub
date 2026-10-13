@@ -447,11 +447,11 @@ function MerchShop() {
               }`}
             >
               <p className="text-sm font-medium text-ink">
-                {mode === "pickup" ? "Pickup at the event" : "Ship to me"}
+                {mode === "pickup" ? "Pickup from the organizer" : "Ship to me"}
               </p>
               <p className="mt-0.5 text-xs text-muted-ink">
                 {mode === "pickup"
-                  ? "Collect your items at the event with your order code."
+                  ? "Collect your items from the organizer with your order code."
                   : "The organizer ships your order to your address."}
               </p>
             </button>
@@ -461,7 +461,7 @@ function MerchShop() {
 
       {cartLines.length > 0 && fulfillmentMode === "pickup" && (
         <p className="mt-4 rounded-xl border border-border-warm bg-surface px-4 py-3 text-sm text-muted-ink">
-          These items are collected at the event. You'll get an order code after you pay.
+          These items are collected from the organizer. You'll get an order code after you pay.
         </p>
       )}
 
