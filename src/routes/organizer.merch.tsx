@@ -18,7 +18,7 @@ import {
 } from "@/lib/api";
 
 export const Route = createFileRoute("/organizer/merch")({
-  head: () => ({ meta: [{ title: "Merch · Organizer · Safwah" }] }),
+  head: () => ({ meta: [{ title: "Shop · Organizer · Safwah" }] }),
   component: OrganizerMerchPage,
 });
 
@@ -61,7 +61,7 @@ function OrganizerMerchPage() {
     setLoading(true);
     fetchMerchItems()
       .then(setItems)
-      .catch(() => toast.error("Could not load your merch items."))
+      .catch(() => toast.error("Could not load your shop products."))
       .finally(() => setLoading(false));
   }
 
@@ -110,11 +110,11 @@ function OrganizerMerchPage() {
       if (editingId) {
         const updated = await updateMerchItem(editingId, payload);
         setItems((prev) => prev.map((i) => (i._id === editingId ? updated : i)));
-        toast.success("Merch item updated.");
+        toast.success("Product updated.");
       } else {
         const created = await createMerchItem(payload);
         setItems((prev) => [created, ...prev]);
-        toast.success("Merch item added.");
+        toast.success("Product added.");
       }
       setShowForm(false);
     } catch (err) {
@@ -134,7 +134,7 @@ function OrganizerMerchPage() {
   }
 
   async function handleDelete(itemId: string) {
-    if (!confirm("Retire this merch item? It will no longer be available for sale.")) return;
+    if (!confirm("Retire this product? It will no longer be available for sale.")) return;
     try {
       await deleteMerchItem(itemId);
       setItems((prev) => prev.filter((i) => i._id !== itemId));
@@ -147,7 +147,7 @@ function OrganizerMerchPage() {
   return (
     <div className="flex flex-col gap-6">
       <div className="flex items-center justify-between gap-4">
-        <h1 className="font-display text-3xl text-ink sm:text-4xl">Merch</h1>
+        <h1 className="font-display text-3xl text-ink sm:text-4xl">Shop</h1>
         <Button onClick={startCreate} className="gap-2">
           <Plus className="h-4 w-4" /> Add Item
         </Button>
@@ -266,7 +266,7 @@ function OrganizerMerchPage() {
 
       {!loading && items.length === 0 && !showForm && (
         <div className="rounded-2xl border border-border-warm bg-surface p-8 text-center text-sm text-muted-ink">
-          No merch items yet. Add your first one to start selling to attendees.
+          No products yet. Add your first one to start selling to attendees.
         </div>
       )}
 

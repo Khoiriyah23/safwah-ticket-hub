@@ -1,13 +1,14 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
-import { ArrowLeft } from "lucide-react";
+import { ArrowLeft, Download } from "lucide-react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { apiFetch, naira, koboToNaira, type OrganizerEventsResponse } from "@/lib/api";
+import { downloadCsv, fileSlug, phoneCell, type CsvCell } from "@/lib/csv";
 
 export const Route = createFileRoute("/organizer/events/$id/merch-orders")({
-  head: () => ({ meta: [{ title: "Merch Orders · Safwah" }] }),
+  head: () => ({ meta: [{ title: "Shop Orders · Safwah" }] }),
   component: MerchOrdersPage,
 });
 
@@ -70,6 +71,78 @@ function MerchOrdersPage() {
       .finally(() => setLoading(false));
   }, [id]);
 
+  const stamp = new Date().toISOString().slice(0, 10);
+  const fileBase = `${fileSlug(eventTitle)}-shop`;
+
+  function when(iso: string | null): string {
+    if (!iso) return "";
+    const d = new Date(iso);
+    const p = (n: number) => String(n).padStart(2, "0");
+    return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())} ${p(d.getHours())}:${p(d.getMinutes())}`;
+  }
+
+  // Full list, one row per order: for fulfilment
+  function exportOrders() {
+    const rows: CsvCell[][] = [
+      [
+        "Order code", "Paid at", "Buyer name", "Buyer email", "Items", "Total (NGN)",
+        "Delivery", "Status", "Tracking number", "Ship to", "Phone", "Address", "City", "State",
+      ],
+      ...orders.map((o): CsvCell[] => [
+        o._id.slice(-6).toUpperCase(),
+        when(o.paidAt),
+        o.buyerSnapshot.fullName,
+        o.buyerSnapshot.email,
+        o.items
+          .map((l) => `${l.quantity}x ${l.itemName}${l.variantLabel ? ` (${l.variantLabel})` : ""}`)
+          .join("; "),
+        Number((o.totalAmount / 100).toFixed(2)),
+        o.fulfillmentMode === "ship" ? "Shipping" : "Pickup",
+        statusLabel(o.fulfillmentStatus, o.fulfillmentMode),
+        o.trackingNumber ?? "",
+        o.shippingAddress?.fullName ?? "",
+        phoneCell(o.shippingAddress?.phone),
+        o.shippingAddress?.address ?? "",
+        o.shippingAddress?.city ?? "",
+        o.shippingAddress?.state ?? "",
+      ]),
+    ];
+    downloadCsv(`${fileBase}-orders-${stamp}.csv`, rows);
+  }
+
+  // Units and revenue per product, no buyer details: safe to share widely
+  function exportSummary() {
+    const lines = new Map<string, { product: string; option: string; units: number; revenue: number }>();
+    for (const o of orders) {
+      for (const l of o.items) {
+        const key = `${l.itemName}||${l.variantLabel ?? ""}`;
+        const row = lines.get(key) ?? {
+          product: l.itemName,
+          option: l.variantLabel ?? "",
+          units: 0,
+          revenue: 0,
+        };
+        row.units += l.quantity;
+        row.revenue += l.subtotal;
+        lines.set(key, row);
+      }
+    }
+    const list = [...lines.values()].sort((a, b) => b.units - a.units);
+    const totalUnits = list.reduce((s, r) => s + r.units, 0);
+    const totalRevenue = list.reduce((s, r) => s + r.revenue, 0);
+    const rows: CsvCell[][] = [
+      ["Product", "Option", "Units sold", "Revenue (NGN)"],
+      ...list.map((r): CsvCell[] => [
+        r.product,
+        r.option,
+        r.units,
+        Number((r.revenue / 100).toFixed(2)),
+      ]),
+      ["Total", "", totalUnits, Number((totalRevenue / 100).toFixed(2))],
+    ];
+    downloadCsv(`${fileBase}-sales-summary-${stamp}.csv`, rows);
+  }
+
   async function markStatus(order: MerchOrder, status: "fulfilled" | "shipped" | "delivered") {
     setBusyId(order._id);
     try {
@@ -111,8 +184,18 @@ function MerchOrdersPage() {
       <div>
         <h1 className="font-display text-3xl text-ink sm:text-4xl">{eventTitle}</h1>
         <p className="mt-2 font-mono text-[10px] uppercase tracking-widest text-muted-ink">
-          Merch orders
+          Shop orders
         </p>
+        {orders.length > 0 && (
+          <div className="mt-4 flex flex-wrap gap-2">
+            <Button size="sm" variant="outline" className="gap-2" onClick={exportOrders}>
+              <Download className="h-4 w-4" /> Download orders
+            </Button>
+            <Button size="sm" variant="outline" className="gap-2" onClick={exportSummary}>
+              <Download className="h-4 w-4" /> Sales summary
+            </Button>
+          </div>
+        )}
       </div>
 
       {loading && (
@@ -123,13 +206,13 @@ function MerchOrdersPage() {
 
       {!loading && error && (
         <div className="rounded-2xl border border-border-warm bg-surface p-10 text-center text-sm text-muted-ink">
-          Couldn't load merch orders.
+          Couldn't load shop orders.
         </div>
       )}
 
       {!loading && !error && orders.length === 0 && (
         <div className="rounded-2xl border border-border-warm bg-surface p-10 text-center text-sm text-muted-ink">
-          No paid merch orders yet.
+          No paid shop orders yet.
         </div>
       )}
 

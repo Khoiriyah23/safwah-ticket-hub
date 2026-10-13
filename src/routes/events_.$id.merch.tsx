@@ -10,7 +10,7 @@ import { MerchProductSheet } from "@/components/MerchProductSheet";
 import { apiFetch, naira, koboToNaira, type ApiMerchItem } from "@/lib/api";
 
 export const Route = createFileRoute("/events_/$id/merch")({
-  head: () => ({ meta: [{ title: "Merch · Safwah" }] }),
+  head: () => ({ meta: [{ title: "Shop · Safwah" }] }),
   component: MerchShop,
 });
 
@@ -326,7 +326,7 @@ function MerchShop() {
   if (notAvailable) {
     return (
       <div className="mx-auto max-w-3xl px-4 py-16 text-center">
-        <p className="text-sm text-muted-ink">Merch isn't available for this event.</p>
+        <p className="text-sm text-muted-ink">The shop isn't available for this event.</p>
         <Link to="/events/$id" params={{ id }} className="mt-4 inline-block">
           <Button variant="outline">Back to event</Button>
         </Link>
@@ -356,7 +356,7 @@ function MerchShop() {
         <ArrowLeft className="h-4 w-4" /> Back to event
       </Link>
 
-      <h1 className="mt-4 font-display text-2xl text-ink sm:text-3xl">Event merch</h1>
+      <h1 className="mt-4 font-display text-2xl text-ink sm:text-3xl">Event shop</h1>
       <p className="mt-1 text-sm text-muted-ink">
         Tap an item to see the details, choose your size and add it to your cart.
       </p>
@@ -377,7 +377,7 @@ function MerchShop() {
       {items.length === 0 ? (
         <div className="mt-8 flex flex-col items-center gap-3 rounded-2xl border border-border-warm bg-surface p-10 text-center">
           <ShoppingBag className="h-10 w-10 text-muted-ink" strokeWidth={1.5} />
-          <p className="text-sm text-muted-ink">No merch is for sale yet. Check back soon.</p>
+          <p className="text-sm text-muted-ink">Nothing is for sale yet. Check back soon.</p>
         </div>
       ) : (
         <div className="mt-6 grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-3">

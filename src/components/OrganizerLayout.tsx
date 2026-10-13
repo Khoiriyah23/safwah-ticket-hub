@@ -9,7 +9,7 @@ import { apiFetch } from "@/lib/api";
 const navItems = [
   { to: "/organizer" as const, label: "My Events", icon: LayoutGrid, exact: true },
   { to: "/organizer/create" as const, label: "Create Event", icon: Plus },
-  { to: "/organizer/merch" as const, label: "Merch", icon: ShoppingBag },
+  { to: "/organizer/merch" as const, label: "Shop", icon: ShoppingBag },
   { to: "/organizer/settings" as const, label: "Settings", icon: Settings },
 ];
 

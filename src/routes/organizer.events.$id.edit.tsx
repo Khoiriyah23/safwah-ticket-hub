@@ -495,9 +495,9 @@ function EditEventPage() {
         method: "PATCH",
         body: JSON.stringify({ merchEnabled, merchFulfillmentMode }),
       });
-      toast.success("Merch settings updated");
+      toast.success("Shop settings updated");
     } catch (err) {
-      toast.error((err as { message?: string })?.message ?? "Failed to update merch settings.");
+      toast.error((err as { message?: string })?.message ?? "Failed to update shop settings.");
     } finally {
       setMerchSaving(false);
     }
@@ -674,17 +674,17 @@ function EditEventPage() {
       {!loading && !error && (
         <div className="flex flex-col gap-4 rounded-2xl border border-border-warm bg-surface p-6">
           <div>
-            <h2 className="font-display text-lg text-ink">Merch Settings</h2>
+            <h2 className="font-display text-lg text-ink">Shop Settings</h2>
             <p className="text-xs text-muted-ink">
-              Sell merch to attendees for this event. Manage what's for sale under the Merch tab.
+              Sell products to attendees for this event. Manage what's for sale under the Shop tab.
             </p>
           </div>
 
           <div className="flex items-center justify-between rounded-lg border border-border-warm p-3">
             <div>
-              <p className="text-sm font-medium text-ink">Enable merch sales</p>
+              <p className="text-sm font-medium text-ink">Enable shop sales</p>
               <p className="text-xs text-muted-ink">
-                Lets attendees buy merch alongside or after getting their ticket
+                Lets attendees buy from your shop alongside or after getting their ticket
               </p>
             </div>
             <Switch checked={merchEnabled} onCheckedChange={setMerchEnabled} />
@@ -709,7 +709,7 @@ function EditEventPage() {
           <div className="flex justify-end">
             <Button size="sm" onClick={handleSaveMerchSettings} disabled={merchSaving} className="gap-2">
               {merchSaving && <Loader2 className="h-4 w-4 animate-spin" />}
-              Save Merch Settings
+              Save Shop Settings
             </Button>
           </div>
         </div>
