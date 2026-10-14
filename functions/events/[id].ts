@@ -52,13 +52,23 @@ function describe(event, tiers) {
       )
     }
   }
-  const venue = [event.venue?.name, event.venue?.city].filter(Boolean).join(', ')
+  const venueName = event.venue?.name
+  const venueCity = event.venue?.city
+  // Skip the city when the venue name already includes it
+  const venue =
+    venueName && venueCity && venueName.toLowerCase().includes(venueCity.toLowerCase())
+      ? venueName
+      : [venueName, venueCity].filter(Boolean).join(', ')
   if (venue) parts.push(venue)
   const price = priceText(event, tiers)
   if (price) parts.push(price)
 
   const lead = parts.join(' · ')
-  const body = String(event.description ?? '').replace(/\s+/g, ' ').trim()
+  // Web addresses read badly in a preview, so they are left out of the text
+  const body = String(event.description ?? '')
+    .replace(/https?:\/\/\S+/g, '')
+    .replace(/\s+/g, ' ')
+    .trim()
   const full = body ? (lead ? `${lead} — ${body}` : body) : lead
   return full.length > 200 ? `${full.slice(0, 197)}…` : full
 }
