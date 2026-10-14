@@ -1,6 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
-import { Search } from "lucide-react";
+import { ChevronLeft, ChevronRight, Search } from "lucide-react";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { apiFetch, formatEventDate, naira } from "@/lib/api";
@@ -32,30 +32,50 @@ function AdminEventsPage() {
   const [events, setEvents] = useState<AdminEvent[]>([]);
   const [loading, setLoading] = useState(true);
   const [query, setQuery] = useState("");
+  const [debouncedQuery, setDebouncedQuery] = useState("");
   const [statusFilter, setStatusFilter] = useState("");
   const [total, setTotal] = useState(0);
+  const [page, setPage] = useState(1);
+  const [pageSize, setPageSize] = useState(25);
+  const [totalPages, setTotalPages] = useState(1);
+
+  // Search as you type, after a short pause
+  useEffect(() => {
+    const t = setTimeout(() => setDebouncedQuery(query.trim()), 350);
+    return () => clearTimeout(t);
+  }, [query]);
+
+  // Any filter change goes back to the first page
+  useEffect(() => {
+    setPage(1);
+  }, [debouncedQuery, statusFilter, pageSize]);
 
   useEffect(() => {
-    fetchEvents();
-  }, [statusFilter]);
-
-  async function fetchEvents(search = "") {
-    setLoading(true);
-    try {
-      const params = new URLSearchParams();
-      if (statusFilter) params.set("status", statusFilter);
-      if (search) params.set("search", search);
-      const res = await apiFetch<{ events: AdminEvent[]; total: number }>(
-        `/api/admin/events?${params.toString()}`
-      );
-      setEvents(res.events);
-      setTotal(res.total);
-    } catch {
-      toast.error("Failed to load events.");
-    } finally {
-      setLoading(false);
+    let cancelled = false;
+    async function load() {
+      setLoading(true);
+      try {
+        const params = new URLSearchParams({ page: String(page), limit: String(pageSize) });
+        if (statusFilter) params.set("status", statusFilter);
+        if (debouncedQuery) params.set("search", debouncedQuery);
+        const res = await apiFetch<{ events: AdminEvent[]; total: number; totalPages: number }>(
+          `/api/admin/events?${params.toString()}`
+        );
+        if (cancelled) return;
+        setEvents(res.events);
+        setTotal(res.total);
+        setTotalPages(Math.max(1, res.totalPages ?? 1));
+      } catch {
+        if (!cancelled) toast.error("Failed to load events.");
+      } finally {
+        if (!cancelled) setLoading(false);
+      }
     }
-  }
+    void load();
+    return () => {
+      cancelled = true;
+    };
+  }, [page, pageSize, statusFilter, debouncedQuery]);
 
   async function handleDeleteEvent(id: string, title: string, revenue: number) {
     const revenueWarning =
@@ -122,7 +142,9 @@ function AdminEventsPage() {
     <div className="flex flex-col gap-6">
       <div>
         <h1 className="font-display text-3xl text-ink">All Events</h1>
-        <p className="mt-1 text-sm text-muted-ink">{total} total events</p>
+        <p className="mt-1 text-sm text-muted-ink">
+          {total.toLocaleString()} {debouncedQuery || statusFilter ? "matching" : "total"} events
+        </p>
       </div>
 
       {/* Filters */}
@@ -134,7 +156,6 @@ function AdminEventsPage() {
             value={query}
             className="pl-9"
             onChange={(e) => setQuery(e.target.value)}
-            onKeyDown={(e) => e.key === "Enter" && fetchEvents(query)}
           />
         </div>
         {["", "published", "draft"].map((s) => (
@@ -154,14 +175,19 @@ function AdminEventsPage() {
       </div>
 
       {/* Table */}
-      {loading ? (
+      {loading && events.length === 0 ? (
         <div className="space-y-2">
           {Array.from({ length: 5 }).map((_, i) => (
             <div key={i} className="h-14 animate-pulse rounded-xl bg-border-warm" />
           ))}
         </div>
       ) : (
-        <div className="overflow-hidden rounded-2xl border border-[--hairline] bg-surface shadow-sm">
+        <div
+          className={cn(
+            "overflow-hidden rounded-2xl border border-[--hairline] bg-surface shadow-sm transition-opacity",
+            loading && "opacity-60"
+          )}
+        >
           <table className="w-full text-sm">
             <thead>
               <tr className="bg-navy-050 text-left">
@@ -174,6 +200,13 @@ function AdminEventsPage() {
               </tr>
             </thead>
             <tbody>
+              {!loading && events.length === 0 && (
+                <tr>
+                  <td colSpan={6} className="px-4 py-10 text-center text-sm text-muted-ink">
+                    No events match your search.
+                  </td>
+                </tr>
+              )}
               {events.map((event) => (
                 <tr key={event._id} className="h-[52px] border-b border-[--hairline] last:border-0 hover:bg-navy-025">
                   <td className="px-4 py-3">
@@ -237,6 +270,51 @@ function AdminEventsPage() {
               ))}
             </tbody>
           </table>
+        </div>
+      )}
+      {total > 0 && (
+        <div className="flex flex-wrap items-center justify-between gap-3 text-sm text-muted-ink">
+          <p>
+            Showing {(page - 1) * pageSize + 1}–{Math.min(page * pageSize, total)} of{" "}
+            {total.toLocaleString()}
+          </p>
+          <div className="flex items-center gap-3">
+            <label className="flex items-center gap-2">
+              Rows
+              <select
+                value={pageSize}
+                onChange={(e) => setPageSize(Number(e.target.value))}
+                className="rounded-lg border border-border-warm bg-surface px-2 py-1 text-ink"
+              >
+                {[25, 50, 100].map((n) => (
+                  <option key={n} value={n}>
+                    {n}
+                  </option>
+                ))}
+              </select>
+            </label>
+            <Button
+              size="sm"
+              variant="outline"
+              disabled={page <= 1 || loading}
+              onClick={() => setPage((p) => p - 1)}
+            >
+              <ChevronLeft className="h-4 w-4" />
+              Prev
+            </Button>
+            <span>
+              Page {page} of {totalPages}
+            </span>
+            <Button
+              size="sm"
+              variant="outline"
+              disabled={page >= totalPages || loading}
+              onClick={() => setPage((p) => p + 1)}
+            >
+              Next
+              <ChevronRight className="h-4 w-4" />
+            </Button>
+          </div>
         </div>
       )}
       {ConfirmDialog}
