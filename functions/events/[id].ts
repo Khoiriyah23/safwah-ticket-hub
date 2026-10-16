@@ -99,7 +99,9 @@ export const onRequestGet = async (context) => {
     if (!event?.title) return response
 
     const url = new URL(context.request.url)
-    const canonical = `${url.origin}${url.pathname}`
+    // Full URL including any ?query: each shared variant gets its own preview,
+    // so a changed link is a new link to WhatsApp instead of the cached one.
+    const canonical = url.href
     const description = describe(event, tiers)
     const image = previewImage(event.coverImage)
 
