@@ -512,7 +512,7 @@ className="relative aspect-video w-full bg-muted block"      >
             {freeTier.eventsRemaining} left) and includes {freeTier.guestsPerEvent} guests.
           </p>
         )}
-        {!isPublished && !isPaid && (event.invitation?.totalCapacity ?? 0) <= 0 && (
+        {!isPublished && !isPaid && !canPublishFree && (event.invitation?.totalCapacity ?? 0) <= 0 && (
             <Button asChild variant="outline" size="sm">
               <Link
                 to="/organizer/events/$id/package"
