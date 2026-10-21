@@ -16,6 +16,7 @@ import {
   Loader2,
   Share2,
 } from "lucide-react";
+import { SponsorStrip } from "@/components/SponsorStrip";
 import { toast } from "sonner";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -455,6 +456,8 @@ const [applyError, setApplyError] = useState<string | null>(null);
               </div>
             </div>
 
+<SponsorStrip sponsors={event.sponsors} />
+
 <div>
               <div className="flex items-start justify-between gap-3">
                 <h1 className="font-display text-4xl text-ink md:text-5xl">{event.title}</h1>
@@ -501,36 +504,6 @@ const [applyError, setApplyError] = useState<string | null>(null);
                 </div>
               </div>
             </div>
-
-            {(event.sponsors ?? []).length > 0 && (
-              <section
-                aria-label="Sponsors"
-                className="flex flex-wrap items-center gap-x-8 gap-y-4 border-y border-border-warm py-4"
-              >
-                {(event.sponsors ?? []).map((s, i) => {
-                  const logo = (
-                    <img
-                      src={s.logoUrl}
-                      alt={s.name}
-                      loading="lazy"
-                      className="h-8 max-w-[140px] object-contain"
-                    />
-                  );
-                  return (
-                    <div key={i} className="flex items-center gap-3">
-                      <span className="text-xs text-muted-ink">{s.label}</span>
-                      {s.link ? (
-                        <a href={s.link} target="_blank" rel="noopener noreferrer">
-                          {logo}
-                        </a>
-                      ) : (
-                        logo
-                      )}
-                    </div>
-                  );
-                })}
-              </section>
-            )}
 
             <section>
               <h2 className="mb-3 font-sans text-lg font-semibold text-ink">About This Event</h2>
