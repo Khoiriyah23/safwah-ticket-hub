@@ -506,6 +506,16 @@ className="relative aspect-video w-full bg-muted block"      >
     </Link>
   </Button>
 )}
+        <Button
+          asChild
+          variant="outline"
+          size="sm"
+          className="hover:border-brand-purple hover:bg-brand-purple/10 hover:text-brand-purple"
+        >
+          <Link to="/organizer/events/$id/sponsors" params={{ id: event._id }}>
+            Sponsors
+          </Link>
+        </Button>
         {canPublishFree && freeTier && (
           <p className="col-span-2 rounded-lg bg-sage/10 px-3 py-2 text-xs text-sage">
             Free tier: publishing uses 1 of your {freeTier.eventsAllowed} free events (
