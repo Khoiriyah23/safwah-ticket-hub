@@ -11,6 +11,7 @@ export type SponsorDraft = {
   logoUrl: string;
   link: string;
   label: string;
+  showName: boolean;
 };
 
 export const emptySponsor = (): SponsorDraft => ({
@@ -18,6 +19,7 @@ export const emptySponsor = (): SponsorDraft => ({
   logoUrl: "",
   link: "",
   label: SPONSOR_LABELS[0],
+  showName: true,
 });
 
 // Drops rows the organizer added but never filled in, so they don't block saving.
@@ -29,6 +31,7 @@ export const cleanSponsorDrafts = (rows: SponsorDraft[]) =>
       logoUrl: s.logoUrl,
       link: s.link.trim() || null,
       label: s.label,
+      showName: s.showName,
     }));
 
 interface SponsorsEditorProps {
@@ -89,6 +92,15 @@ export function SponsorsEditor({ value, onChange }: SponsorsEditorProps) {
             maxLength={60}
             onChange={(e) => update(index, { name: e.target.value })}
           />
+          <label className="flex items-center gap-2 text-sm text-ink">
+            <input
+              type="checkbox"
+              checked={sponsor.showName}
+              onChange={(e) => update(index, { showName: e.target.checked })}
+              className="h-4 w-4 accent-brand-purple"
+            />
+            Show name next to logo
+          </label>
           <Input
             placeholder="Website link (optional)"
             value={sponsor.link}
