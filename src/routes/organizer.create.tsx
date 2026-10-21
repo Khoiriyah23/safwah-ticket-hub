@@ -21,6 +21,7 @@ import {
 } from "@/components/ui/select";
 import { apiFetch } from "@/lib/api";
 import { cn } from "@/lib/utils";
+import { SponsorsEditor, cleanSponsorDrafts, type SponsorDraft } from "@/components/SponsorsEditor";
 
 export const Route = createFileRoute("/organizer/create")({
   head: () => ({ meta: [{ title: "Create Event · Safwah" }] }),
@@ -140,6 +141,7 @@ function CreateEventPage() {
   const [startDate, setStartDate] = useState("");
   const [endDate, setEndDate] = useState("");
   const [coverImage, setCoverImage] = useState("");
+  const [sponsors, setSponsors] = useState<SponsorDraft[]>([]);
 
   // Step 2
   const [isOnline, setIsOnline] = useState(false);
@@ -407,6 +409,10 @@ function CreateEventPage() {
         endDate: new Date(endDate).toISOString(),
         isOnline,
       };
+      const cleanedSponsors = cleanSponsorDrafts(sponsors);
+      if (cleanedSponsors.length > 0) {
+        body.sponsors = cleanedSponsors;
+      }
       if (coverImage) {
         body.coverImage = coverImage;
       }
@@ -556,6 +562,7 @@ function CreateEventPage() {
               folder="event-covers"
               label="Cover Image (optional)"
             />
+            <SponsorsEditor value={sponsors} onChange={setSponsors} />
             <Field label="Title">
               <Input
                 placeholder="Lagos Tech Summit 2026"
