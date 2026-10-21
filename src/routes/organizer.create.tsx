@@ -449,7 +449,7 @@ function CreateEventPage() {
         };
       }
 
-      const created = await apiFetch<{ event: { _id: string }}>(
+      const created = await apiFetch<{ event: { _id: string; bulkTicketing?: boolean } }>(
         "/api/events",
         { method: "POST", body: JSON.stringify(body) },
       );
@@ -485,12 +485,27 @@ function CreateEventPage() {
           to: "/organizer/events/$id/analytics",
           params: { id: eventId },
         });
-      } else {
+      } else if (created.event.bulkTicketing) {
         toast.success("Event created! Now let's set up guest capacity.");
         navigate({
           to: "/organizer/events/$id/package",
           params: { id: eventId },
         });
+      } else {
+        try {
+          await apiFetch(`/api/events/${eventId}/publish`, { method: "PATCH" });
+          toast.success("Event published and live!");
+          navigate({
+            to: "/organizer/events/$id/analytics",
+            params: { id: eventId },
+          });
+        } catch {
+          toast.info("You've used your free events. Choose a guest package to publish.");
+          navigate({
+            to: "/organizer/events/$id/package",
+            params: { id: eventId },
+          });
+        }
       }
     } catch (err) {
       const msg =
