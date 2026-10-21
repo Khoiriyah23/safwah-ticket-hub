@@ -238,6 +238,7 @@ export type EventSponsor = {
   logoUrl: string;
   link?: string | null;
   label: string;
+  showName?: boolean;
 };
 
 export type TicketTierSnapshot = {
