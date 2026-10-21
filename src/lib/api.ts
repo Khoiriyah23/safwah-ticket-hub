@@ -114,6 +114,7 @@ export type ApiEvent = {
   description?: string;
   category?: string;
   coverImage?: string | null;
+  sponsors?: EventSponsor[];
   startDate?: string;
   endDate?: string;
   eventType: "paid" | "invitation";
@@ -232,6 +233,13 @@ export type TicketEventSnapshot = {
   coverImage?: string | null;
 };
 
+export type EventSponsor = {
+  name: string;
+  logoUrl: string;
+  link?: string | null;
+  label: string;
+};
+
 export type TicketTierSnapshot = {
   name: string;
   price: number; // kobo
@@ -311,6 +319,7 @@ export type OrganizerEvent = {
   venue?: EventVenue;
   stats?: OrganizerEventStats;
   coverImage?: string | null;
+  sponsors?: EventSponsor[];
   invitation?: EventInvitation;
   applicationRequired?: boolean;
   registrationClosed?: boolean;

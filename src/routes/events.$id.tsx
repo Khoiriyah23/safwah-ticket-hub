@@ -16,6 +16,7 @@ import {
   Loader2,
   Share2,
 } from "lucide-react";
+import { SponsorStrip } from "@/components/SponsorStrip";
 import { toast } from "sonner";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -454,6 +455,8 @@ const [applyError, setApplyError] = useState<string | null>(null);
                 </Badge>
               </div>
             </div>
+
+<SponsorStrip sponsors={event.sponsors} />
 
 <div>
               <div className="flex items-start justify-between gap-3">
