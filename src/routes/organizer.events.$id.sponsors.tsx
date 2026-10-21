@@ -35,6 +35,7 @@ function SponsorsPage() {
             logoUrl: s.logoUrl,
             link: s.link ?? "",
             label: s.label,
+            showName: s.showName !== false,
           })),
         );
       })

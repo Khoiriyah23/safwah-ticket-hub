@@ -31,11 +31,13 @@ export function SponsorStrip({ sponsors }: { sponsors?: EventSponsor[] }) {
               <>
                 <img
                   src={sponsor.logoUrl}
-                  alt=""
+                  alt={sponsor.showName === false ? sponsor.name : ""}
                   loading="lazy"
                   className="h-7 max-w-[110px] object-contain"
                 />
-                <span className="text-sm font-medium text-ink">{sponsor.name}</span>
+                {sponsor.showName !== false && (
+                  <span className="text-sm font-medium text-ink">{sponsor.name}</span>
+                )}
               </>
             );
             return sponsor.link ? (
