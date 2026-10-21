@@ -15,7 +15,7 @@ export function SponsorStrip({ sponsors }: { sponsors?: EventSponsor[] }) {
   return (
     <section
       aria-label="Event sponsors"
-      className="flex flex-wrap items-center gap-x-6 gap-y-3 rounded-xl border border-l-4 border-border-warm border-l-brand-purple bg-surface px-4 py-3"
+      className="flex w-fit max-w-full flex-wrap items-center gap-x-6 gap-y-3 rounded-xl border border-l-4 border-border-warm border-l-brand-purple bg-surface px-4 py-2.5"
     >
       {groups.map((group, index) => (
         <div
@@ -27,14 +27,16 @@ export function SponsorStrip({ sponsors }: { sponsors?: EventSponsor[] }) {
         >
           <span className="text-sm text-muted-ink">{group.label}</span>
           {group.items.map((sponsor, i) => {
-            const logo = (
-              <img
-                src={sponsor.logoUrl}
-                alt={sponsor.name}
-                title={sponsor.name}
-                loading="lazy"
-                className="h-8 max-w-[130px] object-contain"
-              />
+            const content = (
+              <>
+                <img
+                  src={sponsor.logoUrl}
+                  alt=""
+                  loading="lazy"
+                  className="h-7 max-w-[110px] object-contain"
+                />
+                <span className="text-sm font-medium text-ink">{sponsor.name}</span>
+              </>
             );
             return sponsor.link ? (
               <a
@@ -42,12 +44,14 @@ export function SponsorStrip({ sponsors }: { sponsors?: EventSponsor[] }) {
                 href={sponsor.link}
                 target="_blank"
                 rel="noopener noreferrer sponsored"
-                aria-label={sponsor.name}
+                className="flex items-center gap-2 hover:opacity-80"
               >
-                {logo}
+                {content}
               </a>
             ) : (
-              <span key={i}>{logo}</span>
+              <span key={i} className="flex items-center gap-2">
+                {content}
+              </span>
             );
           })}
         </div>
