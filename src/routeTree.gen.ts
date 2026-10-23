@@ -26,6 +26,7 @@ import { Route as EventsIndexRouteImport } from './routes/events.index'
 import { Route as AdminIndexRouteImport } from './routes/admin.index'
 import { Route as TicketsTicketCodeRouteImport } from './routes/tickets.$ticketCode'
 import { Route as PaymentVerifyRouteImport } from './routes/payment.verify'
+import { Route as OrganizerTransactionsRouteImport } from './routes/organizer.transactions'
 import { Route as OrganizerSettingsRouteImport } from './routes/organizer.settings'
 import { Route as OrganizerOrdersRouteImport } from './routes/organizer.orders'
 import { Route as OrganizerMerchRouteImport } from './routes/organizer.merch'
@@ -135,6 +136,11 @@ const PaymentVerifyRoute = PaymentVerifyRouteImport.update({
   id: '/payment/verify',
   path: '/payment/verify',
   getParentRoute: () => rootRouteImport,
+} as any)
+const OrganizerTransactionsRoute = OrganizerTransactionsRouteImport.update({
+  id: '/transactions',
+  path: '/transactions',
+  getParentRoute: () => OrganizerRoute,
 } as any)
 const OrganizerSettingsRoute = OrganizerSettingsRouteImport.update({
   id: '/settings',
@@ -291,6 +297,7 @@ export interface FileRoutesByFullPath {
   '/organizer/merch': typeof OrganizerMerchRoute
   '/organizer/orders': typeof OrganizerOrdersRoute
   '/organizer/settings': typeof OrganizerSettingsRoute
+  '/organizer/transactions': typeof OrganizerTransactionsRoute
   '/payment/verify': typeof PaymentVerifyRoute
   '/tickets/$ticketCode': typeof TicketsTicketCodeRoute
   '/admin/': typeof AdminIndexRoute
@@ -332,6 +339,7 @@ export interface FileRoutesByTo {
   '/organizer/merch': typeof OrganizerMerchRoute
   '/organizer/orders': typeof OrganizerOrdersRoute
   '/organizer/settings': typeof OrganizerSettingsRoute
+  '/organizer/transactions': typeof OrganizerTransactionsRoute
   '/payment/verify': typeof PaymentVerifyRoute
   '/tickets/$ticketCode': typeof TicketsTicketCodeRoute
   '/admin': typeof AdminIndexRoute
@@ -376,6 +384,7 @@ export interface FileRoutesById {
   '/organizer/merch': typeof OrganizerMerchRoute
   '/organizer/orders': typeof OrganizerOrdersRoute
   '/organizer/settings': typeof OrganizerSettingsRoute
+  '/organizer/transactions': typeof OrganizerTransactionsRoute
   '/payment/verify': typeof PaymentVerifyRoute
   '/tickets/$ticketCode': typeof TicketsTicketCodeRoute
   '/admin/': typeof AdminIndexRoute
@@ -421,6 +430,7 @@ export interface FileRouteTypes {
     | '/organizer/merch'
     | '/organizer/orders'
     | '/organizer/settings'
+    | '/organizer/transactions'
     | '/payment/verify'
     | '/tickets/$ticketCode'
     | '/admin/'
@@ -462,6 +472,7 @@ export interface FileRouteTypes {
     | '/organizer/merch'
     | '/organizer/orders'
     | '/organizer/settings'
+    | '/organizer/transactions'
     | '/payment/verify'
     | '/tickets/$ticketCode'
     | '/admin'
@@ -505,6 +516,7 @@ export interface FileRouteTypes {
     | '/organizer/merch'
     | '/organizer/orders'
     | '/organizer/settings'
+    | '/organizer/transactions'
     | '/payment/verify'
     | '/tickets/$ticketCode'
     | '/admin/'
@@ -666,6 +678,13 @@ declare module '@tanstack/react-router' {
       fullPath: '/payment/verify'
       preLoaderRoute: typeof PaymentVerifyRouteImport
       parentRoute: typeof rootRouteImport
+    }
+    '/organizer/transactions': {
+      id: '/organizer/transactions'
+      path: '/transactions'
+      fullPath: '/organizer/transactions'
+      preLoaderRoute: typeof OrganizerTransactionsRouteImport
+      parentRoute: typeof OrganizerRoute
     }
     '/organizer/settings': {
       id: '/organizer/settings'
@@ -865,6 +884,7 @@ interface OrganizerRouteChildren {
   OrganizerMerchRoute: typeof OrganizerMerchRoute
   OrganizerOrdersRoute: typeof OrganizerOrdersRoute
   OrganizerSettingsRoute: typeof OrganizerSettingsRoute
+  OrganizerTransactionsRoute: typeof OrganizerTransactionsRoute
   OrganizerIndexRoute: typeof OrganizerIndexRoute
   OrganizerEventsIdAnalyticsRoute: typeof OrganizerEventsIdAnalyticsRoute
   OrganizerEventsIdApplicationsRoute: typeof OrganizerEventsIdApplicationsRoute
@@ -884,6 +904,7 @@ const OrganizerRouteChildren: OrganizerRouteChildren = {
   OrganizerMerchRoute: OrganizerMerchRoute,
   OrganizerOrdersRoute: OrganizerOrdersRoute,
   OrganizerSettingsRoute: OrganizerSettingsRoute,
+  OrganizerTransactionsRoute: OrganizerTransactionsRoute,
   OrganizerIndexRoute: OrganizerIndexRoute,
   OrganizerEventsIdAnalyticsRoute: OrganizerEventsIdAnalyticsRoute,
   OrganizerEventsIdApplicationsRoute: OrganizerEventsIdApplicationsRoute,
