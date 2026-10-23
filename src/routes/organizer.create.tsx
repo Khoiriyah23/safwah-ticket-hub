@@ -142,6 +142,24 @@ function CreateEventPage() {
   const [endDate, setEndDate] = useState("");
   const [coverImage, setCoverImage] = useState("");
   const [sponsors, setSponsors] = useState<SponsorDraft[]>([]);
+  const [freeTier, setFreeTier] = useState<{
+    enabled: boolean;
+    eventsAllowed: number;
+    eventsRemaining: number;
+    guestsPerEvent: number;
+  } | null>(null);
+  useEffect(() => {
+    apiFetch<{
+      freeTier: {
+        enabled: boolean;
+        eventsAllowed: number;
+        eventsRemaining: number;
+        guestsPerEvent: number;
+      };
+    }>("/api/organizers/free-tier")
+      .then((res) => setFreeTier(res.freeTier))
+      .catch(() => setFreeTier(null));
+  }, []);
 
   // Step 2
   const [isOnline, setIsOnline] = useState(false);
@@ -993,9 +1011,30 @@ function CreateEventPage() {
               </>
             ) : (
               <div className="rounded-xl bg-sage/10 p-4 text-sm text-ink">
-                You'll purchase guest capacity after creating the event.
-                {cheapestPackage &&
-                  ` Packages start at ${cheapestPackage.guests} guests for ₦${(cheapestPackage.totalCostKobo / 100).toLocaleString()}.`}
+                {bulkTicketing ? (
+                  <>
+                    Bulk ticketing needs a guest package. You'll choose one right after creating the event.
+                    {cheapestPackage &&
+                      ` Packages start at ${cheapestPackage.guests} guests for ₦${(cheapestPackage.totalCostKobo / 100).toLocaleString()}.`}
+                  </>
+                ) : freeTier === null ? (
+                  <>Your event will be created and ready to publish from My Events.</>
+                ) : freeTier.enabled && freeTier.eventsRemaining > 0 ? (
+                  <>
+                    This event is free. Creating it publishes it right away and uses 1 of your{" "}
+                    {freeTier.eventsAllowed} free events ({freeTier.eventsRemaining} left). It includes{" "}
+                    {freeTier.guestsPerEvent} guests, and no payment is needed.
+                  </>
+                ) : (
+                  <>
+                    {freeTier.enabled
+                      ? `You've used all ${freeTier.eventsAllowed} of your free events. `
+                      : ""}
+                    Publishing this event needs a guest package. You'll choose one right after creating it.
+                    {cheapestPackage &&
+                      ` Packages start at ${cheapestPackage.guests} guests for ₦${(cheapestPackage.totalCostKobo / 100).toLocaleString()}.`}
+                  </>
+                )}
               </div>
             )}
 
