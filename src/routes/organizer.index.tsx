@@ -1,28 +1,7 @@
+import { EventCardActions } from "@/components/EventCardActions";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
-import {
-  BarChart3,
-  Calendar,
-  CalendarCheck,
-  ClipboardList,
-  EyeOff,
-  Megaphone,
-  MoreHorizontal,
-  Package,
-  Pencil,
-  Plus,
-  ShoppingBag,
-  Ticket as TicketIcon,
-  Trash2,
-  Users,
-} from "lucide-react";
-import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuItem,
-  DropdownMenuSeparator,
-  DropdownMenuTrigger,
-} from "@/components/ui/dropdown-menu";
+import { Calendar, Plus } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { toast } from "sonner";
 import {
@@ -370,14 +349,6 @@ function OrganizerEventCard({
   const revenue = Math.round((stats.totalRevenue ?? 0) / 100);
   const isPaid = event.eventType === "paid";
   const isPublished = event.status === "published";
-  const canPublish =
-    !isPublished && (isPaid || (event.invitation?.totalCapacity ?? 0) > 0 || canPublishFree);
-  const needsPackage =
-    !isPublished && !isPaid && (event.invitation?.totalCapacity ?? 0) <= 0 && !canPublishFree;
-  const quickActionClass =
-    "group relative flex flex-col items-center gap-1.5 rounded-xl border border-transparent px-1 py-2.5 transition-colors hover:border-[--hairline] hover:bg-purple-050/60 hover:text-brand-purple";
-  const quickActionLabelClass =
-    "text-[11px] font-medium leading-none text-charcoal transition-colors group-hover:text-brand-purple";
 
   return (
     <article className="flex flex-col overflow-hidden rounded-2xl border border-border-warm bg-surface shadow-sm">
@@ -443,177 +414,21 @@ className="relative aspect-video w-full bg-muted block"      >
           </div>
         </div>
 
-        <div className="mt-4 grid grid-cols-4 gap-1 border-t border-border-warm pt-3">
-          <Link
-            to="/organizer/events/$id/analytics"
-            params={{ id: event._id }}
-            className={quickActionClass}
-          >
-            <BarChart3
-              className="h-4 w-4 text-muted-ink transition-colors group-hover:text-brand-purple"
-              strokeWidth={1.75}
-            />
-            <span className={quickActionLabelClass}>Analytics</span>
-          </Link>
-          <Link
-            to="/organizer/events/$id/attendees"
-            params={{ id: event._id }}
-            className={quickActionClass}
-          >
-            <Users
-              className="h-4 w-4 text-muted-ink transition-colors group-hover:text-brand-purple"
-              strokeWidth={1.75}
-            />
-            <span className={quickActionLabelClass}>Attendees</span>
-          </Link>
-          <Link
-            to="/organizer/events/$id/sponsors"
-            params={{ id: event._id }}
-            className={quickActionClass}
-          >
-            <Megaphone
-              className="h-4 w-4 text-muted-ink transition-colors group-hover:text-brand-purple"
-              strokeWidth={1.75}
-            />
-            <span className={quickActionLabelClass}>Sponsors</span>
-          </Link>
-          {event.merchEnabled && (
-            <Link
-              to="/organizer/events/$id/merch-orders"
-              params={{ id: event._id }}
-              className={quickActionClass}
-            >
-              <ShoppingBag
-                className="h-4 w-4 text-muted-ink transition-colors group-hover:text-brand-purple"
-                strokeWidth={1.75}
-              />
-              <span className={quickActionLabelClass}>Orders</span>
-              {merchPending > 0 && (
-                <span className="absolute right-1 top-1 flex h-4 min-w-4 items-center justify-center rounded-full bg-brand-purple px-1 font-mono text-[9px] font-semibold text-white">
-                  {merchPending}
-                </span>
-              )}
-            </Link>
-          )}
-          {event.applicationRequired && (
-            <Link
-              to="/organizer/events/$id/applications"
-              params={{ id: event._id }}
-              className={quickActionClass}
-            >
-              <ClipboardList
-                className="h-4 w-4 text-muted-ink transition-colors group-hover:text-brand-purple"
-                strokeWidth={1.75}
-              />
-              <span className={quickActionLabelClass}>Applications</span>
-            </Link>
-          )}
-          {event.checkInMode === "multi-day" && (
-            <Link
-              to="/organizer/events/$id/attendance"
-              params={{ id: event._id }}
-              className={quickActionClass}
-            >
-              <CalendarCheck
-                className="h-4 w-4 text-muted-ink transition-colors group-hover:text-brand-purple"
-                strokeWidth={1.75}
-              />
-              <span className={quickActionLabelClass}>Attendance</span>
-            </Link>
-          )}
-          {event.bulkTicketing && (
-            <Link
-              to="/organizer/events/$id/bulk-tickets"
-              params={{ id: event._id }}
-              className={quickActionClass}
-            >
-              <TicketIcon
-                className="h-4 w-4 text-muted-ink transition-colors group-hover:text-brand-purple"
-                strokeWidth={1.75}
-              />
-              <span className={quickActionLabelClass}>Bulk Tickets</span>
-            </Link>
-          )}
-        </div>
-
-        <div className="mt-3 flex items-center gap-2 border-t border-border-warm pt-3">
-          {canPublish && (
-            <Button
-              variant="sage"
-              size="sm"
-              className="flex-1"
-              onClick={() => onPublish(event._id)}
-            >
-              {canPublishFree ? "Publish (free)" : "Publish"}
-            </Button>
-          )}
-          {needsPackage && (
-            <Button asChild size="sm" className="flex-1">
-              <Link to="/organizer/events/$id/package" params={{ id: event._id }} className="gap-2">
-                <Package className="h-4 w-4" /> Buy Guest Package
-              </Link>
-            </Button>
-          )}
-          {isPublished && (
-            <Button
-              variant="outline"
-              size="sm"
-              className={cn(
-                "flex-1",
-                event.registrationClosed
-                  ? "border-sage/40 text-sage hover:bg-sage/5"
-                  : "border-amber-300 text-amber-700 hover:bg-amber-50",
-              )}
-              onClick={() => onToggleRegistration(event._id, !event.registrationClosed)}
-            >
-              {event.registrationClosed ? "Reopen Registration" : "Close Registration"}
-            </Button>
-          )}
-          {(sold === 0 || isPublished) && (
-            <DropdownMenu>
-              <DropdownMenuTrigger asChild>
-                <button
-                  type="button"
-                  aria-label="More actions"
-                  className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-[--hairline-strong] text-charcoal transition-colors hover:border-brand-purple hover:bg-purple-050 hover:text-brand-purple"
-                >
-                  <MoreHorizontal className="h-4 w-4" />
-                </button>
-              </DropdownMenuTrigger>
-              <DropdownMenuContent align="end" className="w-52">
-                {sold === 0 && (
-                  <DropdownMenuItem asChild>
-                    <Link to="/organizer/events/$id/edit" params={{ id: event._id }} className="gap-2">
-                      <Pencil className="h-4 w-4" /> Edit event
-                    </Link>
-                  </DropdownMenuItem>
-                )}
-                {isPublished && (
-                  <DropdownMenuItem onClick={() => onUnpublish(event._id)} className="gap-2">
-                    <EyeOff className="h-4 w-4" /> Unpublish
-                  </DropdownMenuItem>
-                )}
-                {sold === 0 && (
-                  <>
-                    <DropdownMenuSeparator />
-                    <DropdownMenuItem
-                      onClick={() => onDelete(event._id)}
-                      className="gap-2 text-ember focus:bg-ember/5 focus:text-ember"
-                    >
-                      <Trash2 className="h-4 w-4" /> Delete event
-                    </DropdownMenuItem>
-                  </>
-                )}
-              </DropdownMenuContent>
-            </DropdownMenu>
-          )}
-        </div>
-        {canPublishFree && freeTier && (
-          <p className="mt-2 text-[11px] leading-relaxed text-muted-ink">
-            Free tier: publishing uses 1 of your {freeTier.eventsAllowed} free events (
-            {freeTier.eventsRemaining} left) and includes {freeTier.guestsPerEvent} guests.
-          </p>
-        )}
+       <EventCardActions
+          event={event}
+          sold={sold}
+          canPublishFree={canPublishFree}
+          freeNote={
+            canPublishFree && freeTier
+              ? "Free: uses 1 of " + freeTier.eventsAllowed + " free events (" + freeTier.eventsRemaining + " left) · " + freeTier.guestsPerEvent + " guests included"
+              : null
+          }
+          merchPending={merchPending}
+          onPublish={onPublish}
+          onUnpublish={onUnpublish}
+          onToggleRegistration={onToggleRegistration}
+          onDelete={onDelete}
+        />
       </div>
     </article>
   );
