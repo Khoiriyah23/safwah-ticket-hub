@@ -1,3 +1,4 @@
+import { EventCardActions } from "@/components/EventCardActions";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 import { Calendar, Plus } from "lucide-react";
@@ -413,180 +414,21 @@ className="relative aspect-video w-full bg-muted block"      >
           </div>
         </div>
 
-       <div className="mt-4 grid grid-cols-2 gap-2">
-                    <Button
-            asChild
-            variant="outline"
-            size="sm"
-            className="hover:border-brand-purple hover:bg-brand-purple/10 hover:text-brand-purple"
-          >
-            <Link
-              to="/organizer/events/$id/analytics"
-              params={{ id: event._id }}
-            >
-              Analytics
-            </Link>
-          </Button>
-                    <Button
-            asChild
-            variant="outline"
-            size="sm"
-            className="hover:border-brand-purple hover:bg-brand-purple/10 hover:text-brand-purple"
-          >
-            <Link
-              to="/organizer/events/$id/attendees"
-              params={{ id: event._id }}
-            >
-              Attendees
-            </Link>
-          </Button>
-        {event.merchEnabled && (
-            <Button
-              asChild
-              variant="outline"
-              size="sm"
-              className="hover:border-brand-purple hover:bg-brand-purple/10 hover:text-brand-purple"
-            >
-              <Link
-                to="/organizer/events/$id/merch-orders"
-                params={{ id: event._id }}
-              >
-                Shop Orders
-                {merchPending > 0 && (
-                  <span className="ml-2 inline-flex h-5 min-w-[1.25rem] items-center justify-center rounded-full bg-brand-purple px-1.5 text-[11px] font-semibold text-white">
-                    {merchPending}
-                  </span>
-                )}
-              </Link>
-            </Button>
-        )}
-        {event.applicationRequired && (
-            <Button
-              asChild
-              variant="outline"
-              size="sm"
-              className="hover:border-brand-purple hover:bg-brand-purple/10 hover:text-brand-purple"
-            >
-              <Link
-                to="/organizer/events/$id/applications"
-                params={{ id: event._id }}
-              >
-                Applications
-              </Link>
-            </Button>
-          )}
-        {event.checkInMode === "multi-day" && (
-  <Button
-    asChild
-    variant="outline"
-    size="sm"
-    className="hover:border-brand-purple hover:bg-brand-purple/10 hover:text-brand-purple"
-  >
-    <Link
-      to="/organizer/events/$id/attendance"
-      params={{ id: event._id }}
-    >
-      Attendance
-    </Link>
-  </Button>
-)}
-
-{event.bulkTicketing && (
-  <Button
-    asChild
-    variant="outline"
-    size="sm"
-    className="hover:border-brand-purple hover:bg-brand-purple/10 hover:text-brand-purple"
-  >
-    <Link
-      to="/organizer/events/$id/bulk-tickets"
-      params={{ id: event._id }}
-    >
-      Bulk Tickets
-    </Link>
-  </Button>
-)}
-        <Button
-          asChild
-          variant="outline"
-          size="sm"
-          className="hover:border-brand-purple hover:bg-brand-purple/10 hover:text-brand-purple"
-        >
-          <Link to="/organizer/events/$id/sponsors" params={{ id: event._id }}>
-            Sponsors
-          </Link>
-        </Button>
-        {canPublishFree && freeTier && (
-          <p className="col-span-2 rounded-lg bg-sage/10 px-3 py-2 text-xs text-sage">
-            Free tier: publishing uses 1 of your {freeTier.eventsAllowed} free events (
-            {freeTier.eventsRemaining} left) and includes {freeTier.guestsPerEvent} guests.
-          </p>
-        )}
-        {!isPublished && !isPaid && !canPublishFree && (event.invitation?.totalCapacity ?? 0) <= 0 && (
-            <Button asChild variant="outline" size="sm">
-              <Link
-                to="/organizer/events/$id/package"
-                params={{ id: event._id }}
-              >
-                Buy Guest Package
-              </Link>
-            </Button>
-          )}
-          {!isPublished && (isPaid || (event.invitation?.totalCapacity ?? 0) > 0 || canPublishFree) && (
-            <Button
-              variant="outline"
-              size="sm"
-              className="border-sage/40 text-sage hover:bg-sage/5"
-              onClick={() => onPublish(event._id)}
-            >
-              {canPublishFree ? "Publish (free)" : "Publish"}
-            </Button>
-          )}
-          {isPublished && (
-            <Button
-              variant="outline"
-              size="sm"
-              className={
-                event.registrationClosed
-                  ? "border-sage/40 text-sage hover:bg-sage/5"
-                  : "border-amber-300 text-amber-700 hover:bg-amber-50"
-              }
-              onClick={() => onToggleRegistration(event._id, !event.registrationClosed)}
-            >
-              {event.registrationClosed ? "Reopen Registration" : "Close Registration"}
-            </Button>
-          )}
-          {isPublished && (
-            <Button
-              variant="outline"
-              size="sm"
-              className="border-amber-300 text-amber-700 hover:bg-amber-50"
-              onClick={() => onUnpublish(event._id)}
-            >
-              Unpublish
-            </Button>
-          )}
-          {sold === 0 && (
-            <Button asChild variant="outline" size="sm">
-              <Link
-                to="/organizer/events/$id/edit"
-                params={{ id: event._id }}
-              >
-                Edit
-              </Link>
-            </Button>
-          )}
-          {sold === 0 && (
-            <Button
-              variant="outline"
-              size="sm"
-              className="border-ember/30 text-ember hover:bg-ember/5"
-              onClick={() => onDelete(event._id)}
-            >
-              Delete
-            </Button>
-          )}
-        </div>
+       <EventCardActions
+          event={event}
+          sold={sold}
+          canPublishFree={canPublishFree}
+          freeNote={
+            canPublishFree && freeTier
+              ? "Free: uses 1 of " + freeTier.eventsAllowed + " free events (" + freeTier.eventsRemaining + " left) · " + freeTier.guestsPerEvent + " guests included"
+              : null
+          }
+          merchPending={merchPending}
+          onPublish={onPublish}
+          onUnpublish={onUnpublish}
+          onToggleRegistration={onToggleRegistration}
+          onDelete={onDelete}
+        />
       </div>
     </article>
   );
