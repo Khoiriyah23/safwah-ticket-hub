@@ -45,6 +45,22 @@ type Destination = {
 // The strip never wraps: it shows up to this many destinations in one even
 // row, and anything beyond that moves into the "more" menu.
 const MAX_STRIP = 5;
+// On phones only the first 4 fit in one row; the 5th moves into the menu there.
+const MOBILE_STRIP = 4;
+// Full class names so Tailwind can see them at build time.
+const COLS: Record<number, string> = {
+  1: "sm:grid-cols-1",
+  2: "sm:grid-cols-2",
+  3: "sm:grid-cols-3",
+  4: "sm:grid-cols-4",
+  5: "sm:grid-cols-5",
+};
+const MOBILE_COLS: Record<number, string> = {
+  1: "grid-cols-1",
+  2: "grid-cols-2",
+  3: "grid-cols-3",
+  4: "grid-cols-4",
+};
 
 const quickActionClass =
   "group relative flex flex-col items-center gap-1.5 rounded-xl border border-transparent px-1 py-2.5 transition-colors hover:border-[var(--hairline)] hover:bg-purple-050/60 hover:text-brand-purple";
@@ -135,6 +151,8 @@ export function EventCardActions({
 
   const strip = destinations.slice(0, MAX_STRIP);
   const overflow = destinations.slice(MAX_STRIP);
+  const colsClass = cn(MOBILE_COLS[Math.min(strip.length, MOBILE_STRIP)], COLS[strip.length]);
+  const hasMobileOverflow = strip.length > MOBILE_STRIP;
 
   // One primary action per card, decided by the event's state.
   let primary: React.ReactNode;
@@ -172,17 +190,19 @@ export function EventCardActions({
 
   return (
     <>
-      <div
-        className="mt-4 grid gap-1 border-t border-border-warm pt-3"
-        style={{ gridTemplateColumns: `repeat(${strip.length}, minmax(0, 1fr))` }}
-      >
-        {strip.map((d) => (
-          <Link key={d.key} to={d.to} params={{ id: event._id }} className={quickActionClass}>
+      <div className={cn("mt-4 grid gap-1 border-t border-border-warm pt-3", colsClass)}>
+        {strip.map((d, i) => (
+          <Link
+            key={d.key}
+            to={d.to}
+            params={{ id: event._id }}
+            className={cn(quickActionClass, i >= MOBILE_STRIP && "hidden sm:flex")}
+          >
             <d.icon
               className="h-4 w-4 text-muted-ink transition-colors group-hover:text-brand-purple"
               strokeWidth={1.75}
             />
-            <span className={quickActionLabelClass}>{d.label}</span>
+            <span className={cn(quickActionLabelClass, "w-full truncate text-center")}>{d.label}</span>
             {!!d.badge && d.badge > 0 && (
               <span className="absolute right-1.5 top-1 flex h-4 min-w-[1rem] items-center justify-center rounded-full bg-brand-purple px-1 text-[10px] font-semibold text-white">
                 {d.badge}
@@ -205,6 +225,13 @@ export function EventCardActions({
             </button>
           </DropdownMenuTrigger>
           <DropdownMenuContent align="end" className="w-56">
+            {strip.slice(MOBILE_STRIP).map((d) => (
+              <DropdownMenuItem key={d.key} asChild className="sm:hidden">
+                <Link to={d.to} params={{ id: event._id }} className="gap-2">
+                  <d.icon className="h-4 w-4" /> {d.label}
+                </Link>
+              </DropdownMenuItem>
+            ))}
             {overflow.map((d) => (
               <DropdownMenuItem key={d.key} asChild>
                 <Link to={d.to} params={{ id: event._id }} className="gap-2">
@@ -212,7 +239,9 @@ export function EventCardActions({
                 </Link>
               </DropdownMenuItem>
             ))}
-            {overflow.length > 0 && <DropdownMenuSeparator />}
+            {(overflow.length > 0 || hasMobileOverflow) && (
+              <DropdownMenuSeparator className={overflow.length > 0 ? undefined : "sm:hidden"} />
+            )}
 
             {sold === 0 ? (
               <DropdownMenuItem asChild>
