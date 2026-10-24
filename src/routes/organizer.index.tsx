@@ -265,7 +265,7 @@ function MyEventsPage() {
         <div className="rounded-xl border border-brand-purple/30 bg-brand-purple/5 px-4 py-3 text-sm text-ink">
           You have <span className="font-semibold">{totalMerchPending}</span> shop order
           {totalMerchPending === 1 ? "" : "s"} waiting to be picked up or shipped. Open the
-          "Shop orders" button on the event card to handle {totalMerchPending === 1 ? "it" : "them"}.
+          "Orders" chip on the event card to handle {totalMerchPending === 1 ? "it" : "them"}.
         </div>
       )}
 
