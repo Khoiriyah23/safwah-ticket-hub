@@ -1,3 +1,4 @@
+import { ProductEventsPicker, type EventOption } from "@/components/ProductEventsPicker";
 import { ColorVariantsEditor, type ColorDraft, type VariantDraft } from "@/components/ColorVariantsEditor";
 import { createFileRoute } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
@@ -16,6 +17,8 @@ import {
   deleteMerchItem,
   naira,
   type ApiMerchItem,
+  apiFetch,
+  type OrganizerEventsResponse,
 } from "@/lib/api";
 
 export const Route = createFileRoute("/organizer/merch")({
@@ -31,6 +34,8 @@ type Draft = {
   image: string;
   variants: VariantDraft[];
   colors: ColorDraft[];
+  eventScope: "all" | "selected";
+  events: string[];
 };
 
 const emptyDraft: Draft = {
@@ -41,6 +46,8 @@ const emptyDraft: Draft = {
   image: "",
   variants: [],
   colors: [],
+  eventScope: "all",
+  events: [],
 };
 
 function Field({ label, children }: { label: string; children: React.ReactNode }) {
@@ -59,6 +66,40 @@ function OrganizerMerchPage() {
   const [editingId, setEditingId] = useState<string | null>(null);
   const [draft, setDraft] = useState<Draft>(emptyDraft);
   const [saving, setSaving] = useState(false);
+  const [myEvents, setMyEvents] = useState<EventOption[]>([]);
+  const [eventsLoading, setEventsLoading] = useState(true);
+
+  // The organizer's events, for the "where should this product show?" picker.
+  useEffect(() => {
+    let cancelled = false;
+    (async () => {
+      try {
+        const all: EventOption[] = [];
+        for (let page = 1; page <= 10; page++) {
+          const res = await apiFetch<OrganizerEventsResponse & { totalPages?: number }>(
+            `/api/organizers/events?limit=50&page=${page}`,
+          );
+          all.push(
+            ...res.events.map((e) => ({
+              _id: e._id,
+              title: e.title,
+              startDate: e.startDate,
+              status: e.status,
+            })),
+          );
+          if (page >= (res.totalPages ?? 1)) break;
+        }
+        if (!cancelled) setMyEvents(all);
+      } catch {
+        /* the picker just shows no events */
+      } finally {
+        if (!cancelled) setEventsLoading(false);
+      }
+    })();
+    return () => {
+      cancelled = true;
+    };
+  }, []);
 
   function load() {
     setLoading(true);
@@ -86,12 +127,17 @@ function OrganizerMerchPage() {
       image: item.images[0] ?? "",
       variants: item.variants.map((v) => ({ label: v.label, size: v.size, color: v.color, stock: String(v.stock) })),
       colors: (item.colors ?? []).map((c) => ({ name: c.name, hex: c.hex })),
+      eventScope: (item.events ?? []).length > 0 ? "selected" : "all",
+      events: item.events ?? [],
     });
     setShowForm(true);
   }
 
   async function handleSave() {
     if (!draft.name.trim()) return toast.error("Item name is required.");
+    if (draft.eventScope === "selected" && draft.events.length === 0) {
+      return toast.error("Pick at least one event, or choose All my events.");
+    }
     const price = Math.round(Number(draft.priceNaira) * 100);
     if (!price || price < 0) return toast.error("Enter a valid price.");
     const stock = Math.max(0, Math.floor(Number(draft.stock) || 0));
@@ -113,6 +159,7 @@ function OrganizerMerchPage() {
       images: draft.image ? [draft.image] : [],
       variants: validVariants,
       colors: draft.colors,
+      events: draft.eventScope === "all" ? [] : draft.events,
     };
 
     setSaving(true);
@@ -209,6 +256,16 @@ function OrganizerMerchPage() {
             onChange={(next) => setDraft((d) => ({ ...d, colors: next.colors, variants: next.variants }))}
           />
 
+          <ProductEventsPicker
+            scope={draft.eventScope}
+            selected={draft.events}
+            events={myEvents}
+            loading={eventsLoading}
+            onChange={(next) =>
+              setDraft((d) => ({ ...d, eventScope: next.scope, events: next.selected }))
+            }
+          />
+
           <div className="flex gap-2">
             <Button onClick={handleSave} disabled={saving}>
               {saving ? "Saving…" : editingId ? "Save Changes" : "Add Item"}
@@ -247,6 +304,16 @@ function OrganizerMerchPage() {
               <h3 className="font-display text-lg font-semibold text-ink">{item.name}</h3>
               <p className="text-sm font-semibold text-ink">{naira(Math.round(item.price / 100))}</p>
               <p className="text-xs text-muted-ink">Stock: {item.stock}</p>
+              <p className="line-clamp-2 text-xs text-muted-ink">
+                {(item.events ?? []).length === 0
+                  ? "Shows in: all events"
+                  : `Shows in: ${
+                      (item.events ?? [])
+                        .map((id) => myEvents.find((e) => e._id === id)?.title)
+                        .filter(Boolean)
+                        .join(", ") || `${(item.events ?? []).length} event(s)`
+                    }`}
+              </p>
               <div className="mt-2 flex items-center justify-between border-t border-border-warm pt-3">
                 <div className="flex items-center gap-2">
                   <Switch checked={item.isActive} onCheckedChange={() => handleToggleActive(item)} />
