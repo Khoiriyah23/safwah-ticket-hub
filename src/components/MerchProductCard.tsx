@@ -47,12 +47,27 @@ export function MerchProductCard({ item, qty, onOpen, onChangeQty }: Props) {
             {item.name}
           </h3>
           <p className="mt-1 text-sm font-semibold text-ink">{naira(koboToNaira(item.price))}</p>
+          {item.colors && item.colors.length > 0 && (
+            <div className="mt-2 flex items-center gap-1">
+              {item.colors.slice(0, 5).map((c) => (
+                <span
+                  key={c.name}
+                  title={c.name}
+                  className="h-3.5 w-3.5 rounded-full border border-[var(--hairline-strong)]"
+                  style={{ backgroundColor: c.hex }}
+                />
+              ))}
+              {item.colors.length > 5 && (
+                <span className="text-[11px] text-muted-ink">+{item.colors.length - 5}</span>
+              )}
+            </div>
+          )}
         </button>
 
         <div className="mt-auto">
           {hasVariants ? (
             <Button type="button" variant="outline" className="h-10 w-full" onClick={onOpen}>
-              {qty > 0 ? "Edit" : "Choose size"}
+              {qty > 0 ? "Edit" : item.variants.some((v) => v.color) ? "Choose options" : "Choose size"}
             </Button>
           ) : qty === 0 ? (
             <Button
