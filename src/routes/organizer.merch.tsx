@@ -1,3 +1,4 @@
+import { ColorVariantsEditor, type ColorDraft, type VariantDraft } from "@/components/ColorVariantsEditor";
 import { createFileRoute } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 import { Plus, Trash2, Pencil } from "lucide-react";
@@ -28,7 +29,8 @@ type Draft = {
   priceNaira: string;
   stock: string;
   image: string;
-  variants: { label: string; stock: string }[];
+  variants: VariantDraft[];
+  colors: ColorDraft[];
 };
 
 const emptyDraft: Draft = {
@@ -38,6 +40,7 @@ const emptyDraft: Draft = {
   stock: "",
   image: "",
   variants: [],
+  colors: [],
 };
 
 function Field({ label, children }: { label: string; children: React.ReactNode }) {
@@ -81,7 +84,8 @@ function OrganizerMerchPage() {
       priceNaira: String(item.price / 100),
       stock: String(item.stock),
       image: item.images[0] ?? "",
-      variants: item.variants.map((v) => ({ label: v.label, stock: String(v.stock) })),
+      variants: item.variants.map((v) => ({ label: v.label, size: v.size, color: v.color, stock: String(v.stock) })),
+      colors: (item.colors ?? []).map((c) => ({ name: c.name, hex: c.hex })),
     });
     setShowForm(true);
   }
@@ -94,7 +98,12 @@ function OrganizerMerchPage() {
 
     const validVariants = draft.variants
       .filter((v) => v.label.trim())
-      .map((v) => ({ label: v.label.trim(), stock: Math.max(0, Math.floor(Number(v.stock) || 0)) }));
+      .map((v) => ({
+        label: v.label.trim(),
+        size: v.size,
+        color: v.color,
+        stock: Math.max(0, Math.floor(Number(v.stock) || 0)),
+      }));
 
     const payload = {
       name: draft.name.trim(),
@@ -103,6 +112,7 @@ function OrganizerMerchPage() {
       stock,
       images: draft.image ? [draft.image] : [],
       variants: validVariants,
+      colors: draft.colors,
     };
 
     setSaving(true);
@@ -192,64 +202,12 @@ function OrganizerMerchPage() {
               />
             </Field>
           </div>
-          <div>
-            <div className="flex items-center justify-between">
-              <Label>Sizes / Variants (optional)</Label>
-              <Button
-                type="button"
-                variant="ghost"
-                size="sm"
-                onClick={() =>
-                  setDraft((d) => ({ ...d, variants: [...d.variants, { label: "", stock: "" }] }))
-                }
-              >
-                + Add size
-              </Button>
-            </div>
-            <div className="mt-1 flex flex-col gap-2">
-              {draft.variants.map((v, i) => (
-                <div key={i} className="flex gap-2">
-                  <Input
-                    placeholder="e.g. Medium"
-                    value={v.label}
-                    onChange={(e) =>
-                      setDraft((d) => ({
-                        ...d,
-                        variants: d.variants.map((x, j) =>
-                          j === i ? { ...x, label: e.target.value } : x
-                        ),
-                      }))
-                    }
-                  />
-                  <Input
-                    type="number"
-                    min={0}
-                    placeholder="Stock"
-                    className="w-28"
-                    value={v.stock}
-                    onChange={(e) =>
-                      setDraft((d) => ({
-                        ...d,
-                        variants: d.variants.map((x, j) =>
-                          j === i ? { ...x, stock: e.target.value } : x
-                        ),
-                      }))
-                    }
-                  />
-                  <Button
-                    type="button"
-                    variant="ghost"
-                    size="icon"
-                    onClick={() =>
-                      setDraft((d) => ({ ...d, variants: d.variants.filter((_, j) => j !== i) }))
-                    }
-                  >
-                    <Trash2 className="h-4 w-4 text-ember" />
-                  </Button>
-                </div>
-              ))}
-            </div>
-          </div>
+          <ColorVariantsEditor
+            key={editingId ?? "new"}
+            colors={draft.colors}
+            variants={draft.variants}
+            onChange={(next) => setDraft((d) => ({ ...d, colors: next.colors, variants: next.variants }))}
+          />
 
           <div className="flex gap-2">
             <Button onClick={handleSave} disabled={saving}>

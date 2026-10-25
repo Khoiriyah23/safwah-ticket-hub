@@ -150,7 +150,8 @@ export type ApiMerchItem = {
   description?: string;
   images: string[];
   price: number; // kobo
-  variants: { label: string; stock: number }[];
+  variants: { label: string; stock: number; size?: string; color?: string }[];
+  colors?: { name: string; hex: string }[];
   stock: number;
   isActive: boolean;
   events: string[];
