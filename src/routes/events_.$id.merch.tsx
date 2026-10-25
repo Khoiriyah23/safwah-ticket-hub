@@ -16,7 +16,7 @@ export const Route = createFileRoute("/events_/$id/merch")({
 
 type PayResp = { success: boolean; authorizationUrl: string; reference: string };
 
-type Selection = { variantLabel?: string; qty: number };
+type Selection = { itemId: string; variantLabel?: string; qty: number };
 
 type ShippingDraft = {
   fullName: string;
@@ -37,6 +37,9 @@ type CartDraft = {
 // A saved cart lives on this device for a week, per event.
 const DRAFT_TTL_MS = 7 * 24 * 60 * 60 * 1000;
 const draftKey = (eventId: string) => `safwah_merch_cart_${eventId}`;
+
+// One cart line is one product in one size/color, so a product can appear several times.
+const lineKey = (itemId: string, variantLabel?: string) => `${itemId}::${variantLabel ?? ""}`;
 
 function readDraft(eventId: string): CartDraft | null {
   try {
@@ -148,13 +151,19 @@ function MerchShop() {
 
       // Keep only lines that still exist in the shop.
       const valid: Record<string, Selection> = {};
-      for (const item of items) {
-        const sel = draft.selections?.[item._id];
-        if (!sel || sel.qty <= 0) continue;
-        if (item.variants.length > 0 && !item.variants.some((v) => v.label === sel.variantLabel)) {
+      for (const [key, saved] of Object.entries(draft.selections ?? {})) {
+        // Carts saved before multi-color shopping are keyed by the item id alone.
+        const itemId = saved.itemId ?? key;
+        const item = items.find((i) => i._id === itemId);
+        if (!item || saved.qty <= 0) continue;
+        if (item.variants.length > 0 && !item.variants.some((v) => v.label === saved.variantLabel)) {
           continue;
         }
-        valid[item._id] = sel;
+        valid[lineKey(itemId, saved.variantLabel)] = {
+          itemId,
+          variantLabel: saved.variantLabel,
+          qty: saved.qty,
+        };
       }
       if (Object.keys(valid).length > 0) {
         setSelections(valid);
@@ -189,12 +198,13 @@ function MerchShop() {
 
   // Set (or remove, when qty is 0) one item's line in the cart.
   function saveSelection(itemId: string, variantLabel: string | undefined, qty: number) {
+    const key = lineKey(itemId, variantLabel);
     setSelections((prev) => {
       const next = { ...prev };
       if (qty <= 0) {
-        delete next[itemId];
+        delete next[key];
       } else {
-        next[itemId] = { variantLabel, qty };
+        next[key] = { itemId, variantLabel, qty };
       }
       return next;
     });
@@ -202,8 +212,8 @@ function MerchShop() {
 
   // Quick +/- from the product card (items without sizes).
   function changeQty(itemId: string, delta: number) {
-    const current = selections[itemId];
-    saveSelection(itemId, current?.variantLabel, (current?.qty ?? 0) + delta);
+    const current = selections[lineKey(itemId, undefined)];
+    saveSelection(itemId, undefined, (current?.qty ?? 0) + delta);
   }
 
   function clearCart() {
@@ -212,9 +222,10 @@ function MerchShop() {
     writeDraft(resolvedEventId, null);
   }
 
-  const cartLines = items
-    .map((item) => ({ item, sel: selections[item._id] }))
-    .filter(({ sel }) => sel && sel.qty > 0);
+  const cartLines = Object.values(selections)
+    .filter((sel) => sel.qty > 0)
+    .map((sel) => ({ item: items.find((i) => i._id === sel.itemId), sel }))
+    .filter((line): line is { item: ApiMerchItem; sel: Selection } => !!line.item);
 
   const cartCount = cartLines.reduce((sum, { sel }) => sum + (sel?.qty ?? 0), 0);
   const totalKobo = cartLines.reduce((sum, { item, sel }) => sum + item.price * (sel?.qty ?? 0), 0);
@@ -385,7 +396,9 @@ function MerchShop() {
             <MerchProductCard
               key={item._id}
               item={item}
-              qty={selections[item._id]?.qty ?? 0}
+              qty={Object.values(selections)
+                .filter((s) => s.itemId === item._id)
+                .reduce((n, s) => n + s.qty, 0)}
               onOpen={() => setOpenItemId(item._id)}
               onChangeQty={(delta) => changeQty(item._id, delta)}
             />
@@ -398,7 +411,7 @@ function MerchShop() {
           <h2 className="font-display text-lg text-ink">Your cart</h2>
           <ul className="mt-2 divide-y divide-border-warm">
             {cartLines.map(({ item, sel }) => (
-              <li key={item._id} className="flex items-center gap-3 py-3">
+              <li key={lineKey(item._id, sel.variantLabel)} className="flex items-center gap-3 py-3">
                 <div className="h-12 w-12 shrink-0 overflow-hidden rounded-lg bg-muted">
                   {item.images[0] && (
                     <img src={item.images[0]} alt="" className="h-full w-full object-cover" />
@@ -541,12 +554,9 @@ function MerchShop() {
         <MerchProductSheet
           key={openItem._id}
           item={openItem}
-          current={selections[openItem._id]}
+          lines={Object.values(selections).filter((s) => s.itemId === openItem._id)}
           onClose={() => setOpenItemId(null)}
-          onSave={(variantLabel, qty) => {
-            saveSelection(openItem._id, variantLabel, qty);
-            setOpenItemId(null);
-          }}
+          onSave={(variantLabel, qty) => saveSelection(openItem._id, variantLabel, qty)}
         />
       )}
     </div>
