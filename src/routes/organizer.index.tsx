@@ -212,10 +212,11 @@ function MyEventsPage() {
  async function handleToggleRegistration(id: string, closed: boolean) {
     if (closed) {
       const ok = await confirm({
-        title: "Close registration?",
+        title: "Stop new applications and sales?",
         description:
-          "New applicants and buyers will be blocked. Existing tickets, orders and applications stay untouched, and already-approved applicants can still complete their purchase.",
-        confirmLabel: "Close registration",
+          "People who already applied or bought are safe, and approved applicants can still get their tickets. You can reopen this anytime.",       
+           confirmLabel: "Yes, stop new ones",
+        cancelLabel: "Keep it open",
       });
       if (!ok) return;
     }
