@@ -45,6 +45,7 @@ export function BrandedTicket({
             )}
             <div className="absolute inset-0 bg-ink/25" />
             <div className="absolute inset-x-0 bottom-0 h-20 bg-gradient-to-t from-ink to-transparent" />
+            <div className="absolute inset-x-0 bottom-0 h-0.5 bg-ink" />
 
             <div className="relative flex items-start justify-between px-5 pt-5">
               <span className="inline-flex items-center rounded-full bg-white px-3 py-1.5 shadow-sm">

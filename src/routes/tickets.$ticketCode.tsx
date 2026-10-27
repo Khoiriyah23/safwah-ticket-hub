@@ -61,6 +61,31 @@ function TicketDetailPage() {
     }
   }
 
+  async function handleSavePdf() {
+    const card = document.getElementById("ticket-card");
+    if (!card) return;
+    try {
+      const { default: html2canvas } = await import("html2canvas-pro");
+      const { jsPDF } = await import("jspdf");
+      const canvas = await html2canvas(card, { useCORS: true, scale: 2 });
+
+      const pdf = new jsPDF({ unit: "mm", format: "a4", orientation: "portrait" });
+      const imgW = 100;
+      const imgH = (canvas.height / canvas.width) * imgW;
+      const x = (210 - imgW) / 2;
+      const px = canvas.getContext("2d")?.getImageData(2, 2, 1, 1).data;
+      if (px) {
+        pdf.setFillColor(px[0], px[1], px[2]);
+        pdf.rect(0, 0, 210, 297, "F");
+      }
+      pdf.addImage(canvas.toDataURL("image/png"), "PNG", x, 20, imgW, imgH);
+      pdf.save(`safwah-ticket-${ticketCode}.pdf`);
+    } catch (err) {
+      console.error(err);
+      toast.error(`Could not create PDF: ${err instanceof Error ? err.message : String(err)}`);
+    }
+  }
+
   async function handleSave() {
   const card = document.getElementById("ticket-card");
   if (!card) return;
@@ -139,6 +164,10 @@ const { default: html2canvas } = await import("html2canvas-pro");    const canva
                 Share
               </Button>
             </div>
+
+            <Button variant="outline" className="mt-3 w-full" onClick={handleSavePdf}>
+              Download PDF
+            </Button>
 
             <p className="mt-6 text-center text-xs text-muted-ink">
               Present this QR code at the event entrance for scanning.
