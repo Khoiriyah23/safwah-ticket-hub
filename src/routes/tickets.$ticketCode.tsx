@@ -4,8 +4,8 @@ import { ArrowLeft } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { toast } from "sonner";
 import { RequireAuth } from "@/components/RequireAuth";
-import { apiFetch, formatEventDate, type ApiTicket, type TicketDetailResponse } from "@/lib/api";
-import { cn } from "@/lib/utils";
+import { apiFetch, type ApiTicket, type TicketDetailResponse } from "@/lib/api";
+import { BrandedTicket } from "@/components/BrandedTicket";
 
 export const Route = createFileRoute("/tickets/$ticketCode")({
   head: () => ({ meta: [{ title: "Ticket · Safwah" }] }),
@@ -58,6 +58,31 @@ function TicketDetailPage() {
       toast.success("Copied!");
     } catch {
       toast.error("Could not copy link");
+    }
+  }
+
+  async function handleSavePdf() {
+    const card = document.getElementById("ticket-card");
+    if (!card) return;
+    try {
+      const { default: html2canvas } = await import("html2canvas-pro");
+      const { jsPDF } = await import("jspdf");
+      const canvas = await html2canvas(card, { useCORS: true, scale: 2 });
+
+      const pdf = new jsPDF({ unit: "mm", format: "a4", orientation: "portrait" });
+      const imgW = 100;
+      const imgH = (canvas.height / canvas.width) * imgW;
+      const x = (210 - imgW) / 2;
+      const px = canvas.getContext("2d")?.getImageData(2, 2, 1, 1).data;
+      if (px) {
+        pdf.setFillColor(px[0], px[1], px[2]);
+        pdf.rect(0, 0, 210, 297, "F");
+      }
+      pdf.addImage(canvas.toDataURL("image/png"), "PNG", x, 20, imgW, imgH);
+      pdf.save(`safwah-ticket-${ticketCode}.pdf`);
+    } catch (err) {
+      console.error(err);
+      toast.error(`Could not create PDF: ${err instanceof Error ? err.message : String(err)}`);
     }
   }
 
@@ -129,7 +154,7 @@ const { default: html2canvas } = await import("html2canvas-pro");    const canva
 
         {!loading && !error && ticket && (
           <>
-            <TicketStub ref={cardRef} ticket={ticket} />
+            <BrandedTicket ref={cardRef} ticket={ticket} />
 
             <div className="mt-4 grid grid-cols-2 gap-3">
               <Button variant="outline" onClick={handleSave}>
@@ -140,132 +165,16 @@ const { default: html2canvas } = await import("html2canvas-pro");    const canva
               </Button>
             </div>
 
+            <Button variant="outline" className="mt-3 w-full" onClick={handleSavePdf}>
+              Download PDF
+            </Button>
+
             <p className="mt-6 text-center text-xs text-muted-ink">
               Present this QR code at the event entrance for scanning.
             </p>
           </>
         )}
       </div>
-    </div>
-  );
-}
-
-function TicketStub({
-  ticket,
-  ref,
-}: {
-  ticket: ApiTicket;
-  ref: React.RefObject<HTMLDivElement | null>;
-}) {
-  const { eventSnapshot: ev, tierSnapshot: tier, buyerSnapshot: buyer } = ticket;
-  const isCheckedIn = !!ticket.isCheckedIn;
-  const statusLabel = isCheckedIn
-    ? "Used"
-    : ticket.status === "active"
-      ? "Active"
-      : ticket.status;
-
-  return (
-    <div
-      ref={ref}
-      id="ticket-card"
-      className="overflow-hidden rounded-2xl border border-border-warm bg-surface shadow-sm"
-    >
-      {/* Top — event info */}
-      <div className="relative aspect-[16/9] w-full overflow-hidden bg-muted">
-        {ev.coverImage ? (
-          <img src={ev.coverImage} alt={ev.title} className="h-full w-full object-cover" />
-        ) : (
-          <div className="flex h-full w-full items-center justify-center bg-gradient-to-br from-ink/10 to-ink/5 font-display text-2xl text-ink/30">
-            Event Image
-          </div>
-        )}
-      </div>
-
-      <div className="flex flex-col gap-2 px-5 pt-4 pb-5">
-        <h1 className="font-display text-2xl font-semibold leading-tight text-ink">
-          {ev.title}
-        </h1>
-        <p className="font-mono text-[11px] uppercase tracking-wider text-muted-ink">
-          {formatEventDate(ev.startDate)}
-        </p>
-        <p className="text-sm text-muted-ink">
-          {[ev.venueName, ev.city].filter(Boolean).join(", ")}
-        </p>
-        <div className="mt-1">
-          <span className="inline-block rounded-full bg-ink px-3 py-1 text-xs font-medium text-paper">
-            {tier?.name}
-          </span>
-        </div>
-      </div>
-
-      {/* Perforation */}
-      <div className="relative h-4">
-        <span
-          aria-hidden
-          className="absolute -left-2 top-1/2 h-4 w-4 -translate-y-1/2 rounded-full bg-paper"
-        />
-        <span
-          aria-hidden
-          className="absolute -right-2 top-1/2 h-4 w-4 -translate-y-1/2 rounded-full bg-paper"
-        />
-        <div
-          aria-hidden
-          className="absolute left-4 right-4 top-1/2 border-t border-dashed border-border-warm"
-        />
-      </div>
-
-      {/* Bottom — QR + details */}
-      <div className="flex flex-col items-center gap-3 px-5 pt-4 pb-6">
-        {ticket.qrCodeUrl ? (
-          <img
-            src={ticket.qrCodeUrl}
-            alt="Ticket QR code"
-            width={220}
-            height={220}
-            className="h-[220px] w-[220px] rounded-lg bg-white object-contain p-2"
-          />
-        ) : (
-          <div className="flex h-[220px] w-[220px] items-center justify-center rounded-lg bg-muted font-mono text-xs text-muted-ink">
-            QR unavailable
-          </div>
-        )}
-        <p className="break-all text-center font-mono text-[11px] uppercase text-muted-ink">
-          {ticket.ticketCode}
-        </p>
-
-        <div className="mt-3 grid w-full grid-cols-2 gap-4">
-          <InfoCell label="Ticket Type" value={tier?.name ?? "—"} />
-          <InfoCell
-            label="Status"
-            value={statusLabel}
-            valueClass={isCheckedIn ? "text-sage" : "text-muted-ink"}
-          />
-          <InfoCell label="Attendee" value={buyer?.fullName ?? "—"} />
-          <InfoCell
-            label="Check-in"
-            value={isCheckedIn ? "Scanned ✓" : "Not yet"}
-            valueClass={isCheckedIn ? "text-sage" : "text-muted-ink"}
-          />
-        </div>
-      </div>
-    </div>
-  );
-}
-
-function InfoCell({
-  label,
-  value,
-  valueClass,
-}: {
-  label: string;
-  value: string;
-  valueClass?: string;
-}) {
-  return (
-    <div>
-      <p className="text-xs text-muted-ink">{label}</p>
-      <p className={cn("mt-0.5 text-sm font-semibold text-ink", valueClass)}>{value}</p>
     </div>
   );
 }
