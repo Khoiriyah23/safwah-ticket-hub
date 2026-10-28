@@ -2,6 +2,7 @@ import { GuestPasswordBanner } from "@/components/GuestPasswordBanner";
 import { useState } from "react";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { Outlet, Link, createRootRouteWithContext, useRouterState } from "@tanstack/react-router";
+import { VisitorTracker } from "@/components/VisitorTracker";
 import { toast } from "sonner";
 import { Header } from "../components/Header";
 import { Footer } from "../components/Footer";
@@ -84,6 +85,7 @@ function RootComponent() {
       <AuthProvider>
         <div className={`flex min-h-screen flex-col ${isAuthPage ? "bg-white" : "bg-paper"}`}>
           <Header />
+          <VisitorTracker />
           <UpdateBanner />
           <VerificationBanner />
 <GuestPasswordBanner />
