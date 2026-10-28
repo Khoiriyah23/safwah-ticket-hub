@@ -5,6 +5,7 @@ import { apiFetch, naira } from "@/lib/api";
 import { cn } from "@/lib/utils";
 import { SparklineChart } from "@/components/SparklineChart";
 import { RevenueOverTimeChart, TicketMixChart } from "@/components/AdminCharts";
+import { AdminSalesSection } from "@/components/AdminSalesSection";
 
 export const Route = createFileRoute("/admin/")({
   head: () => ({ meta: [{ title: "Admin Dashboard · Safwah" }] }),
@@ -151,6 +152,8 @@ function AdminDashboard() {
           </div>
         </div>
       )}
+
+      <AdminSalesSection />
 
       <div className="grid gap-4 sm:grid-cols-3">
         <div className="rounded-2xl border border-[--hairline] bg-surface px-5 pt-5 pb-[18px] shadow-sm">
