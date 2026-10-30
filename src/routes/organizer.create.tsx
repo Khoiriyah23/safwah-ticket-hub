@@ -21,8 +21,8 @@ import {
 } from "@/components/ui/select";
 import { apiFetch } from "@/lib/api";
 import { cn } from "@/lib/utils";
+import { EventLinkField } from "@/components/EventLinkField";
 import { SponsorsEditor, cleanSponsorDrafts, type SponsorDraft } from "@/components/SponsorsEditor";
-
 export const Route = createFileRoute("/organizer/create")({
   head: () => ({ meta: [{ title: "Create Event · Safwah" }] }),
   component: CreateEventPage,
@@ -137,6 +137,7 @@ function CreateEventPage() {
   // Step 1
   const [eventType, setEventType] = useState<EventType>("paid");
   const [title, setTitle] = useState("");
+  const [slug, setSlug] = useState("");
   const [description, setDescription] = useState("");
   const [category, setCategory] = useState<string>("conference");
   const [startDate, setStartDate] = useState("");
@@ -427,6 +428,7 @@ function CreateEventPage() {
         description,
         category,
         eventType,
+        slug: slug.length >= 3 ? slug : undefined,
         startDate: new Date(startDate).toISOString(),
         endDate: new Date(endDate).toISOString(),
         isOnline,
@@ -604,6 +606,13 @@ function CreateEventPage() {
                 value={description}
                 onChange={(e) => setDescription(e.target.value)}
               />
+            </Field>
+
+            <Field
+              label="Event link"
+              hint="This is the link you share. It follows the title; edit it if you want. It locks after publishing."
+            >
+              <EventLinkField title={title} value={slug} onChange={setSlug} />
             </Field>
 
             <Field label="Category">
