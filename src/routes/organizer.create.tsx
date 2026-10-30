@@ -84,6 +84,7 @@ type EventDraft = {
   onlineLink: string;
   venueName: string;
   address: string;
+  directions?: string;
   lat?: number;
   lng?: number;
   city: string;
@@ -166,6 +167,7 @@ function CreateEventPage() {
   const [onlineLink, setOnlineLink] = useState("");
   const [venueName, setVenueName] = useState("");
   const [address, setAddress] = useState("");
+  const [directions, setDirections] = useState("");
   const [lat, setLat] = useState<number | undefined>(undefined);
   const [lng, setLng] = useState<number | undefined>(undefined);
   const [city, setCity] = useState("");
@@ -282,6 +284,7 @@ function CreateEventPage() {
         setOnlineLink(draft.onlineLink);
         setVenueName(draft.venueName);
         setAddress(draft.address);
+        setDirections(draft.directions ?? "");
         setLat(draft.lat);
         setLng(draft.lng);
         setCity(draft.city);
@@ -322,6 +325,7 @@ function CreateEventPage() {
         onlineLink,
         venueName,
         address,
+        directions,
         lat,
         lng,
         city,
@@ -345,7 +349,7 @@ function CreateEventPage() {
     return () => clearTimeout(timeout);
   }, [
     eventType, title, description, category, startDate, endDate, coverImage,
-    isOnline, onlineLink, venueName, address, lat, lng, city, state, country,
+    isOnline, onlineLink, venueName, address, directions, lat, lng, city, state, country,
     countryIso, stateIso, tiers, multiDayCheckIn, applicationRequired, bulkTicketing, questions, step,
   ]);
 
@@ -464,6 +468,7 @@ function CreateEventPage() {
       } else {
         body.venue = {
           name: venueName,
+          directions: directions.trim() || undefined,
           address,
           city,
           state,
@@ -829,6 +834,17 @@ function CreateEventPage() {
                     countryIso={countryIso}
                     proximityLat={cityCenter?.lat}
                     proximityLng={cityCenter?.lng}
+                  />
+                </Field>
+                <Field
+                  label="Full address or directions (optional)"
+                  hint="Landmarks, block or gate. Helps guests find you when the map pin is not exact."
+                >
+                  <Input
+                    value={directions}
+                    maxLength={300}
+                    placeholder="e.g. Block C, behind the main library, 2nd gate"
+                    onChange={(e) => setDirections(e.target.value)}
                   />
                 </Field>
                 <Field label="Pinpoint on Map" hint="Drag or tap the pin to set the exact spot">

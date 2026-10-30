@@ -390,14 +390,16 @@ const [applyError, setApplyError] = useState<string | null>(null);
   const cityLine = [event.venue?.city, event.venue?.state]
     .filter(Boolean)
     .join(", ");
-  const addressLine = [
-    event.venue?.address,
-    event.venue?.city,
-    event.venue?.state,
-    event.venue?.country,
-  ]
-    .filter(Boolean)
-    .join(", ");
+  const addressLine = Array.from(
+    new Map(
+      [event.venue?.address, event.venue?.city, event.venue?.state, event.venue?.country]
+        .filter(Boolean)
+        .flatMap((part) => String(part).split(","))
+        .map((part) => part.trim())
+        .filter(Boolean)
+        .map((part) => [part.toLowerCase(), part] as const),
+    ).values(),
+  ).join(", ");
   const descriptionParas = (event.description ?? "")
     .split(/\n+/)
     .map((p) => p.trim())
@@ -641,7 +643,12 @@ const [applyError, setApplyError] = useState<string | null>(null);
             <section>
               <h2 className="mb-3 font-sans text-lg font-semibold text-ink">Location</h2>
               <p className="font-sans font-semibold text-ink">{venueName}</p>
-              <p className="mb-4 text-muted-ink">{addressLine}</p>
+              <p className={event.venue?.directions ? "text-muted-ink" : "mb-4 text-muted-ink"}>{addressLine}</p>
+              {event.venue?.directions && (
+                <p className="mb-4 mt-1 text-sm text-ink">
+                  <span className="font-semibold">Directions:</span> {event.venue.directions}
+                </p>
+              )}
               {MAPBOX_TOKEN && event.venue?.lat && event.venue?.lng ? (
                 <a
                                   
