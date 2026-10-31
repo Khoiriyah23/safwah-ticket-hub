@@ -8,6 +8,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { Switch } from "@/components/ui/switch";
+import { ScheduleField } from "@/components/ScheduleField";
 import { DateTimeField } from "@/components/DateTimeField";
 import { ImageUpload } from "@/components/ImageUpload";
 import { AddressAutocomplete } from "@/components/AddressAutocomplete";
@@ -630,14 +631,14 @@ function CreateEventPage() {
               </Select>
             </Field>
 
-            <div className="grid gap-4 sm:grid-cols-2">
-                            <Field label="Start Date & Time">
-                <DateTimeField value={startDate} onChange={setStartDate} />
-              </Field>
-              <Field label="End Date & Time">
-                <DateTimeField value={endDate} onChange={setEndDate} />
-              </Field>
-            </div>
+            <Field label="When">
+              <ScheduleField
+                startDate={startDate}
+                endDate={endDate}
+                onStartChange={setStartDate}
+                onEndChange={setEndDate}
+              />
+            </Field>
 
             <div className="flex items-center justify-between rounded-lg border border-border-warm p-3">
               <div>
