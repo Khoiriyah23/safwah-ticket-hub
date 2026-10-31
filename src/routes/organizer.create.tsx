@@ -8,7 +8,8 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { Switch } from "@/components/ui/switch";
-import { DateTimeField } from "@/components/DateTimeField";
+import { ScheduleField } from "@/components/ScheduleField";
+import { SalesWindowField } from "@/components/SalesWindowField";
 import { ImageUpload } from "@/components/ImageUpload";
 import { AddressAutocomplete } from "@/components/AddressAutocomplete";
 import { LocationPicker } from "@/components/LocationPicker";
@@ -21,8 +22,8 @@ import {
 } from "@/components/ui/select";
 import { apiFetch } from "@/lib/api";
 import { cn } from "@/lib/utils";
+import { EventLinkField } from "@/components/EventLinkField";
 import { SponsorsEditor, cleanSponsorDrafts, type SponsorDraft } from "@/components/SponsorsEditor";
-
 export const Route = createFileRoute("/organizer/create")({
   head: () => ({ meta: [{ title: "Create Event · Safwah" }] }),
   component: CreateEventPage,
@@ -84,6 +85,7 @@ type EventDraft = {
   onlineLink: string;
   venueName: string;
   address: string;
+  directions?: string;
   lat?: number;
   lng?: number;
   city: string;
@@ -136,6 +138,7 @@ function CreateEventPage() {
   // Step 1
   const [eventType, setEventType] = useState<EventType>("paid");
   const [title, setTitle] = useState("");
+  const [slug, setSlug] = useState("");
   const [description, setDescription] = useState("");
   const [category, setCategory] = useState<string>("conference");
   const [startDate, setStartDate] = useState("");
@@ -166,6 +169,7 @@ function CreateEventPage() {
   const [onlineLink, setOnlineLink] = useState("");
   const [venueName, setVenueName] = useState("");
   const [address, setAddress] = useState("");
+  const [directions, setDirections] = useState("");
   const [lat, setLat] = useState<number | undefined>(undefined);
   const [lng, setLng] = useState<number | undefined>(undefined);
   const [city, setCity] = useState("");
@@ -282,6 +286,7 @@ function CreateEventPage() {
         setOnlineLink(draft.onlineLink);
         setVenueName(draft.venueName);
         setAddress(draft.address);
+        setDirections(draft.directions ?? "");
         setLat(draft.lat);
         setLng(draft.lng);
         setCity(draft.city);
@@ -322,6 +327,7 @@ function CreateEventPage() {
         onlineLink,
         venueName,
         address,
+        directions,
         lat,
         lng,
         city,
@@ -345,7 +351,7 @@ function CreateEventPage() {
     return () => clearTimeout(timeout);
   }, [
     eventType, title, description, category, startDate, endDate, coverImage,
-    isOnline, onlineLink, venueName, address, lat, lng, city, state, country,
+    isOnline, onlineLink, venueName, address, directions, lat, lng, city, state, country,
     countryIso, stateIso, tiers, multiDayCheckIn, applicationRequired, bulkTicketing, questions, step,
   ]);
 
@@ -423,6 +429,7 @@ function CreateEventPage() {
         description,
         category,
         eventType,
+        slug: slug.length >= 3 ? slug : undefined,
         startDate: new Date(startDate).toISOString(),
         endDate: new Date(endDate).toISOString(),
         isOnline,
@@ -464,6 +471,7 @@ function CreateEventPage() {
       } else {
         body.venue = {
           name: venueName,
+          directions: directions.trim() || undefined,
           address,
           city,
           state,
@@ -601,6 +609,13 @@ function CreateEventPage() {
               />
             </Field>
 
+            <Field
+              label="Event link"
+              hint="This is the link you share. It follows the title; edit it if you want. It locks after publishing."
+            >
+              <EventLinkField title={title} value={slug} onChange={setSlug} />
+            </Field>
+
             <Field label="Category">
               <Select value={category} onValueChange={setCategory}>
                 <SelectTrigger>
@@ -616,14 +631,14 @@ function CreateEventPage() {
               </Select>
             </Field>
 
-            <div className="grid gap-4 sm:grid-cols-2">
-                            <Field label="Start Date & Time">
-                <DateTimeField value={startDate} onChange={setStartDate} />
-              </Field>
-              <Field label="End Date & Time">
-                <DateTimeField value={endDate} onChange={setEndDate} />
-              </Field>
-            </div>
+            <Field label="When">
+              <ScheduleField
+                startDate={startDate}
+                endDate={endDate}
+                onStartChange={setStartDate}
+                onEndChange={setEndDate}
+              />
+            </Field>
 
             <div className="flex items-center justify-between rounded-lg border border-border-warm p-3">
               <div>
@@ -831,6 +846,17 @@ function CreateEventPage() {
                     proximityLng={cityCenter?.lng}
                   />
                 </Field>
+                <Field
+                  label="Full address or directions (optional)"
+                  hint="Landmarks, block or gate. Helps guests find you when the map pin is not exact."
+                >
+                  <Input
+                    value={directions}
+                    maxLength={300}
+                    placeholder="e.g. Block C, behind the main library, 2nd gate"
+                    onChange={(e) => setDirections(e.target.value)}
+                  />
+                </Field>
                 <Field label="Pinpoint on Map" hint="Drag or tap the pin to set the exact spot">
                   <LocationPicker
                     lat={lat ?? cityCenter?.lat ?? DEFAULT_LAT}
@@ -978,20 +1004,15 @@ function CreateEventPage() {
                           })}
                         </div>
                       </Field>
-                      <div className="grid gap-3 sm:grid-cols-2">
-                        <Field label="Sales Start (optional)">
-                          <DateTimeField
-                            value={tier.salesStartDate}
-                            onChange={(v) => updateTier(i, { salesStartDate: v })}
-                          />
-                        </Field>
-                        <Field label="Sales End (optional)">
-                          <DateTimeField
-                            value={tier.salesEndDate}
-                            onChange={(v) => updateTier(i, { salesEndDate: v })}
-                          />
-                        </Field>
-                      </div>
+                      <Field label="Sales dates (optional)">
+                        <SalesWindowField
+                          salesStart={tier.salesStartDate}
+                          salesEnd={tier.salesEndDate}
+                          eventStart={startDate}
+                          onStartChange={(v) => updateTier(i, { salesStartDate: v })}
+                          onEndChange={(v) => updateTier(i, { salesEndDate: v })}
+                        />
+                      </Field>
                     </div>
                   ))}
                 </div>

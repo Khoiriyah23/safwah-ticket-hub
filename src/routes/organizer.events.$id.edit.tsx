@@ -7,7 +7,8 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { Switch } from "@/components/ui/switch";
-import { DateTimeField } from "@/components/DateTimeField";
+import { ScheduleField } from "@/components/ScheduleField";
+import { SalesWindowField } from "@/components/SalesWindowField";
 import {
   Select,
   SelectContent,
@@ -242,6 +243,7 @@ function EditEventPage() {
   const [onlineLink, setOnlineLink] = useState("");
   const [venueName, setVenueName] = useState("");
   const [address, setAddress] = useState("");
+  const [directions, setDirections] = useState("");
   const [lat, setLat] = useState<number | undefined>(undefined);
   const [lng, setLng] = useState<number | undefined>(undefined);
   const [city, setCity] = useState("");
@@ -332,6 +334,7 @@ function EditEventPage() {
         setOnlineLink(ev.onlineLink ?? "");
         setVenueName(ev.venue?.name ?? "");
         setAddress(ev.venue?.address ?? "");
+        setDirections(ev.venue?.directions ?? "");
         setLat(ev.venue?.lat);
         setLng(ev.venue?.lng);
         setCity(ev.venue?.city ?? "");
@@ -447,7 +450,7 @@ function EditEventPage() {
       if (isOnline) {
         body.onlineLink = onlineLink;
       } else {
-        body.venue = { name: venueName, address, city, state, country, lat, lng };
+        body.venue = { name: venueName, address, directions: directions.trim(), city, state, country, lat, lng };
       }
 
       await apiFetch(`/api/events/${id}`, {
@@ -596,19 +599,16 @@ function EditEventPage() {
                   }))
                 }
               />
-              <div className="mt-3 grid gap-4 sm:grid-cols-2">
-                <Field label="Sales Start">
-                  <DateTimeField
-                    value={tierDates[tier._id]?.start ?? ""}
-                    onChange={(v) =>
+              <div className="mt-3">
+                <Field label="Sales dates (optional)">
+                  <SalesWindowField
+                    salesStart={tierDates[tier._id]?.start ?? ""}
+                    salesEnd={tierDates[tier._id]?.end ?? ""}
+                    eventStart={startDate}
+                    onStartChange={(v) =>
                       setTierDates((prev) => ({ ...prev, [tier._id]: { ...prev[tier._id], start: v } }))
                     }
-                  />
-                </Field>
-                <Field label="Sales End">
-                  <DateTimeField
-                    value={tierDates[tier._id]?.end ?? ""}
-                    onChange={(v) =>
+                    onEndChange={(v) =>
                       setTierDates((prev) => ({ ...prev, [tier._id]: { ...prev[tier._id], end: v } }))
                     }
                   />
@@ -725,20 +725,15 @@ function EditEventPage() {
                 sold={0}
                 onChange={(patch) => setNewTier((prev) => ({ ...prev, ...patch }))}
               />
-              <div className="grid gap-4 sm:grid-cols-2">
-                <Field label="Sales Start">
-                  <DateTimeField
-                    value={newTier.start}
-                    onChange={(v) => setNewTier((prev) => ({ ...prev, start: v }))}
-                  />
-                </Field>
-                <Field label="Sales End">
-                  <DateTimeField
-                    value={newTier.end}
-                    onChange={(v) => setNewTier((prev) => ({ ...prev, end: v }))}
-                  />
-                </Field>
-              </div>
+              <Field label="Sales dates (optional)">
+                <SalesWindowField
+                  salesStart={newTier.start}
+                  salesEnd={newTier.end}
+                  eventStart={startDate}
+                  onStartChange={(v) => setNewTier((prev) => ({ ...prev, start: v }))}
+                  onEndChange={(v) => setNewTier((prev) => ({ ...prev, end: v }))}
+                />
+              </Field>
               <div className="flex justify-end gap-3">
                 <Button
                   variant="ghost"
@@ -792,14 +787,14 @@ function EditEventPage() {
             </Select>
           </Field>
 
-          <div className="grid gap-4 sm:grid-cols-2">
-            <Field label="Start Date & Time">
-              <DateTimeField value={startDate} onChange={setStartDate} />
-            </Field>
-            <Field label="End Date & Time">
-              <DateTimeField value={endDate} onChange={setEndDate} />
-            </Field>
-          </div>
+          <Field label="When">
+            <ScheduleField
+              startDate={startDate}
+              endDate={endDate}
+              onStartChange={setStartDate}
+              onEndChange={setEndDate}
+            />
+          </Field>
 
           <div className="flex items-center justify-between rounded-lg border border-border-warm p-3">
             <div>
@@ -841,6 +836,17 @@ function EditEventPage() {
                   countryIso={countryIso}
                   proximityLat={cityCenter?.lat}
                   proximityLng={cityCenter?.lng}
+                />
+              </Field>
+              <Field
+                label="Full address or directions (optional)"
+                hint="Landmarks, block or gate. Helps guests find you when the map pin is not exact."
+              >
+                <Input
+                  value={directions}
+                  maxLength={300}
+                  placeholder="e.g. Block C, behind the main library, 2nd gate"
+                  onChange={(e) => setDirections(e.target.value)}
                 />
               </Field>
               <Field label="Pinpoint on Map" hint="Drag or tap the pin to set the exact spot">
