@@ -75,7 +75,7 @@ export async function apiDownload(path: string, fallbackFilename: string): Promi
 export type EventVenue = {
   name?: string;
   address?: string;
-  city?: string;
+  directions?: string;  city?: string;
   state?: string;
   country?: string;
   lat?: number;
