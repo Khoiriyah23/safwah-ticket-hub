@@ -9,7 +9,7 @@ import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { Switch } from "@/components/ui/switch";
 import { ScheduleField } from "@/components/ScheduleField";
-import { DateTimeField } from "@/components/DateTimeField";
+import { SalesWindowField } from "@/components/SalesWindowField";
 import { ImageUpload } from "@/components/ImageUpload";
 import { AddressAutocomplete } from "@/components/AddressAutocomplete";
 import { LocationPicker } from "@/components/LocationPicker";
@@ -1004,20 +1004,15 @@ function CreateEventPage() {
                           })}
                         </div>
                       </Field>
-                      <div className="grid gap-3 sm:grid-cols-2">
-                        <Field label="Sales Start (optional)">
-                          <DateTimeField
-                            value={tier.salesStartDate}
-                            onChange={(v) => updateTier(i, { salesStartDate: v })}
-                          />
-                        </Field>
-                        <Field label="Sales End (optional)">
-                          <DateTimeField
-                            value={tier.salesEndDate}
-                            onChange={(v) => updateTier(i, { salesEndDate: v })}
-                          />
-                        </Field>
-                      </div>
+                      <Field label="Sales dates (optional)">
+                        <SalesWindowField
+                          salesStart={tier.salesStartDate}
+                          salesEnd={tier.salesEndDate}
+                          eventStart={startDate}
+                          onStartChange={(v) => updateTier(i, { salesStartDate: v })}
+                          onEndChange={(v) => updateTier(i, { salesEndDate: v })}
+                        />
+                      </Field>
                     </div>
                   ))}
                 </div>

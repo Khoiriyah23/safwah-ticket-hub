@@ -26,7 +26,7 @@ interface ScheduleFieldProps {
   onEndChange: (value: string) => void;
 }
 
-function DatePick({
+export function DatePick({
   value,
   onPick,
   minKey,
@@ -70,7 +70,7 @@ function DatePick({
   );
 }
 
-function TimeSelect({
+export function TimeSelect({
   value,
   onChange,
   disabled,
