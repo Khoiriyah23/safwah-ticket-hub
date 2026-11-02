@@ -9,6 +9,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { Switch } from "@/components/ui/switch";
 import { ScheduleField } from "@/components/ScheduleField";
 import { SalesWindowField } from "@/components/SalesWindowField";
+import { EventExtrasCard } from "@/components/EventExtrasCard";
 import {
   Select,
   SelectContent,
@@ -946,6 +947,7 @@ function EditEventPage() {
               )}
             </Button>
           </div>
+          <EventExtrasCard eventId={id} />
         </div>
       )}
     </div>
