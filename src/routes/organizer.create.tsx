@@ -10,6 +10,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { Switch } from "@/components/ui/switch";
 import { ScheduleField } from "@/components/ScheduleField";
 import { SalesWindowField } from "@/components/SalesWindowField";
+import { CheckoutExtrasEditor, checkoutExtrasError, type CheckoutFieldDraft } from "@/components/CheckoutExtrasEditor";
 import { ImageUpload } from "@/components/ImageUpload";
 import { AddressAutocomplete } from "@/components/AddressAutocomplete";
 import { LocationPicker } from "@/components/LocationPicker";
@@ -98,6 +99,8 @@ type EventDraft = {
   applicationRequired: boolean;
   bulkTicketing: boolean;
   questions: ApplicationQuestionDraft[];
+  checkoutFields?: CheckoutFieldDraft[];
+  postPurchaseUrl?: string;
   step: 1 | 2 | 3;
 };
 function CreateEventPage() {
@@ -230,6 +233,8 @@ function CreateEventPage() {
   const [applicationRequired, setApplicationRequired] = useState(false);
   const [bulkTicketing, setBulkTicketing] = useState(false);
   const [questions, setQuestions] = useState<ApplicationQuestionDraft[]>([]);
+  const [checkoutFields, setCheckoutFields] = useState<CheckoutFieldDraft[]>([]);
+  const [postPurchaseUrl, setPostPurchaseUrl] = useState("");
 
   function addQuestion() {
     setQuestions((prev) => [
@@ -299,6 +304,8 @@ function CreateEventPage() {
         setApplicationRequired(draft.applicationRequired);
         setBulkTicketing(draft.bulkTicketing ?? false);
         setQuestions(draft.questions);
+        setCheckoutFields(draft.checkoutFields ?? []);
+        setPostPurchaseUrl(draft.postPurchaseUrl ?? "");
         setStep(draft.step);
       } else {
         localStorage.removeItem(DRAFT_KEY);
@@ -340,6 +347,8 @@ function CreateEventPage() {
         applicationRequired,
         bulkTicketing,
         questions,
+        checkoutFields,
+        postPurchaseUrl,
         step,
       };
       // Don't bother persisting a totally untouched form
@@ -352,7 +361,7 @@ function CreateEventPage() {
   }, [
     eventType, title, description, category, startDate, endDate, coverImage,
     isOnline, onlineLink, venueName, address, directions, lat, lng, city, state, country,
-    countryIso, stateIso, tiers, multiDayCheckIn, applicationRequired, bulkTicketing, questions, step,
+    countryIso, stateIso, tiers, multiDayCheckIn, applicationRequired, bulkTicketing, questions, checkoutFields, postPurchaseUrl, step,
   ]);
 
   const step1Valid =
@@ -480,6 +489,23 @@ function CreateEventPage() {
           lng,
         };
       }
+
+      const extrasError = checkoutExtrasError(checkoutFields, postPurchaseUrl);
+      if (extrasError) {
+        setSubmitError(extrasError);
+        setSubmitting(false);
+        return;
+      }
+      if (checkoutFields.length > 0) {
+        body.checkoutFields = checkoutFields.map((f) => ({
+          id: f.id,
+          label: f.label.trim(),
+          type: f.type,
+          required: f.required,
+          options: f.type === "select" ? f.options.split(",").map((o) => o.trim()).filter(Boolean) : undefined,
+        }));
+      }
+      if (postPurchaseUrl.trim()) body.postPurchaseUrl = postPurchaseUrl.trim();
 
       const created = await apiFetch<{ event: { _id: string; bulkTicketing?: boolean } }>(
         "/api/events",
@@ -1063,10 +1089,17 @@ function CreateEventPage() {
               <p className="text-sm text-ember">{submitError}</p>
             )}
 
+            <Field label="Checkout extras (optional)">
+              <CheckoutExtrasEditor
+                fields={checkoutFields}
+                onFieldsChange={setCheckoutFields}
+                redirectUrl={postPurchaseUrl}
+                onRedirectChange={setPostPurchaseUrl}
+              />
+            </Field>
+
             <div className="flex justify-between">
-              <Button
-                variant="ghost"
-                onClick={() => setStep(2)}
+              <Button variant="ghost" onClick={() => setStep(2)}
                 disabled={submitting}
               >
                 ← Back
