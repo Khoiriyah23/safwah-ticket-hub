@@ -1,3 +1,5 @@
+import { RichTextEditor } from "@/components/RichTextEditor";
+import { stripHtml } from "@/lib/richText";
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { useState, useEffect, useRef } from "react";
 import { useConfirmDialog } from "@/hooks/use-confirm-dialog";
@@ -366,7 +368,7 @@ function CreateEventPage() {
 
   const step1Valid =
     title.trim().length > 0 &&
-    description.trim().length >= 20 &&
+    stripHtml(description).trim().length >= 20 &&
     !!category &&
     !!startDate &&
     !!endDate &&
@@ -377,7 +379,7 @@ function CreateEventPage() {
       toast.error("Please enter a title for your event.");
       return;
     }
-    if (description.trim().length < 20) {
+    if (stripHtml(description).trim().length < 20) {
       toast.error("Description must be at least 20 characters.");
       return;
     }
@@ -625,14 +627,9 @@ function CreateEventPage() {
 
             <Field
               label="Description"
-              hint={`${description.trim().length}/20 minimum`}
+              hint={`${stripHtml(description).trim().length}/20 minimum`}
             >
-              <Textarea
-                rows={4}
-                placeholder="Tell attendees what to expect…"
-                value={description}
-                onChange={(e) => setDescription(e.target.value)}
-              />
+              <RichTextEditor value={description} onChange={setDescription} placeholder="Tell attendees what to expect…" />
             </Field>
 
             <Field

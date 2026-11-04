@@ -1,3 +1,4 @@
+import { isHtml, RICH_CLASS } from "@/lib/richText";
 import { GuestAccessSheet } from "@/components/GuestAccessSheet";
 import { CheckoutAnswersDialog, type CheckoutAnswerInput } from "@/components/CheckoutAnswersDialog";
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
@@ -414,6 +415,7 @@ const [applyError, setApplyError] = useState<string | null>(null);
         .map((part) => [part.toLowerCase(), part] as const),
     ).values(),
   ).join(", ");
+  const descriptionIsHtml = isHtml(event.description ?? "");
   const descriptionParas = (event.description ?? "")
     .split(/\n+/)
     .map((p) => p.trim())
@@ -542,7 +544,11 @@ const [applyError, setApplyError] = useState<string | null>(null);
                 {descriptionParas.length === 0 ? (
                   <p className="italic text-muted-ink">No description provided.</p>
                 ) : (
-                  descriptionParas.map((p, i) => <p key={i}>{p}</p>)
+                  descriptionIsHtml ? (
+                    <div className={RICH_CLASS} dangerouslySetInnerHTML={{ __html: event.description ?? "" }} />
+                  ) : (
+                    descriptionParas.map((p, i) => <p key={i}>{p}</p>)
+                  )
                 )}
               </div>
             </section>
