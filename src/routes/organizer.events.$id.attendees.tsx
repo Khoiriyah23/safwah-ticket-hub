@@ -163,6 +163,10 @@ function AttendeesPage() {
   if (!attendees || attendees.length === 0) return;
   // Buyers type their own answers, so neutralise spreadsheet formulas (=, +, -, @).
   const escapeCsv = (value: string) => {
+    // Matric and phone numbers must stay text: Excel would show 2.3E+08 or drop leading zeros.
+    if (/^\d+$/.test(value) && (value.length >= 8 || value.startsWith("0"))) {
+      return `"=""${value}"""`;
+    }
     const safe = /^[=+\-@\t\r]/.test(value) ? `'${value}` : value;
     return `"${safe.replace(/"/g, '""')}"`;
   };
