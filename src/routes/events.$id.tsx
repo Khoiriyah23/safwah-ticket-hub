@@ -130,11 +130,13 @@ const [applyError, setApplyError] = useState<string | null>(null);
   // has applied (pending/rejected/approved) keeps their own status view, and
   // approved applicants can still buy/claim. On non-gated events, someone who
   // already claimed keeps seeing their ticket.
-  const showClosed =
-    !!event?.registrationClosed &&
-    (event?.applicationRequired
-      ? applicationStatus === "none" || applicationStatus === "loggedOut"
-      : !rsvpTicket && !rsvpAlready);
+  const hasEnded = !!event?.endDate && new Date(event.endDate) < new Date();
+  const showClosed = hasEnded
+    ? !rsvpTicket && !rsvpAlready
+    : !!event?.registrationClosed &&
+      (event?.applicationRequired
+        ? applicationStatus === "none" || applicationStatus === "loggedOut"
+        : !rsvpTicket && !rsvpAlready);
   useEffect(() => {
     let cancelled = false;
     setLoading(true);
@@ -702,6 +704,8 @@ const [applyError, setApplyError] = useState<string | null>(null);
             <div className="sticky top-24">
               {showClosed ? (
                 <ClosedPanel
+                ended={hasEnded}
+                paid={isPaid}
                   applicationGated={!!event.applicationRequired}
                   showLogin={applicationStatus === "loggedOut"}
                   redirectPath={redirectPath}
@@ -753,6 +757,8 @@ const [applyError, setApplyError] = useState<string | null>(null);
           <div className="lg:hidden">
             {showClosed ? (
               <ClosedPanel
+                ended={hasEnded}
+                paid={isPaid}
                 applicationGated={!!event.applicationRequired}
                 showLogin={applicationStatus === "loggedOut"}
                 redirectPath={redirectPath}
@@ -1106,28 +1112,40 @@ function InvitationPanel({
 
 function ClosedPanel({
   applicationGated,
+  paid,
+  ended,
   showLogin,
   redirectPath,
 }: {
   applicationGated: boolean;
+  paid: boolean;
+  ended: boolean;
   showLogin: boolean;
   redirectPath: string;
 }) {
+  const heading = ended
+    ? "Event Ended"
+    : applicationGated
+      ? "Applications Closed"
+      : paid
+        ? "Ticket Sales Paused"
+        : "RSVPs Closed";
+  const message = ended
+    ? "This event has ended and tickets are no longer available."
+    : applicationGated
+      ? "The organizer is no longer accepting new applications for this event."
+      : paid
+        ? "The organizer has paused ticket sales for this event."
+        : "The organizer is no longer accepting new RSVPs for this event.";
   return (
     <div className="rounded-2xl border border-border-warm bg-surface p-6 text-center">
-      <h3 className="font-display text-2xl text-ink">
-        {applicationGated ? "Applications Closed" : "Registration Closed"}
-      </h3>
-      <p className="mt-2 text-sm text-muted-ink">
-        {applicationGated
-          ? "The organizer is no longer accepting new applications for this event."
-          : "The organizer is no longer accepting new registrations for this event."}
-      </p>
-      {applicationGated && showLogin && (
+      <h3 className="font-display text-2xl text-ink">{heading}</h3>
+      <p className="mt-2 text-sm text-muted-ink">{message}</p>
+      {applicationGated && showLogin && !ended && (
         <p className="mt-4 text-sm text-muted-ink">
           Already applied and approved?{" "}
           <a
-            href={`/login?redirect=${encodeURIComponent(redirectPath)}`}
+            href={"/login?redirect=" + encodeURIComponent(redirectPath)}
             className="font-semibold text-brand-purple hover:underline"
           >
             Log in to continue

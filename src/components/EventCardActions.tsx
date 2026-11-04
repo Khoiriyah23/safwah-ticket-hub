@@ -93,6 +93,12 @@ export function EventCardActions({
   const isPaid = event.eventType === "paid";
   const isPublished = event.status === "published";
   const hasCapacity = (event.invitation?.totalCapacity ?? 0) > 0;
+  const hasEnded = !!event.endDate && new Date(event.endDate) < new Date();
+  const regLabels = event.applicationRequired
+    ? { close: "Close applications", open: "Reopen applications" }
+    : isPaid
+      ? { close: "Pause ticket sales", open: "Resume ticket sales" }
+      : { close: "Stop RSVPs", open: "Reopen RSVPs" };
 
   // Ordered by how often organizers need them. Event-specific ones come
   // before Sponsors, which is the first to move into the menu when space runs out.
@@ -156,7 +162,13 @@ export function EventCardActions({
 
   // One primary action per card, decided by the event's state.
   let primary: React.ReactNode;
-  if (isPublished) {
+  if (isPublished && hasEnded) {
+    primary = (
+      <div className="flex flex-1 items-center justify-center rounded-md border border-[var(--hairline)] px-3 py-1.5 text-sm font-medium text-muted-foreground">
+        Event ended
+      </div>
+    );
+  } else if (isPublished) {
     primary = (
       <Button
         variant="outline"
@@ -169,7 +181,7 @@ export function EventCardActions({
         )}
         onClick={() => onToggleRegistration(event._id, !event.registrationClosed)}
       >
-        {event.registrationClosed ? "Reopen Registration" : "Close Registration"}
+        {event.registrationClosed ? regLabels.open : regLabels.close}
       </Button>
     );
   } else if (isPaid || hasCapacity || canPublishFree) {

@@ -210,11 +210,15 @@ function MyEventsPage() {
     }
   }
  async function handleToggleRegistration(id: string, closed: boolean) {
+    const ev = events?.find((e) => e._id === id);
+    const what = ev?.applicationRequired ? "applications" : ev?.eventType === "paid" ? "ticket sales" : "RSVPs";
     if (closed) {
       const ok = await confirm({
-        title: "Stop new applications and sales?",
+        title: `Stop new ${what}?`,
         description:
-          "People who already applied or bought are safe, and approved applicants can still get their tickets. You can reopen this anytime.",       
+          ev?.applicationRequired
+            ? "People who already applied are safe, and approved applicants can still get their tickets. You can reopen this anytime."
+            : "People who already have tickets are safe. You can reopen this anytime.",       
            confirmLabel: "Yes, stop new ones",
         cancelLabel: "Keep it open",
       });
@@ -225,7 +229,7 @@ function MyEventsPage() {
         method: "PATCH",
         body: JSON.stringify({ closed }),
       });
-      toast.success(closed ? "Registration closed." : "Registration reopened.");
+      toast.success(closed ? `New ${what} stopped.` : `${what[0].toUpperCase()}${what.slice(1)} reopened.`);
       setEvents((prev) =>
         prev ? prev.map((e) => (e._id === id ? { ...e, registrationClosed: closed } : e)) : prev,
       );
