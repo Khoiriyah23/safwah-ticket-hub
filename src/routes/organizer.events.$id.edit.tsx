@@ -1,3 +1,5 @@
+import { RichTextEditor } from "@/components/RichTextEditor";
+import { stripHtml } from "@/lib/richText";
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 import { ArrowLeft, Loader2, Plus, X } from "lucide-react";
@@ -408,7 +410,7 @@ function EditEventPage() {
 
   const formValid =
     title.trim().length > 0 &&
-    description.trim().length >= 20 &&
+    stripHtml(description).trim().length >= 20 &&
     !!startDate &&
     !!endDate &&
     new Date(endDate) > new Date(startDate) &&
@@ -769,8 +771,8 @@ function EditEventPage() {
             <Input value={title} onChange={(e) => setTitle(e.target.value)} />
           </Field>
 
-          <Field label="Description" hint={`${description.trim().length}/20 minimum`}>
-            <Textarea rows={4} value={description} onChange={(e) => setDescription(e.target.value)} />
+          <Field label="Description" hint={`${stripHtml(description).trim().length}/20 minimum`}>
+            <RichTextEditor value={description} onChange={setDescription} placeholder="Tell attendees what to expect…" />
           </Field>
 
           <Field label="Category">
