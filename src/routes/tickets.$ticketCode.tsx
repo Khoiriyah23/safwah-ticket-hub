@@ -6,6 +6,7 @@ import { toast } from "sonner";
 import { RequireAuth } from "@/components/RequireAuth";
 import { apiFetch, type ApiTicket, type TicketDetailResponse } from "@/lib/api";
 import { BrandedTicket } from "@/components/BrandedTicket";
+import { JoinGroupButton } from "@/components/JoinGroupButton";
 
 export const Route = createFileRoute("/tickets/$ticketCode")({
   head: () => ({ meta: [{ title: "Ticket · Safwah" }] }),
@@ -168,6 +169,8 @@ const { default: html2canvas } = await import("html2canvas-pro");    const canva
             <Button variant="outline" className="mt-3 w-full" onClick={handleSavePdf}>
               Download PDF
             </Button>
+
+            <JoinGroupButton ticketCode={ticketCode} />
 
             <p className="mt-6 text-center text-xs text-muted-ink">
               Present this QR code at the event entrance for scanning.
