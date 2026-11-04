@@ -3,6 +3,7 @@ import { useEffect, useRef, useState } from "react";
 import { CheckCircle2, XCircle, Loader2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { apiFetch, formatEventDate } from "@/lib/api";
+import { JoinGroupButton } from "@/components/JoinGroupButton";
 import { useAuth } from "@/lib/auth";
 import { RequireAuth } from "@/components/RequireAuth";
 
@@ -311,6 +312,7 @@ function PaymentVerify() {
             {count === 1 ? "View Ticket" : "View Tickets"}
           </Button>
         </Link>
+        <JoinGroupButton ticketCode={first?.ticketCode ?? ""} />
         <Link to="/events">
           <Button variant="outline" className="h-12 px-6 text-base">
             Browse More Events

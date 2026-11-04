@@ -1,6 +1,7 @@
 import { GuestAccessSheet } from "@/components/GuestAccessSheet";
+import { CheckoutAnswersDialog, type CheckoutAnswerInput } from "@/components/CheckoutAnswersDialog";
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import {
   Calendar,
   MapPin,
@@ -108,6 +109,9 @@ function EventDetail() {
 
   // Email-only sheet for logged-out visitors who tap Buy / Claim
   const [guestSheet, setGuestSheet] = useState<"buy" | "claim" | "verify" | null>(null);
+  // Checkout extras: ask the organizer's questions before checkout or RSVP.
+  const [askAnswers, setAskAnswers] = useState<"buy" | "claim" | null>(null);
+  const answersRef = useRef<CheckoutAnswerInput[] | null>(null);
 
  // Application-gate state — only relevant when event.applicationRequired
   const [applicationStatus, setApplicationStatus] = useState<
@@ -217,6 +221,10 @@ const [applyError, setApplyError] = useState<string | null>(null);
       return;
     }
     if (!event) return;
+    if ((event.checkoutFields?.length ?? 0) > 0 && !answersRef.current) {
+      setAskAnswers("buy");
+      return;
+    }
     setCheckoutBusy(true);
     setCheckoutError(null);
     try {
@@ -227,7 +235,7 @@ const [applyError, setApplyError] = useState<string | null>(null);
       }));
       const orderResp = await apiFetch<CheckoutResp>("/api/orders/checkout", {
         method: "POST",
-        body: JSON.stringify({ eventId: event._id, items }),
+        body: JSON.stringify({ eventId: event._id, items, answers: answersRef.current ?? undefined }),
       });
       const order = orderResp.order;
       if (order.expiresAt) {
@@ -281,12 +289,16 @@ const [applyError, setApplyError] = useState<string | null>(null);
       return;
     }
     if (!event) return;
+    if ((event.checkoutFields?.length ?? 0) > 0 && !answersRef.current) {
+      setAskAnswers("claim");
+      return;
+    }
     setRsvpBusy(true);
     setRsvpError(null);
     try {
       const resp = await apiFetch<ClaimResp>(
         `/api/invitations/${event._id}/claim`,
-        { method: "POST" },
+        { method: "POST", body: JSON.stringify({ answers: answersRef.current ?? undefined }) },
       );
       setRsvpTicket(resp.ticket);
     } catch (err) {
@@ -411,6 +423,21 @@ const [applyError, setApplyError] = useState<string | null>(null);
 
   return (
     <div className="bg-paper">
+      <CheckoutAnswersDialog
+        open={askAnswers !== null}
+        fields={event.checkoutFields ?? []}
+        submitLabel={askAnswers === "claim" ? "Get my ticket" : "Continue to payment"}
+        onCancel={() => setAskAnswers(null)}
+        onSubmit={(answers) => {
+          answersRef.current = answers;
+          const kind = askAnswers;
+          setAskAnswers(null);
+          const run = kind === "claim" ? onClaimRsvp() : onCheckout();
+          void run.finally(() => {
+            answersRef.current = null;
+          });
+        }}
+      />
       <GuestAccessSheet
         key={guestSheet ?? "closed"}
         open={guestSheet !== null}

@@ -120,6 +120,7 @@ export type ApiEvent = {
   eventType: "paid" | "invitation";
   applicationRequired?: boolean;
   applicationForm?: { questions: ApplicationQuestion[] };
+  checkoutFields?: ApplicationQuestion[];
   venue?: EventVenue;
   invitation?: EventInvitation;
   organizer?: string | { _id: string; fullName?: string; name?: string };
@@ -371,6 +372,7 @@ export type Attendee = {
   tierSnapshot: { name: string; price: number };
   buyerSnapshot: { fullName?: string; email?: string };
   createdAt?: string;
+  checkoutAnswers?: { questionId: string; label: string; value: string }[];
 };
 
 export type AttendeesResponse = {
