@@ -38,6 +38,10 @@ function formatShortDate(iso?: string) {
     .toUpperCase();
 }
 
+const hasDetails = (a: Attendee): boolean => (a.checkoutAnswers?.length ?? 0) > 0;
+const detailsOf = (a: Attendee, sep: string): string =>
+  (a.checkoutAnswers ?? []).map((q) => `${q.label}: ${q.value}`).join(sep);
+
 function AttendeesPage() {
   const { id } = Route.useParams();
   const [attendees, setAttendees] = useState<Attendee[] | null>(null);
@@ -136,13 +140,14 @@ function AttendeesPage() {
 
     autoTable(doc, {
       startY: cursorY + 4,
-      head: [["#", "Name", "Email", "Ticket Code", "Checked In"]],
+      head: [["#", "Name", "Email", "Ticket Code", "Checked In", ...(list.some(hasDetails) ? ["Details"] : [])]],
       body: list.map((a, i) => [
         String(i + 1),
         a.buyerSnapshot?.fullName ?? "—",
         a.buyerSnapshot?.email ?? "—",
         a.ticketCode,
         a.isCheckedIn ? "Yes" : "No",
+        ...(list.some(hasDetails) ? [detailsOf(a, "; ")] : []),
       ]),
       styles: { fontSize: 9 },
       headStyles: { fillColor: [30, 30, 30] },
@@ -156,14 +161,25 @@ function AttendeesPage() {
 }
   function downloadAttendeeCsv() {
   if (!attendees || attendees.length === 0) return;
-  const escapeCsv = (value: string) => `"${value.replace(/"/g, '""')}"`;
-  const header = ["Name", "Email", "Tier", "Ticket Code", "Checked In"];
+  // Buyers type their own answers, so neutralise spreadsheet formulas (=, +, -, @).
+  const escapeCsv = (value: string) => {
+    const safe = /^[=+\-@\t\r]/.test(value) ? `'${value}` : value;
+    return `"${safe.replace(/"/g, '""')}"`;
+  };
+  const questions = new Map<string, string>();
+  for (const a of attendees) {
+    for (const q of a.checkoutAnswers ?? []) {
+      if (!questions.has(q.questionId)) questions.set(q.questionId, q.label);
+    }
+  }
+  const header = ["Name", "Email", "Tier", "Ticket Code", "Checked In", ...Array.from(questions.values())];
   const rows = attendees.map((a) => [
     a.buyerSnapshot?.fullName ?? "",
     a.buyerSnapshot?.email ?? "",
     a.tierSnapshot?.name ?? "",
     a.ticketCode ?? "",
     a.isCheckedIn ? "Yes" : "No",
+    ...Array.from(questions.keys()).map((id) => a.checkoutAnswers?.find((q) => q.questionId === id)?.value ?? ""),
   ]);
   const csv = [header, ...rows]
     .map((row) => row.map(escapeCsv).join(","))
@@ -292,6 +308,11 @@ function AttendeesPage() {
                           <p className="truncate text-xs text-muted-ink">
                             {a.buyerSnapshot?.email ?? ""}
                           </p>
+                          {hasDetails(a) && (
+                            <p className="mt-0.5 break-words text-xs text-ink/70">
+                              {detailsOf(a, " · ")}
+                            </p>
+                          )}
                         </div>
                       </div>
                     </td>
