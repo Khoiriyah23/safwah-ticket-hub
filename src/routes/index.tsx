@@ -82,29 +82,49 @@ function Home() {
             </div>
           </div>
 
-          {/* Right — layered ticket stack */}
-          <div className="relative mx-auto h-[460px] w-full max-w-md md:h-[520px]">
-            {/* Back card */}
-            <div className="absolute left-0 top-6 w-[85%] rotate-[-6deg] md:left-2">
-              <TicketCard
-                title="Amaka & Tunde's Walimah"
-                date="SUN · 22 MAR 2026 · 2:00 PM"
-                city="Abuja"
-                type="invitation"
-                notchColor="bg-brand-blush"
-              />
+          {/* Right — a text-led event poster, so the hero never depends on photos */}
+          <div
+            aria-label="Concerts, weddings, conferences and celebrations in Lagos and Abuja"
+            className="relative mx-auto flex min-h-[340px] w-full max-w-xl items-center justify-center overflow-hidden py-10 md:min-h-[480px]"
+          >
+            <div aria-hidden="true" className="absolute inset-x-2 top-[14%] border-t border-ink/15" />
+            <div aria-hidden="true" className="absolute inset-x-2 bottom-[14%] border-t border-ink/15" />
+
+            <div className="absolute inset-x-2 top-[5%] flex items-center justify-between font-mono text-[10px] uppercase tracking-[0.16em] text-ink/70 sm:text-xs">
+              <span className="hero-word-enter">Lagos</span>
+              <span aria-hidden="true" className="h-1.5 w-1.5 rounded-full bg-brand-purple" />
+              <span className="hero-word-enter hero-word-delay-one">Abuja</span>
             </div>
-            {/* Front card */}
-            <div className="absolute right-0 top-0 w-[85%] rotate-[3deg] md:right-2">
-              <TicketCard
-                title="Lagos Tech Summit 2026"
-                date="SUN · 20 SEP 2026 · 10:00 AM"
-                city="Lagos"
-                type="paid"
-                price="₦15,000"
-                notchColor="bg-brand-blush"
-              />
+
+            <span className="hero-category-drift absolute left-[3%] top-[23%] font-mono text-[10px] uppercase tracking-[0.13em] text-brand-purple sm:text-xs">
+              Concerts
+            </span>
+            <span className="hero-category-drift hero-word-delay-one absolute right-[2%] top-[27%] font-mono text-[10px] uppercase tracking-[0.13em] text-ink sm:text-xs">
+              Walimah
+            </span>
+
+            <div className="hero-word-enter relative z-10 text-center">
+              <p className="mb-1 font-mono text-[10px] uppercase tracking-[0.22em] text-muted-ink sm:text-xs">
+                Find your people
+              </p>
+              <p className="font-display text-6xl font-bold leading-[0.88] text-ink sm:text-7xl md:text-8xl">
+                GATHER
+              </p>
+              <p className="mt-3 font-display text-2xl font-medium text-brand-purple sm:text-3xl">
+                happens here.
+              </p>
             </div>
+
+            <span className="hero-category-drift hero-word-delay-two absolute bottom-[24%] left-[2%] font-mono text-[10px] uppercase tracking-[0.13em] text-ink sm:text-xs">
+              Conferences
+            </span>
+            <span className="hero-category-drift hero-word-delay-three absolute bottom-[20%] right-[2%] font-mono text-[10px] uppercase tracking-[0.13em] text-brand-purple sm:text-xs">
+              Celebrations
+            </span>
+
+            <p className="absolute bottom-[4%] font-mono text-[9px] uppercase tracking-[0.2em] text-muted-ink sm:text-[10px]">
+              Paid tickets · Private invitations
+            </p>
           </div>
         </div>
         </div>
