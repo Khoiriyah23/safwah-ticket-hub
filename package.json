@@ -54,6 +54,7 @@
     "country-state-city": "^3.2.1",
     "date-fns": "^4.1.0",
     "embla-carousel-react": "^8.6.0",
+    "framer-motion": "^14.10.1",
     "html2canvas-pro": "^2.3.2",
     "html5-qrcode": "^2.3.8",
     "input-otp": "^1.4.2",
