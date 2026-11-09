@@ -1,7 +1,10 @@
+import { useState } from "react";
+import { RegistrationDatesDialog } from "@/components/RegistrationDatesDialog";
 import { Link } from "@tanstack/react-router";
 import {
   BarChart3,
   CalendarCheck,
+  CalendarClock,
   ClipboardList,
   EyeOff,
   Megaphone,
@@ -76,6 +79,7 @@ interface EventCardActionsProps {
   onPublish: (id: string) => void;
   onUnpublish: (id: string) => void;
   onToggleRegistration: (id: string, closed: boolean) => void;
+  onSaveRegistrationWindow?: (id: string, start: string | null, end: string | null) => Promise<boolean>;
   onDelete: (id: string) => void;
 }
 
@@ -88,9 +92,11 @@ export function EventCardActions({
   onPublish,
   onUnpublish,
   onToggleRegistration,
+  onSaveRegistrationWindow,
   onDelete,
 }: EventCardActionsProps) {
   const isPaid = event.eventType === "paid";
+  const [datesOpen, setDatesOpen] = useState(false);
   const isPublished = event.status === "published";
   const hasCapacity = (event.invitation?.totalCapacity ?? 0) > 0;
   const hasEnded = !!event.endDate && new Date(event.endDate) < new Date();
@@ -226,7 +232,7 @@ export function EventCardActions({
 
       <div className="mt-3 flex items-center gap-2 border-t border-border-warm pt-3">
         {primary}
-        <DropdownMenu>
+        <DropdownMenu modal={false}>
           <DropdownMenuTrigger asChild>
             <button
               type="button"
@@ -267,6 +273,12 @@ export function EventCardActions({
               </DropdownMenuItem>
             )}
 
+            {isPublished && !isPaid && !hasEnded && onSaveRegistrationWindow && (
+              <DropdownMenuItem onSelect={() => setDatesOpen(true)} className="gap-2">
+                <CalendarClock className="h-4 w-4" /> Registration dates
+              </DropdownMenuItem>
+            )}
+
             {isPublished && (
               <DropdownMenuItem onClick={() => onUnpublish(event._id)} className="gap-2">
                 <EyeOff className="h-4 w-4" /> Unpublish
@@ -287,6 +299,15 @@ export function EventCardActions({
           </DropdownMenuContent>
         </DropdownMenu>
       </div>
+
+      {onSaveRegistrationWindow && (
+        <RegistrationDatesDialog
+          open={datesOpen}
+          onOpenChange={setDatesOpen}
+          event={event}
+          onSave={onSaveRegistrationWindow}
+        />
+      )}
 
       {freeNote && (
         <p className="mt-2 flex items-center gap-1.5 text-xs text-sage">

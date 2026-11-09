@@ -1,3 +1,4 @@
+import { RegistrationWindowField } from "@/components/RegistrationWindowField";
 import { RichTextEditor } from "@/components/RichTextEditor";
 import { stripHtml } from "@/lib/richText";
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
@@ -78,6 +79,8 @@ const DRAFT_KEY = "safwah_create_event_draft";
 type EventDraft = {
   savedAt: number;
   eventType: EventType;
+  registrationStart?: string;
+  registrationEnd?: string;
   title: string;
   description: string;
   category: string;
@@ -148,6 +151,8 @@ function CreateEventPage() {
   const [category, setCategory] = useState<string>("conference");
   const [startDate, setStartDate] = useState("");
   const [endDate, setEndDate] = useState("");
+  const [registrationStart, setRegistrationStart] = useState("");
+  const [registrationEnd, setRegistrationEnd] = useState("");
   const [coverImage, setCoverImage] = useState("");
   const [sponsors, setSponsors] = useState<SponsorDraft[]>([]);
   const [freeTier, setFreeTier] = useState<{
@@ -283,6 +288,8 @@ function CreateEventPage() {
     }).then((shouldResume) => {
       if (shouldResume) {
         setEventType(draft.eventType);
+        setRegistrationStart(draft.registrationStart ?? "");
+        setRegistrationEnd(draft.registrationEnd ?? "");
         setTitle(draft.title);
         setDescription(draft.description);
         setCategory(draft.category);
@@ -326,6 +333,8 @@ function CreateEventPage() {
       const draft: EventDraft = {
         savedAt: Date.now(),
         eventType,
+        registrationStart,
+        registrationEnd,
         title,
         description,
         category,
@@ -361,7 +370,7 @@ function CreateEventPage() {
     }, 800);
     return () => clearTimeout(timeout);
   }, [
-    eventType, title, description, category, startDate, endDate, coverImage,
+    eventType, registrationStart, registrationEnd, title, description, category, startDate, endDate, coverImage,
     isOnline, onlineLink, venueName, address, directions, lat, lng, city, state, country,
     countryIso, stateIso, tiers, multiDayCheckIn, applicationRequired, bulkTicketing, questions, checkoutFields, postPurchaseUrl, step,
   ]);
@@ -459,6 +468,10 @@ function CreateEventPage() {
       }
       if (eventType === "invitation" && bulkTicketing) {
         body.bulkTicketing = true;
+      }
+      if (eventType === "invitation") {
+        if (registrationStart) body.registrationStartDate = new Date(registrationStart).toISOString();
+        if (registrationEnd) body.registrationEndDate = new Date(registrationEnd).toISOString();
       }
       if (applicationRequired) {
         body.applicationRequired = true;
@@ -662,6 +675,20 @@ function CreateEventPage() {
                 onEndChange={setEndDate}
               />
             </Field>
+
+            {eventType === "invitation" && (
+              <Field label="Registration dates">
+                <RegistrationWindowField
+                  opensAt={registrationStart}
+                  closesAt={registrationEnd}
+                  eventStart={startDate}
+                  eventEnd={endDate}
+                  applicationGated={applicationRequired}
+                  onOpensChange={setRegistrationStart}
+                  onClosesChange={setRegistrationEnd}
+                />
+              </Field>
+            )}
 
             <div className="flex items-center justify-between rounded-lg border border-border-warm p-3">
               <div>

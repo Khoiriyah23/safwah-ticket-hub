@@ -132,12 +132,27 @@ const [applyError, setApplyError] = useState<string | null>(null);
   // approved applicants can still buy/claim. On non-gated events, someone who
   // already claimed keeps seeing their ticket.
   const hasEnded = !!event?.endDate && new Date(event.endDate) < new Date();
-  const showClosed = hasEnded
+  const baseClosed = hasEnded
     ? !rsvpTicket && !rsvpAlready
     : !!event?.registrationClosed &&
       (event?.applicationRequired
         ? applicationStatus === "none" || applicationStatus === "loggedOut"
         : !rsvpTicket && !rsvpAlready);
+
+  // Optional registration window on free events (opens / closes dates).
+  const regStart = event?.registrationStartDate ? new Date(event.registrationStartDate) : null;
+  const regEnd = event?.registrationEndDate ? new Date(event.registrationEndDate) : null;
+  const regNow = new Date();
+  const regNotStarted = event?.eventType === "invitation" && !!regStart && regNow < regStart;
+  const regEnded = event?.eventType === "invitation" && !!regEnd && regNow > regEnd;
+  const windowBlocks =
+    (regNotStarted || regEnded) &&
+    (event?.applicationRequired
+      ? applicationStatus === "none" || applicationStatus === "loggedOut"
+      : !rsvpTicket && !rsvpAlready);
+  const showClosed = baseClosed || windowBlocks;
+  const opensAtIso =
+    regNotStarted && !hasEnded && !event?.registrationClosed && regStart ? regStart.toISOString() : null;
   useEffect(() => {
     let cancelled = false;
     setLoading(true);
@@ -711,6 +726,7 @@ const [applyError, setApplyError] = useState<string | null>(null);
               {showClosed ? (
                 <ClosedPanel
                 ended={hasEnded}
+                opensAt={opensAtIso}
                 paid={isPaid}
                   applicationGated={!!event.applicationRequired}
                   showLogin={applicationStatus === "loggedOut"}
@@ -764,6 +780,7 @@ const [applyError, setApplyError] = useState<string | null>(null);
             {showClosed ? (
               <ClosedPanel
                 ended={hasEnded}
+                opensAt={opensAtIso}
                 paid={isPaid}
                 applicationGated={!!event.applicationRequired}
                 showLogin={applicationStatus === "loggedOut"}
@@ -1120,25 +1137,31 @@ function ClosedPanel({
   applicationGated,
   paid,
   ended,
+  opensAt,
   showLogin,
   redirectPath,
 }: {
   applicationGated: boolean;
   paid: boolean;
   ended: boolean;
+  opensAt?: string | null;
   showLogin: boolean;
   redirectPath: string;
 }) {
   const heading = ended
     ? "Event Ended"
-    : applicationGated
+    : opensAt
+      ? "Registration Opens Soon"
+      : applicationGated
       ? "Applications Closed"
       : paid
         ? "Ticket Sales Paused"
         : "RSVPs Closed";
   const message = ended
     ? "This event has ended and tickets are no longer available."
-    : applicationGated
+    : opensAt
+      ? (applicationGated ? "Applications" : "RSVPs") + " for this event open on " + new Date(opensAt).toLocaleString("en-NG", { dateStyle: "medium", timeStyle: "short" }) + "."
+      : applicationGated
       ? "The organizer is no longer accepting new applications for this event."
       : paid
         ? "The organizer has paused ticket sales for this event."

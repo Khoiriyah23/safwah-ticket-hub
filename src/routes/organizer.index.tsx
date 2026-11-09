@@ -209,7 +209,32 @@ function MyEventsPage() {
       toast.error((err as { message?: string })?.message ?? "Failed to publish.");
     }
   }
- async function handleToggleRegistration(id: string, closed: boolean) {
+ async function handleSaveRegistrationWindow(
+    id: string,
+    start: string | null,
+    end: string | null,
+  ): Promise<boolean> {
+    try {
+      await apiFetch("/api/events/" + id + "/registration-window", {
+        method: "PATCH",
+        body: JSON.stringify({ registrationStartDate: start, registrationEndDate: end }),
+      });
+      toast.success("Registration dates updated.");
+      setEvents((prev) =>
+        prev
+          ? prev.map((e) =>
+              e._id === id ? { ...e, registrationStartDate: start, registrationEndDate: end } : e,
+            )
+          : prev,
+      );
+      return true;
+    } catch (err) {
+      toast.error((err as { message?: string })?.message ?? "Failed to update registration dates.");
+      return false;
+    }
+  }
+
+  async function handleToggleRegistration(id: string, closed: boolean) {
     const ev = events?.find((e) => e._id === id);
     const what = ev?.applicationRequired ? "applications" : ev?.eventType === "paid" ? "ticket sales" : "RSVPs";
     if (closed) {
@@ -316,6 +341,7 @@ function MyEventsPage() {
               onPublish={handlePublish}
               onUnpublish={handleUnpublish}
               onToggleRegistration={handleToggleRegistration}
+              onSaveRegistrationWindow={handleSaveRegistrationWindow}
               onDelete={handleDelete}
             />
           ))}
@@ -330,12 +356,14 @@ function OrganizerEventCard({
   onPublish,
   onUnpublish,
   onToggleRegistration,
+  onSaveRegistrationWindow,
   onDelete,
 }: {
   event: OrganizerEvent;
   onPublish: (id: string) => void;
   onUnpublish: (id: string) => void;
   onToggleRegistration: (id: string, closed: boolean) => void;
+  onSaveRegistrationWindow: (id: string, start: string | null, end: string | null) => Promise<boolean>;
   onDelete: (id: string) => void;
 }) {
   const stats = event.stats ?? {};
@@ -432,6 +460,7 @@ className="relative aspect-video w-full bg-muted block"      >
           onPublish={onPublish}
           onUnpublish={onUnpublish}
           onToggleRegistration={onToggleRegistration}
+          onSaveRegistrationWindow={onSaveRegistrationWindow}
           onDelete={onDelete}
         />
       </div>
