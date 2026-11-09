@@ -10,6 +10,7 @@ import {
   BookOpen,
 } from "lucide-react";
 import { useEffect, useState } from "react";
+import { motion, useReducedMotion } from "framer-motion";
 import { apiFetch, formatEventDate } from "@/lib/api";
 
 export const Route = createFileRoute("/")({
@@ -45,6 +46,8 @@ const categories = [
 function Home() {
   const [events, setEvents] = useState<any[]>([]);
   const [pastEvents, setPastEvents] = useState<any[]>([]);
+  const prefersReducedMotion = useReducedMotion();
+  const reduceMotion = prefersReducedMotion === true;
 
   useEffect(() => {
     apiFetch<{ events: any[] }>("/api/events?limit=6&status=published")
@@ -65,20 +68,46 @@ function Home() {
             <span className="font-mono text-xs uppercase tracking-[0.2em] text-sage">
               PAID EVENTS · INVITATIONS
             </span>
-            <h1 className="font-display text-5xl leading-[1.05] text-ink md:text-6xl lg:text-7xl">
+            <motion.h1
+              initial={{ opacity: 0, y: prefersReducedMotion ? 0 : 14 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.58, delay: 0.08, ease: "easeOut" }}
+              className="font-display text-5xl leading-[1.05] text-ink md:text-6xl lg:text-7xl"
+            >
               Buy a ticket. Or get the invite.
-            </h1>
-            <p className="max-w-[480px] text-base text-muted-ink md:text-lg">
+            </motion.h1>
+            <motion.p
+              initial={{ opacity: 0, y: prefersReducedMotion ? 0 : 14 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.58, delay: 0.16, ease: "easeOut" }}
+              className="max-w-[480px] text-base text-muted-ink md:text-lg"
+            >
               Safwah Ticketing brings paid events and private invitations onto
               one platform — with QR tickets, real-time check-in. No surprises.
-            </p>
+            </motion.p>
             <div className="mt-2 flex flex-wrap gap-3">
-              <Button asChild size="lg">
-                <Link to="/events">Browse Events</Link>
-              </Button>
-              <Button asChild size="lg" variant="outline">
-                <Link to="/organizer">List Your Event</Link>
-              </Button>
+              <motion.div
+                initial={{ opacity: 0, y: prefersReducedMotion ? 0 : 14 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ duration: 0.58, delay: 0.24, ease: "easeOut" }}
+                whileHover={prefersReducedMotion ? undefined : { y: -2, scale: 1.02 }}
+                whileTap={prefersReducedMotion ? undefined : { scale: 0.98 }}
+              >
+                <Button asChild size="lg">
+                  <Link to="/events">Browse Events</Link>
+                </Button>
+              </motion.div>
+              <motion.div
+                initial={{ opacity: 0, y: prefersReducedMotion ? 0 : 14 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ duration: 0.58, delay: 0.32, ease: "easeOut" }}
+                whileHover={prefersReducedMotion ? undefined : { y: -2, scale: 1.02 }}
+                whileTap={prefersReducedMotion ? undefined : { scale: 0.98 }}
+              >
+                <Button asChild size="lg" variant="outline">
+                  <Link to="/organizer">List Your Event</Link>
+                </Button>
+              </motion.div>
             </div>
           </div>
 
@@ -91,19 +120,91 @@ function Home() {
             <div aria-hidden="true" className="absolute inset-x-2 bottom-[14%] border-t border-ink/15" />
 
             <div className="absolute inset-x-2 top-[5%] flex items-center justify-between font-mono text-[10px] uppercase tracking-[0.16em] text-ink/70 sm:text-xs">
-              <span className="hero-word-enter">Lagos</span>
-              <span aria-hidden="true" className="h-1.5 w-1.5 rounded-full bg-brand-purple" />
-              <span className="hero-word-enter hero-word-delay-one">Abuja</span>
+              <motion.span
+                initial={{ opacity: 0, y: prefersReducedMotion ? 0 : 8 }}
+                animate={{ opacity: 1, y: reduceMotion ? 0 : [-2, 2] }}
+                transition={{
+                  opacity: { duration: 0.6, delay: 0.1, ease: "easeOut" },
+                  y: reduceMotion
+                    ? { duration: 0 }
+                    : { duration: 8, ease: "easeInOut", repeat: Infinity, repeatType: "reverse" },
+                }}
+              >
+                Lagos
+              </motion.span>
+              <motion.span
+                aria-hidden="true"
+                initial={{ opacity: 0, x: reduceMotion ? 0 : -140 }}
+                animate={{
+                  opacity: 1,
+                  x: reduceMotion ? 0 : [-140, 140],
+                }}
+                transition={
+                  reduceMotion
+                    ? { duration: 0.6, delay: 0.2, ease: "easeOut" }
+                    : {
+                        opacity: { duration: 0.6, delay: 0.2, ease: "easeOut" },
+                        x: {
+                          duration: 9,
+                          ease: "easeInOut",
+                          repeat: Infinity,
+                          repeatType: "reverse",
+                        },
+                      }
+                }
+                className="h-1.5 w-1.5 rounded-full bg-brand-purple"
+              />
+              <motion.span
+                initial={{ opacity: 0, y: reduceMotion ? 0 : 8 }}
+                animate={{ opacity: 1, y: reduceMotion ? 0 : [2, -2] }}
+                transition={{
+                  opacity: { duration: 0.6, delay: 0.18, ease: "easeOut" },
+                  y: reduceMotion
+                    ? { duration: 0 }
+                    : { duration: 9.5, ease: "easeInOut", repeat: Infinity, repeatType: "reverse" },
+                }}
+              >
+                Abuja
+              </motion.span>
             </div>
 
-            <span className="hero-category-drift absolute left-[3%] top-[23%] font-mono text-[10px] uppercase tracking-[0.13em] text-brand-purple sm:text-xs">
+            <motion.span
+              initial={{ opacity: 0, y: prefersReducedMotion ? 0 : 10 }}
+              animate={{ opacity: 1, y: prefersReducedMotion ? 0 : [-3, 3] }}
+              transition={
+                prefersReducedMotion
+                  ? { opacity: { duration: 0.6, delay: 0.24 }, y: { duration: 0 } }
+                  : {
+                      opacity: { duration: 0.6, delay: 0.24 },
+                      y: { duration: 8, ease: "easeInOut", repeat: Infinity, repeatType: "reverse" },
+                    }
+              }
+              className="absolute left-[3%] top-[23%] font-mono text-[10px] uppercase tracking-[0.13em] text-brand-purple sm:text-xs"
+            >
               Concerts
-            </span>
-            <span className="hero-category-drift hero-word-delay-one absolute right-[2%] top-[27%] font-mono text-[10px] uppercase tracking-[0.13em] text-ink sm:text-xs">
+            </motion.span>
+            <motion.span
+              initial={{ opacity: 0, y: prefersReducedMotion ? 0 : 10 }}
+              animate={{ opacity: 1, y: prefersReducedMotion ? 0 : [3, -3] }}
+              transition={
+                prefersReducedMotion
+                  ? { opacity: { duration: 0.6, delay: 0.3 }, y: { duration: 0 } }
+                  : {
+                      opacity: { duration: 0.6, delay: 0.3 },
+                      y: { duration: 9.5, ease: "easeInOut", repeat: Infinity, repeatType: "reverse" },
+                    }
+              }
+              className="absolute right-[2%] top-[27%] font-mono text-[10px] uppercase tracking-[0.13em] text-ink sm:text-xs"
+            >
               Walimah
-            </span>
+            </motion.span>
 
-            <div className="hero-word-enter relative z-10 text-center">
+            <motion.div
+              initial={{ opacity: 0, y: prefersReducedMotion ? 0 : 12 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.7, delay: 0.22, ease: "easeOut" }}
+              className="relative z-10 text-center"
+            >
               <p className="mb-1 font-mono text-[10px] uppercase tracking-[0.22em] text-muted-ink sm:text-xs">
                 Find your people
               </p>
@@ -113,25 +214,61 @@ function Home() {
               <p className="mt-3 font-display text-2xl font-medium text-brand-purple sm:text-3xl">
                 happens here.
               </p>
-            </div>
+            </motion.div>
 
-            <span className="hero-category-drift hero-word-delay-two absolute bottom-[24%] left-[2%] font-mono text-[10px] uppercase tracking-[0.13em] text-ink sm:text-xs">
+            <motion.span
+              initial={{ opacity: 0, y: prefersReducedMotion ? 0 : 10 }}
+              animate={{ opacity: 1, y: prefersReducedMotion ? 0 : [-3, 3] }}
+              transition={
+                prefersReducedMotion
+                  ? { opacity: { duration: 0.6, delay: 0.36 }, y: { duration: 0 } }
+                  : {
+                      opacity: { duration: 0.6, delay: 0.36 },
+                      y: { duration: 7, ease: "easeInOut", repeat: Infinity, repeatType: "reverse" },
+                    }
+              }
+              className="absolute bottom-[24%] left-[2%] font-mono text-[10px] uppercase tracking-[0.13em] text-ink sm:text-xs"
+            >
               Conferences
-            </span>
-            <span className="hero-category-drift hero-word-delay-three absolute bottom-[20%] right-[2%] font-mono text-[10px] uppercase tracking-[0.13em] text-brand-purple sm:text-xs">
+            </motion.span>
+            <motion.span
+              initial={{ opacity: 0, y: prefersReducedMotion ? 0 : 10 }}
+              animate={{ opacity: 1, y: prefersReducedMotion ? 0 : [3, -3] }}
+              transition={
+                prefersReducedMotion
+                  ? { opacity: { duration: 0.6, delay: 0.42 }, y: { duration: 0 } }
+                  : {
+                      opacity: { duration: 0.6, delay: 0.42 },
+                      y: { duration: 10, ease: "easeInOut", repeat: Infinity, repeatType: "reverse" },
+                    }
+              }
+              className="absolute bottom-[20%] right-[2%] font-mono text-[10px] uppercase tracking-[0.13em] text-brand-purple sm:text-xs"
+            >
               Celebrations
-            </span>
+            </motion.span>
 
-            <p className="absolute bottom-[4%] font-mono text-[9px] uppercase tracking-[0.2em] text-muted-ink sm:text-[10px]">
+            <motion.p
+              initial={{ opacity: 0, y: prefersReducedMotion ? 0 : 8 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.6, delay: 0.35, ease: "easeOut" }}
+              className="absolute bottom-[4%] font-mono text-[9px] uppercase tracking-[0.2em] text-muted-ink sm:text-[10px]"
+            >
               Paid tickets · Private invitations
-            </p>
+            </motion.p>
           </div>
         </div>
         </div>
       </section>
 
       {/* SECTION 2 — HOW IT WORKS */}
-      <section id="how-it-works" className="scroll-mt-16 bg-navy-025">
+      <motion.section
+        id="how-it-works"
+        initial={{ opacity: 0, y: reduceMotion ? 0 : 16 }}
+        whileInView={{ opacity: 1, y: 0 }}
+        viewport={{ once: true, amount: 0.18 }}
+        transition={{ duration: 0.62, ease: "easeOut" }}
+        className="scroll-mt-16 bg-navy-025"
+      >
         <div className="mx-auto w-full max-w-7xl px-6 py-16 md:py-24">
           <h2 className="mb-12 font-display text-3xl text-ink md:text-4xl">
             How it works
@@ -174,10 +311,16 @@ function Home() {
             />
           </div>
         </div>
-      </section>
+      </motion.section>
 
       {/* SECTION 3 — HAPPENING SOON */}
-      <section className="bg-paper">
+      <motion.section
+        initial={{ opacity: 0, y: reduceMotion ? 0 : 16 }}
+        whileInView={{ opacity: 1, y: 0 }}
+        viewport={{ once: true, amount: 0.18 }}
+        transition={{ duration: 0.62, ease: "easeOut" }}
+        className="bg-paper"
+      >
         <div className="mx-auto w-full max-w-7xl px-6 py-16 md:py-24">
         <div className="mb-10 flex items-end justify-between gap-4">
           <h2 className="font-display text-3xl text-ink md:text-4xl">
@@ -217,11 +360,17 @@ function Home() {
            ))}
           </div>
         </div>
-      </section>
+      </motion.section>
 
             {/* RECENT EVENTS — ended events stay visible to build trust */}
       {pastEvents.length > 0 && (
-        <section className="bg-paper">
+        <motion.section
+          initial={{ opacity: 0, y: reduceMotion ? 0 : 16 }}
+          whileInView={{ opacity: 1, y: 0 }}
+          viewport={{ once: true, amount: 0.18 }}
+          transition={{ duration: 0.62, ease: "easeOut" }}
+          className="bg-paper"
+        >
           <div className="mx-auto w-full max-w-7xl px-6 pb-16 md:pb-24">
             <h2 className="mb-10 font-display text-3xl text-ink md:text-4xl">
               Recent Events
@@ -241,11 +390,17 @@ function Home() {
               ))}
             </div>
           </div>
-        </section>
+        </motion.section>
       )}
 
       {/* SECTION 4 — BROWSE BY CATEGORY */}
-      <section className="bg-blush-050">
+      <motion.section
+        initial={{ opacity: 0, y: reduceMotion ? 0 : 16 }}
+        whileInView={{ opacity: 1, y: 0 }}
+        viewport={{ once: true, amount: 0.18 }}
+        transition={{ duration: 0.62, ease: "easeOut" }}
+        className="bg-blush-050"
+      >
         <div className="mx-auto w-full max-w-7xl px-6 py-16 md:py-24">
           <h2 className="mb-10 font-display text-3xl text-ink md:text-4xl">
             Find Your Kind of Event
@@ -264,10 +419,16 @@ function Home() {
             ))}
           </div>
         </div>
-      </section>
+      </motion.section>
 
       {/* SECTION 5 — ORGANIZER CTA BAND */}
-      <section className="bg-gradient-gold">
+      <motion.section
+        initial={{ opacity: 0, y: reduceMotion ? 0 : 16 }}
+        whileInView={{ opacity: 1, y: 0 }}
+        viewport={{ once: true, amount: 0.18 }}
+        transition={{ duration: 0.62, ease: "easeOut" }}
+        className="bg-gradient-gold"
+      >
         <div className="mx-auto w-full max-w-4xl px-6 py-20 text-center md:py-24">
           <h2 className="font-display text-3xl leading-tight text-paper md:text-5xl">
             Selling tickets shouldn't cost you a fortune.
@@ -282,7 +443,7 @@ function Home() {
             </Button>
           </div>
         </div>
-      </section>
+      </motion.section>
     </div>
   );
 }
