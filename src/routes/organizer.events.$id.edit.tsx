@@ -1,3 +1,4 @@
+import { RegistrationWindowField } from "@/components/RegistrationWindowField";
 import { RichTextEditor } from "@/components/RichTextEditor";
 import { stripHtml } from "@/lib/richText";
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
@@ -242,6 +243,9 @@ function EditEventPage() {
   const [category, setCategory] = useState("conference");
   const [startDate, setStartDate] = useState("");
   const [endDate, setEndDate] = useState("");
+  const [eventType, setEventType] = useState<"paid" | "invitation">("paid");
+  const [registrationStart, setRegistrationStart] = useState("");
+  const [registrationEnd, setRegistrationEnd] = useState("");
   const [isOnline, setIsOnline] = useState(false);
   const [onlineLink, setOnlineLink] = useState("");
   const [venueName, setVenueName] = useState("");
@@ -333,6 +337,9 @@ function EditEventPage() {
         setCategory(ev.category ?? "conference");
         setStartDate(toLocalInputValue(ev.startDate));
         setEndDate(toLocalInputValue(ev.endDate));
+        setEventType(ev.eventType);
+        setRegistrationStart(toLocalInputValue(ev.registrationStartDate ?? undefined));
+        setRegistrationEnd(toLocalInputValue(ev.registrationEndDate ?? undefined));
         setIsOnline(!!ev.isOnline);
         setOnlineLink(ev.onlineLink ?? "");
         setVenueName(ev.venue?.name ?? "");
@@ -431,6 +438,10 @@ function EditEventPage() {
         endDate: new Date(endDate).toISOString(),
         isOnline,
       };
+      if (eventType === "invitation") {
+        body.registrationStartDate = registrationStart ? new Date(registrationStart).toISOString() : null;
+        body.registrationEndDate = registrationEnd ? new Date(registrationEnd).toISOString() : null;
+      }
       if (applicationRequired) {
         body.applicationRequired = true;
         body.applicationForm = {
@@ -798,6 +809,20 @@ function EditEventPage() {
               onEndChange={setEndDate}
             />
           </Field>
+
+          {eventType === "invitation" && (
+            <Field label="Registration dates">
+              <RegistrationWindowField
+                opensAt={registrationStart}
+                closesAt={registrationEnd}
+                eventStart={startDate}
+                eventEnd={endDate}
+                applicationGated={applicationRequired}
+                onOpensChange={setRegistrationStart}
+                onClosesChange={setRegistrationEnd}
+              />
+            </Field>
+          )}
 
           <div className="flex items-center justify-between rounded-lg border border-border-warm p-3">
             <div>
