@@ -130,6 +130,8 @@ export type ApiEvent = {
   platformFeePerTicket?: number;
     tiers?: ApiTier[];
   registrationClosed?: boolean;
+  registrationStartDate?: string | null;
+  registrationEndDate?: string | null;
   checkInMode?: "single" | "multi-day";
   checkInsPerDay?: number;
   bulkTicketing?: boolean;
@@ -326,6 +328,8 @@ export type OrganizerEvent = {
   invitation?: EventInvitation;
   applicationRequired?: boolean;
   registrationClosed?: boolean;
+  registrationStartDate?: string | null;
+  registrationEndDate?: string | null;
   checkInMode?: "single" | "multi-day";
   merchEnabled?: boolean;
   bulkTicketing?: boolean;
