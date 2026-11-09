@@ -184,6 +184,57 @@
     background: linear-gradient(173.32deg, #EDBD89 5.24%, #151F61 98.7%);
   }
 }
+
+/* Quiet entrance and drift motion for the homepage's text-led hero artwork. */
+.hero-word-enter {
+  animation: hero-word-enter 700ms var(--ease-enter) both;
+}
+
+.hero-word-delay-one {
+  animation-delay: 120ms;
+}
+
+.hero-word-delay-two {
+  animation-delay: 220ms;
+}
+
+.hero-word-delay-three {
+  animation-delay: 320ms;
+}
+
+.hero-category-drift {
+  animation: hero-category-drift 6s ease-in-out infinite alternate;
+}
+
+@keyframes hero-word-enter {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes hero-category-drift {
+  from {
+    transform: translateY(-4px);
+  }
+  to {
+    transform: translateY(4px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hero-word-enter,
+  .hero-category-drift {
+    animation: none;
+    opacity: 1;
+    transform: none;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,
