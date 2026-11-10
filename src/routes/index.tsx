@@ -122,10 +122,17 @@ function Home() {
             <div className="absolute inset-x-2 top-[5%] flex items-center justify-between font-mono text-[10px] uppercase tracking-[0.16em] text-ink/70 sm:text-xs">
               <motion.span
                 initial={{ opacity: 0, y: prefersReducedMotion ? 0 : 8 }}
-                animate={{ opacity: 1, y: reduceMotion ? 0 : [-2, 2] }}
+                animate={{
+                  opacity: 1,
+                  y: reduceMotion ? 0 : [-2, 2],
+                  rotate: reduceMotion ? 0 : [-0.4, 0.4],
+                }}
                 transition={{
                   opacity: { duration: 0.6, delay: 0.1, ease: "easeOut" },
                   y: reduceMotion
+                    ? { duration: 0 }
+                    : { duration: 8, ease: "easeInOut", repeat: Infinity, repeatType: "reverse" },
+                  rotate: reduceMotion
                     ? { duration: 0 }
                     : { duration: 8, ease: "easeInOut", repeat: Infinity, repeatType: "reverse" },
                 }}
@@ -156,10 +163,17 @@ function Home() {
               />
               <motion.span
                 initial={{ opacity: 0, y: reduceMotion ? 0 : 8 }}
-                animate={{ opacity: 1, y: reduceMotion ? 0 : [2, -2] }}
+                animate={{
+                  opacity: 1,
+                  y: reduceMotion ? 0 : [2, -2],
+                  rotate: reduceMotion ? 0 : [0.4, -0.4],
+                }}
                 transition={{
                   opacity: { duration: 0.6, delay: 0.18, ease: "easeOut" },
                   y: reduceMotion
+                    ? { duration: 0 }
+                    : { duration: 9.5, ease: "easeInOut", repeat: Infinity, repeatType: "reverse" },
+                  rotate: reduceMotion
                     ? { duration: 0 }
                     : { duration: 9.5, ease: "easeInOut", repeat: Infinity, repeatType: "reverse" },
                 }}
@@ -170,13 +184,22 @@ function Home() {
 
             <motion.span
               initial={{ opacity: 0, y: prefersReducedMotion ? 0 : 10 }}
-              animate={{ opacity: 1, y: prefersReducedMotion ? 0 : [-3, 3] }}
+              animate={{
+                opacity: 1,
+                y: prefersReducedMotion ? 0 : [-3, 3],
+                rotate: prefersReducedMotion ? 0 : [-1.2, 1.2],
+              }}
               transition={
                 prefersReducedMotion
-                  ? { opacity: { duration: 0.6, delay: 0.24 }, y: { duration: 0 } }
+                  ? {
+                      opacity: { duration: 0.6, delay: 0.24 },
+                      y: { duration: 0 },
+                      rotate: { duration: 0 },
+                    }
                   : {
                       opacity: { duration: 0.6, delay: 0.24 },
                       y: { duration: 8, ease: "easeInOut", repeat: Infinity, repeatType: "reverse" },
+                      rotate: { duration: 8, ease: "easeInOut", repeat: Infinity, repeatType: "reverse" },
                     }
               }
               className="absolute left-[3%] top-[23%] font-mono text-[10px] uppercase tracking-[0.13em] text-brand-purple sm:text-xs"
@@ -185,13 +208,22 @@ function Home() {
             </motion.span>
             <motion.span
               initial={{ opacity: 0, y: prefersReducedMotion ? 0 : 10 }}
-              animate={{ opacity: 1, y: prefersReducedMotion ? 0 : [3, -3] }}
+              animate={{
+                opacity: 1,
+                y: prefersReducedMotion ? 0 : [3, -3],
+                rotate: prefersReducedMotion ? 0 : [1.2, -1.2],
+              }}
               transition={
                 prefersReducedMotion
-                  ? { opacity: { duration: 0.6, delay: 0.3 }, y: { duration: 0 } }
+                  ? {
+                      opacity: { duration: 0.6, delay: 0.3 },
+                      y: { duration: 0 },
+                      rotate: { duration: 0 },
+                    }
                   : {
                       opacity: { duration: 0.6, delay: 0.3 },
                       y: { duration: 9.5, ease: "easeInOut", repeat: Infinity, repeatType: "reverse" },
+                      rotate: { duration: 9.5, ease: "easeInOut", repeat: Infinity, repeatType: "reverse" },
                     }
               }
               className="absolute right-[2%] top-[27%] font-mono text-[10px] uppercase tracking-[0.13em] text-ink sm:text-xs"
@@ -218,13 +250,22 @@ function Home() {
 
             <motion.span
               initial={{ opacity: 0, y: prefersReducedMotion ? 0 : 10 }}
-              animate={{ opacity: 1, y: prefersReducedMotion ? 0 : [-3, 3] }}
+              animate={{
+                opacity: 1,
+                y: prefersReducedMotion ? 0 : [-3, 3],
+                rotate: prefersReducedMotion ? 0 : [-1, 1],
+              }}
               transition={
                 prefersReducedMotion
-                  ? { opacity: { duration: 0.6, delay: 0.36 }, y: { duration: 0 } }
+                  ? {
+                      opacity: { duration: 0.6, delay: 0.36 },
+                      y: { duration: 0 },
+                      rotate: { duration: 0 },
+                    }
                   : {
                       opacity: { duration: 0.6, delay: 0.36 },
                       y: { duration: 7, ease: "easeInOut", repeat: Infinity, repeatType: "reverse" },
+                      rotate: { duration: 7, ease: "easeInOut", repeat: Infinity, repeatType: "reverse" },
                     }
               }
               className="absolute bottom-[24%] left-[2%] font-mono text-[10px] uppercase tracking-[0.13em] text-ink sm:text-xs"
@@ -233,13 +274,22 @@ function Home() {
             </motion.span>
             <motion.span
               initial={{ opacity: 0, y: prefersReducedMotion ? 0 : 10 }}
-              animate={{ opacity: 1, y: prefersReducedMotion ? 0 : [3, -3] }}
+              animate={{
+                opacity: 1,
+                y: prefersReducedMotion ? 0 : [3, -3],
+                rotate: prefersReducedMotion ? 0 : [1, -1],
+              }}
               transition={
                 prefersReducedMotion
-                  ? { opacity: { duration: 0.6, delay: 0.42 }, y: { duration: 0 } }
+                  ? {
+                      opacity: { duration: 0.6, delay: 0.42 },
+                      y: { duration: 0 },
+                      rotate: { duration: 0 },
+                    }
                   : {
                       opacity: { duration: 0.6, delay: 0.42 },
                       y: { duration: 10, ease: "easeInOut", repeat: Infinity, repeatType: "reverse" },
+                      rotate: { duration: 10, ease: "easeInOut", repeat: Infinity, repeatType: "reverse" },
                     }
               }
               className="absolute bottom-[20%] right-[2%] font-mono text-[10px] uppercase tracking-[0.13em] text-brand-purple sm:text-xs"
