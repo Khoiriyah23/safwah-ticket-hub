@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Link, useNavigate, useRouterState } from "@tanstack/react-router";
 import { Button } from "@/components/ui/button";
 import {Menu, X } from "lucide-react";
@@ -10,6 +10,7 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { useAuth } from "@/lib/auth";
+import { apiFetch } from "@/lib/api";
 
 function initialsOf(name: string) {
   const parts = name.trim().split(/\s+/);
@@ -25,6 +26,33 @@ export function Header() {
   const navigate = useNavigate();
   const pathname = useRouterState({ select: (s) => s.location.pathname });
   const inDashboard = pathname.startsWith("/organizer") || pathname.startsWith("/admin");
+
+  // Scan Tickets menu item: always for scanner accounts, and for anyone
+  // (buyer, organizer) who is currently assigned to scan an active event.
+  const [hasScanning, setHasScanning] = useState(false);
+  const userEmail = user?.email;
+  const userRole = user?.role;
+  useEffect(() => {
+    if (!isAuthenticated || !userEmail) {
+      setHasScanning(false);
+      return;
+    }
+    if (userRole === "scanner") {
+      setHasScanning(true);
+      return;
+    }
+    let cancelled = false;
+    apiFetch<{ events?: unknown[] }>("/api/organizers/scanning/events")
+      .then((res) => {
+        if (!cancelled) setHasScanning((res.events ?? []).length > 0);
+      })
+      .catch(() => {
+        if (!cancelled) setHasScanning(false);
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [isAuthenticated, userEmail, userRole]);
 
   function handleLogout() {
     logout();
@@ -83,6 +111,11 @@ export function Header() {
                 <DropdownMenuItem asChild>
                   <Link to="/account">My Account</Link>
                 </DropdownMenuItem>
+                {hasScanning && (
+                  <DropdownMenuItem asChild>
+                    <Link to="/scanner">Scan Tickets</Link>
+                  </DropdownMenuItem>
+                )}
                 {user.role === "organizer" && (
                   <DropdownMenuItem asChild>
                     <Link to="/organizer">My Events</Link>
@@ -164,6 +197,15 @@ export function Header() {
                 >
                   My Account
                 </Link>
+                {hasScanning && (
+                  <Link
+                    to="/scanner"
+                    onClick={close}
+                    className="rounded-lg px-3 py-2 text-sm font-medium text-charcoal hover:bg-ink/5 hover:text-ink"
+                  >
+                    Scan Tickets
+                  </Link>
+                )}
                 {user.role === "organizer" && (
                   <Link
                     to="/organizer"

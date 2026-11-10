@@ -11,6 +11,7 @@
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as VerifyEmailRouteImport } from './routes/verify-email'
 import { Route as SetPasswordRouteImport } from './routes/set-password'
+import { Route as ScannerRouteImport } from './routes/scanner'
 import { Route as RegisterRouteImport } from './routes/register'
 import { Route as OrganizerRouteImport } from './routes/organizer'
 import { Route as MyTicketsRouteImport } from './routes/my-tickets'
@@ -59,6 +60,11 @@ const VerifyEmailRoute = VerifyEmailRouteImport.update({
 const SetPasswordRoute = SetPasswordRouteImport.update({
   id: '/set-password',
   path: '/set-password',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ScannerRoute = ScannerRouteImport.update({
+  id: '/scanner',
+  path: '/scanner',
   getParentRoute: () => rootRouteImport,
 } as any)
 const RegisterRoute = RegisterRouteImport.update({
@@ -278,6 +284,7 @@ export interface FileRoutesByFullPath {
   '/my-tickets': typeof MyTicketsRoute
   '/organizer': typeof OrganizerRouteWithChildren
   '/register': typeof RegisterRoute
+  '/scanner': typeof ScannerRoute
   '/set-password': typeof SetPasswordRoute
   '/verify-email': typeof VerifyEmailRoute
   '/admin/events': typeof AdminEventsRoute
@@ -319,6 +326,7 @@ export interface FileRoutesByTo {
   '/my-orders': typeof MyOrdersRoute
   '/my-tickets': typeof MyTicketsRoute
   '/register': typeof RegisterRoute
+  '/scanner': typeof ScannerRoute
   '/set-password': typeof SetPasswordRoute
   '/verify-email': typeof VerifyEmailRoute
   '/admin/events': typeof AdminEventsRoute
@@ -363,6 +371,7 @@ export interface FileRoutesById {
   '/my-tickets': typeof MyTicketsRoute
   '/organizer': typeof OrganizerRouteWithChildren
   '/register': typeof RegisterRoute
+  '/scanner': typeof ScannerRoute
   '/set-password': typeof SetPasswordRoute
   '/verify-email': typeof VerifyEmailRoute
   '/admin/events': typeof AdminEventsRoute
@@ -408,6 +417,7 @@ export interface FileRouteTypes {
     | '/my-tickets'
     | '/organizer'
     | '/register'
+    | '/scanner'
     | '/set-password'
     | '/verify-email'
     | '/admin/events'
@@ -449,6 +459,7 @@ export interface FileRouteTypes {
     | '/my-orders'
     | '/my-tickets'
     | '/register'
+    | '/scanner'
     | '/set-password'
     | '/verify-email'
     | '/admin/events'
@@ -492,6 +503,7 @@ export interface FileRouteTypes {
     | '/my-tickets'
     | '/organizer'
     | '/register'
+    | '/scanner'
     | '/set-password'
     | '/verify-email'
     | '/admin/events'
@@ -536,6 +548,7 @@ export interface RootRouteChildren {
   MyTicketsRoute: typeof MyTicketsRoute
   OrganizerRoute: typeof OrganizerRouteWithChildren
   RegisterRoute: typeof RegisterRoute
+  ScannerRoute: typeof ScannerRoute
   SetPasswordRoute: typeof SetPasswordRoute
   VerifyEmailRoute: typeof VerifyEmailRoute
   EventsIdRoute: typeof EventsIdRoute
@@ -560,6 +573,13 @@ declare module '@tanstack/react-router' {
       path: '/set-password'
       fullPath: '/set-password'
       preLoaderRoute: typeof SetPasswordRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/scanner': {
+      id: '/scanner'
+      path: '/scanner'
+      fullPath: '/scanner'
+      preLoaderRoute: typeof ScannerRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/register': {
@@ -913,6 +933,7 @@ const rootRouteChildren: RootRouteChildren = {
   MyTicketsRoute: MyTicketsRoute,
   OrganizerRoute: OrganizerRouteWithChildren,
   RegisterRoute: RegisterRoute,
+  ScannerRoute: ScannerRoute,
   SetPasswordRoute: SetPasswordRoute,
   VerifyEmailRoute: VerifyEmailRoute,
   EventsIdRoute: EventsIdRoute,

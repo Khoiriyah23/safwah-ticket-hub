@@ -73,7 +73,9 @@ function LoginPage() {
           ? "/admin"
           : data.user.role === "organizer"
             ? "/organizer"
-            : "/my-tickets");
+            : data.user.role === "scanner"
+              ? "/scanner"
+              : "/my-tickets");
 
       navigate({
         to: redirect,

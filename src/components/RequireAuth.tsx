@@ -52,7 +52,9 @@ export function RedirectIfAuthed({ children }: { children: ReactNode }) {
           ? "/admin"
           : user?.role === "organizer"
             ? "/organizer"
-            : "/my-tickets";
+            : user?.role === "scanner"
+              ? "/scanner"
+              : "/my-tickets";
       navigate({ to: redirect || fallback, replace: true });
     }
   }, [isAuthenticated, isLoading, user, navigate]);
