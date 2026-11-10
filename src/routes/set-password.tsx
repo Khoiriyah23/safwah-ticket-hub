@@ -123,6 +123,21 @@ function SetPasswordPage() {
           {saving ? <Loader2 className="h-4 w-4 animate-spin" /> : null}
           {isReset ? "Reset Password" : "Set Password"}
         </Button>
+        {!isReset && (
+          <p className="text-center text-sm text-muted-ink">
+            Already set your password?{" "}
+            <a
+              href={
+                eventId
+                  ? "/login?redirect=" + encodeURIComponent("/organizer/scan/" + eventId)
+                  : "/login"
+              }
+              className="font-medium text-brand-purple hover:underline"
+            >
+              Log in
+            </a>
+          </p>
+        )}
       </div>
     </div>
   );
