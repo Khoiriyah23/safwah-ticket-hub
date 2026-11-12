@@ -26,7 +26,15 @@ type OverlayState =
   | { type: "idle" }
   | { type: "loading" }
   | { type: "success"; name: string; tier: string; event: string; groupSize: number; dayNumber?: number }
-  | { type: "already"; checkedInAt: string | null }
+  | {
+      type: "already";
+      checkedInAt: string | null;
+      name?: string;
+      tier?: string;
+      event?: string;
+      groupSize?: number;
+      message?: string;
+    }
   | { type: "error"; message: string };
 
 type AnalyticsSummary = { checkedInCount: number; totalIssued: number };
@@ -148,9 +156,26 @@ function ScannerPage() {
       }
       fetchAnalytics();
     } catch (err) {
-      const msg = (err as { message?: string })?.message ?? "";
-      if (msg.toLowerCase().includes("already")) {
-        setOverlay({ type: "already", checkedInAt: null });
+      const e = err as {
+        message?: string;
+        alreadyUsed?: boolean;
+        checkedInAt?: string;
+        buyer?: { fullName?: string };
+        tier?: string;
+        event?: string;
+        groupSize?: number;
+      };
+      const msg = e?.message ?? "";
+      if (e?.alreadyUsed || msg.toLowerCase().includes("already")) {
+        setOverlay({
+          type: "already",
+          checkedInAt: e?.checkedInAt ?? null,
+          name: e?.buyer?.fullName,
+          tier: e?.tier,
+          event: e?.event,
+          groupSize: e?.groupSize,
+          message: msg || undefined,
+        });
       } else {
         setOverlay({ type: "error", message: msg || "Invalid ticket." });
       }
@@ -368,7 +393,25 @@ function ScannerPage() {
             <>
               <AlertTriangle className="h-20 w-20 text-white" />
               <p className="font-display text-3xl font-bold text-white">ALREADY SCANNED</p>
-              <p className="text-white">This ticket was already checked in.</p>
+              {overlay.name ? (
+                <>
+                  <p className="text-lg font-semibold text-white">{overlay.name}</p>
+                  {overlay.tier && (
+                    <p className="text-sm text-white/90">
+                      {overlay.tier}
+                      {overlay.groupSize && overlay.groupSize > 1 ? " \u00b7 Group of " + overlay.groupSize : ""}
+                    </p>
+                  )}
+                  {overlay.event && <p className="text-sm text-white/80">{overlay.event}</p>}
+                  <p className="text-sm text-white/80">
+                    {overlay.checkedInAt
+                      ? "First scanned " + new Date(overlay.checkedInAt).toLocaleString("en-NG", { dateStyle: "medium", timeStyle: "short" })
+                      : (overlay.message ?? "This ticket was already checked in.")}
+                  </p>
+                </>
+              ) : (
+                <p className="text-white">{overlay.message ?? "This ticket was already checked in."}</p>
+              )}
             </>
           )}
 
