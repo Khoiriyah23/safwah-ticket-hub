@@ -249,6 +249,7 @@ export type TicketTierSnapshot = {
   name: string;
   price: number; // kobo
   perks?: string[];
+  groupSize?: number; // 1 for a normal ticket; more for a bundle (Group of N)
 };
 
 export type TicketBuyerSnapshot = {

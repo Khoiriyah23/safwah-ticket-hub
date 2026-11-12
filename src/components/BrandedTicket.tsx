@@ -24,6 +24,9 @@ export function BrandedTicket({
       ? "Valid"
       : ticket.status;
   const place = [ev.venueName, ev.city].filter(Boolean).join(", ");
+  const groupSize = tier?.groupSize ?? 1;
+  const typeLabel =
+    groupSize > 1 ? (tier?.name ?? "Ticket") + " \u00b7 Group of " + groupSize : (tier?.name ?? "Ticket");
 
   return (
     <div ref={ref} id="ticket-card" className="bg-paper p-3">
@@ -128,6 +131,9 @@ export function BrandedTicket({
               value={statusLabel}
               valueClass={isCheckedIn ? "text-muted-ink" : "text-sage"}
             />
+            <div className="col-span-2">
+              <Info label="Ticket type" value={typeLabel} />
+            </div>
           </div>
 
           <p className="mt-5 text-xs text-muted-ink">safwahtickets.com</p>
