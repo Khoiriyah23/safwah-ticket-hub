@@ -31,6 +31,7 @@ import { Route as OrganizerSettingsRouteImport } from './routes/organizer.settin
 import { Route as OrganizerOrdersRouteImport } from './routes/organizer.orders'
 import { Route as OrganizerMerchRouteImport } from './routes/organizer.merch'
 import { Route as OrganizerCreateRouteImport } from './routes/organizer.create'
+import { Route as LiveSlugRouteImport } from './routes/live.$slug'
 import { Route as EventsIdRouteImport } from './routes/events.$id'
 import { Route as AdminUsersRouteImport } from './routes/admin.users'
 import { Route as AdminTransactionsRouteImport } from './routes/admin.transactions'
@@ -161,6 +162,11 @@ const OrganizerCreateRoute = OrganizerCreateRouteImport.update({
   id: '/create',
   path: '/create',
   getParentRoute: () => OrganizerRoute,
+} as any)
+const LiveSlugRoute = LiveSlugRouteImport.update({
+  id: '/live/$slug',
+  path: '/live/$slug',
+  getParentRoute: () => rootRouteImport,
 } as any)
 const EventsIdRoute = EventsIdRouteImport.update({
   id: '/events/$id',
@@ -294,6 +300,7 @@ export interface FileRoutesByFullPath {
   '/admin/transactions': typeof AdminTransactionsRoute
   '/admin/users': typeof AdminUsersRoute
   '/events/$id': typeof EventsIdRoute
+  '/live/$slug': typeof LiveSlugRoute
   '/organizer/create': typeof OrganizerCreateRoute
   '/organizer/merch': typeof OrganizerMerchRoute
   '/organizer/orders': typeof OrganizerOrdersRoute
@@ -336,6 +343,7 @@ export interface FileRoutesByTo {
   '/admin/transactions': typeof AdminTransactionsRoute
   '/admin/users': typeof AdminUsersRoute
   '/events/$id': typeof EventsIdRoute
+  '/live/$slug': typeof LiveSlugRoute
   '/organizer/create': typeof OrganizerCreateRoute
   '/organizer/merch': typeof OrganizerMerchRoute
   '/organizer/orders': typeof OrganizerOrdersRoute
@@ -381,6 +389,7 @@ export interface FileRoutesById {
   '/admin/transactions': typeof AdminTransactionsRoute
   '/admin/users': typeof AdminUsersRoute
   '/events/$id': typeof EventsIdRoute
+  '/live/$slug': typeof LiveSlugRoute
   '/organizer/create': typeof OrganizerCreateRoute
   '/organizer/merch': typeof OrganizerMerchRoute
   '/organizer/orders': typeof OrganizerOrdersRoute
@@ -427,6 +436,7 @@ export interface FileRouteTypes {
     | '/admin/transactions'
     | '/admin/users'
     | '/events/$id'
+    | '/live/$slug'
     | '/organizer/create'
     | '/organizer/merch'
     | '/organizer/orders'
@@ -469,6 +479,7 @@ export interface FileRouteTypes {
     | '/admin/transactions'
     | '/admin/users'
     | '/events/$id'
+    | '/live/$slug'
     | '/organizer/create'
     | '/organizer/merch'
     | '/organizer/orders'
@@ -513,6 +524,7 @@ export interface FileRouteTypes {
     | '/admin/transactions'
     | '/admin/users'
     | '/events/$id'
+    | '/live/$slug'
     | '/organizer/create'
     | '/organizer/merch'
     | '/organizer/orders'
@@ -552,6 +564,7 @@ export interface RootRouteChildren {
   SetPasswordRoute: typeof SetPasswordRoute
   VerifyEmailRoute: typeof VerifyEmailRoute
   EventsIdRoute: typeof EventsIdRoute
+  LiveSlugRoute: typeof LiveSlugRoute
   PaymentVerifyRoute: typeof PaymentVerifyRoute
   TicketsTicketCodeRoute: typeof TicketsTicketCodeRoute
   EventsIndexRoute: typeof EventsIndexRoute
@@ -714,6 +727,13 @@ declare module '@tanstack/react-router' {
       fullPath: '/organizer/create'
       preLoaderRoute: typeof OrganizerCreateRouteImport
       parentRoute: typeof OrganizerRoute
+    }
+    '/live/$slug': {
+      id: '/live/$slug'
+      path: '/live/$slug'
+      fullPath: '/live/$slug'
+      preLoaderRoute: typeof LiveSlugRouteImport
+      parentRoute: typeof rootRouteImport
     }
     '/events/$id': {
       id: '/events/$id'
@@ -937,6 +957,7 @@ const rootRouteChildren: RootRouteChildren = {
   SetPasswordRoute: SetPasswordRoute,
   VerifyEmailRoute: VerifyEmailRoute,
   EventsIdRoute: EventsIdRoute,
+  LiveSlugRoute: LiveSlugRoute,
   PaymentVerifyRoute: PaymentVerifyRoute,
   TicketsTicketCodeRoute: TicketsTicketCodeRoute,
   EventsIndexRoute: EventsIndexRoute,
