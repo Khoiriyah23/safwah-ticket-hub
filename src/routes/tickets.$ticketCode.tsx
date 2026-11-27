@@ -7,6 +7,7 @@ import { RequireAuth } from "@/components/RequireAuth";
 import { apiFetch, type ApiTicket, type TicketDetailResponse } from "@/lib/api";
 import { BrandedTicket } from "@/components/BrandedTicket";
 import { JoinGroupButton } from "@/components/JoinGroupButton";
+import { OnlineSeats } from "@/components/OnlineSeats";
 
 export const Route = createFileRoute("/tickets/$ticketCode")({
   head: () => ({ meta: [{ title: "Ticket · Safwah" }] }),
@@ -22,6 +23,7 @@ function TicketDetailPage() {
   const [ticket, setTicket] = useState<ApiTicket | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(false);
+  const [isOnlineTicket, setIsOnlineTicket] = useState(false);
   const cardRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
@@ -172,8 +174,16 @@ const { default: html2canvas } = await import("html2canvas-pro");    const canva
 
             <JoinGroupButton ticketCode={ticketCode} />
 
+            <OnlineSeats
+              ticketCode={ticketCode}
+              eventId={ticket.event}
+              onDetected={setIsOnlineTicket}
+            />
+
             <p className="mt-6 text-center text-xs text-muted-ink">
-              Present this QR code at the event entrance for scanning.
+              {isOnlineTicket
+                ? "Use an access code above to join the meeting. Each code admits one person."
+                : "Present this QR code at the event entrance for scanning."}
             </p>
           </>
         )}
