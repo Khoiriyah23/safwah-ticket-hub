@@ -21,6 +21,9 @@ export const Route = createFileRoute("/organizer/")({
 
 type FreeTierStatus = {
   enabled: boolean;
+  // Admin-granted exemption — the counts below still come through, but they
+  // don't apply and must not be shown as a limit.
+  unlimited?: boolean;
   eventsAllowed: number;
   eventsUsed: number;
   eventsRemaining: number;
@@ -374,7 +377,7 @@ function OrganizerEventCard({
   const merchPending = merchCounts[event._id] ?? 0;
   const canPublishFree =
     !!freeTier?.enabled &&
-    freeTier.eventsRemaining > 0 &&
+    (freeTier.unlimited || freeTier.eventsRemaining > 0) &&
     event.eventType === "invitation" &&
     !event.bulkTicketing &&
     event.status !== "published" &&
@@ -452,8 +455,10 @@ className="relative aspect-video w-full bg-muted block"      >
           sold={sold}
           canPublishFree={canPublishFree}
           freeNote={
-            canPublishFree && freeTier
-              ? "Free: uses 1 of " + freeTier.eventsAllowed + " free events (" + freeTier.eventsRemaining + " left) · " + freeTier.guestsPerEvent + " guests included"
+            canPublishFree && freeTier?.unlimited
+              ? "Free: unlimited free events · " + freeTier.guestsPerEvent + " guests included"
+              : canPublishFree && freeTier
+                ? "Free: uses 1 of " + freeTier.eventsAllowed + " free events (" + freeTier.eventsRemaining + " left) · " + freeTier.guestsPerEvent + " guests included"
               : null
           }
           merchPending={merchPending}
