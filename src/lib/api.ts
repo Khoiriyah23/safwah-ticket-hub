@@ -334,6 +334,7 @@ export type OrganizerEvent = {
   checkInMode?: "single" | "multi-day";
   merchEnabled?: boolean;
   bulkTicketing?: boolean;
+  isOnline?: boolean;
 };
 
 export type OrganizerEventsResponse = {

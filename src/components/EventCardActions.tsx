@@ -15,6 +15,7 @@ import {
   Ticket,
   Trash2,
   Users,
+  Video,
   type LucideIcon,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -35,6 +36,7 @@ type DestinationPath =
   | "/organizer/events/$id/applications"
   | "/organizer/events/$id/attendance"
   | "/organizer/events/$id/bulk-tickets"
+  | "/organizer/events/$id/live"
   | "/organizer/events/$id/sponsors";
 
 type Destination = {
@@ -154,12 +156,21 @@ export function EventCardActions({
       icon: Ticket,
     });
   }
+  if (event.isOnline) {
+    destinations.push({
+      key: "live",
+      label: "Live Roster",
+      to: "/organizer/events/$id/live",
+      icon: Video,
+    });
+  }
   destinations.push({
     key: "sponsors",
     label: "Sponsors",
     to: "/organizer/events/$id/sponsors",
     icon: Megaphone,
   });
+
 
   const strip = destinations.slice(0, MAX_STRIP);
   const overflow = destinations.slice(MAX_STRIP);
