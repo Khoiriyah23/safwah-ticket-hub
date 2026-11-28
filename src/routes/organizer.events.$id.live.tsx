@@ -1,6 +1,7 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useCallback, useEffect, useState } from "react";
 import { ArrowLeft, RefreshCw } from "lucide-react";
+import { Button } from "@/components/ui/button";
 import { apiFetch } from "@/lib/api";
 
 export const Route = createFileRoute("/organizer/events/$id/live")({
@@ -23,6 +24,7 @@ type RosterSeat = {
 
 type RosterResponse = {
   success: boolean;
+  meetingLink: string | null;
   total: number;
   inMeeting: number;
   claimed: number;
@@ -44,11 +46,17 @@ function LiveRosterPage() {
   const [data, setData] = useState<RosterResponse | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
+  const [link, setLink] = useState("");
+  const [rotating, setRotating] = useState(false);
+  const [rotateMsg, setRotateMsg] = useState<string | null>(null);
 
   const load = useCallback(async () => {
     try {
       const res = await apiFetch<RosterResponse>(`/api/live/roster/${id}`);
       setData(res);
+      // Functional update so the 10s poll can't wipe what the organizer is
+      // halfway through typing.
+      setLink((current) => (current ? current : (res.meetingLink ?? "")));
       setError(null);
     } catch (e) {
       const err = e as { message?: string };
@@ -63,6 +71,26 @@ function LiveRosterPage() {
     const t = setInterval(() => void load(), REFRESH_MS);
     return () => clearInterval(t);
   }, [load]);
+
+  const rotate = useCallback(async () => {
+    setRotating(true);
+    setRotateMsg(null);
+    try {
+      const res = await apiFetch<{ sessionsEnded: number }>(`/api/live/rotate/${id}`, {
+        method: "PATCH",
+        body: JSON.stringify({ onlineLink: link.trim() }),
+      });
+      setRotateMsg(
+        `Link updated. ${res.sessionsEnded} session${res.sessionsEnded === 1 ? "" : "s"} ended — attendees rejoin with one click.`,
+      );
+      void load();
+    } catch (e) {
+      const err = e as { message?: string };
+      setRotateMsg(err.message ?? "Couldn't update the link");
+    } finally {
+      setRotating(false);
+    }
+  }, [id, link, load]);
 
   return (
     <div className="mx-auto max-w-3xl px-4 py-6">
@@ -106,6 +134,29 @@ function LiveRosterPage() {
               <p className="text-2xl font-semibold text-ink">{data.total}</p>
               <p className="text-xs text-muted-ink">Seats issued</p>
             </div>
+          </div>
+
+          <div className="mt-6 rounded-lg border border-border-warm p-3">
+            <p className="text-sm font-medium text-ink">Meeting link</p>
+            <p className="mt-1 text-xs text-muted-ink">
+              Attendees never see this. Changing it ends every live session and cuts off anyone
+              who shared the old link — your attendees just click Join again.
+            </p>
+            <div className="mt-3 flex gap-2">
+              <input
+                value={link}
+                onChange={(e) => setLink(e.target.value)}
+                placeholder="https://meet.google.com/..."
+                className="min-w-0 flex-1 rounded-lg border border-border-warm px-3 py-2 text-sm"
+              />
+              <Button
+                onClick={() => void rotate()}
+                disabled={rotating || !link.trim() || link.trim() === data.meetingLink}
+              >
+                {rotating ? "Saving…" : "Update"}
+              </Button>
+            </div>
+            {rotateMsg && <p className="mt-2 text-xs text-muted-ink">{rotateMsg}</p>}
           </div>
 
           <ul className="mt-6 space-y-2">
