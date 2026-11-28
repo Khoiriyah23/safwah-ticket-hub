@@ -817,19 +817,14 @@ function CreateEventPage() {
 
         {step === 2 && (
           <div className="flex flex-col gap-5">
-            <div className="flex items-center justify-between rounded-lg border border-border-warm p-3 opacity-60">
+            <div className="flex items-center justify-between rounded-lg border border-border-warm p-3">
               <div>
-                <p className="flex items-center gap-2 text-sm font-medium text-ink">
-                  Online event
-                  <span className="rounded-full bg-muted px-2 py-0.5 text-[10px] font-mono uppercase tracking-wider text-muted-ink">
-                    Coming Soon
-                  </span>
-                </p>
+                <p className="text-sm font-medium text-ink">Online event</p>
                 <p className="text-xs text-muted-ink">
-                  Hide venue and share a link instead
+                  Hide venue and share a meeting link instead
                 </p>
               </div>
-              <Switch checked={false} onCheckedChange={() => {}} disabled />
+              <Switch checked={isOnline} onCheckedChange={setIsOnline} />
             </div>
 
             {isOnline ? (
