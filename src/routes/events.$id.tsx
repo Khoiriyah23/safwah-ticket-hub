@@ -14,6 +14,7 @@ import {
   Mail,
   CheckCircle2,
   MapPinned,
+  Video,
   AlertTriangle,
   Loader2,
   Share2,
@@ -537,9 +538,15 @@ const [applyError, setApplyError] = useState<string | null>(null);
                   <span className="truncate">{formatEventDate(event.startDate)}</span>
                 </div>
                 <div className="flex min-w-0 items-center gap-2">
-                  <MapPin className="h-4 w-4 shrink-0" />
+                  {event.isOnline ? (
+                    <Video className="h-4 w-4 shrink-0" />
+                  ) : (
+                    <MapPin className="h-4 w-4 shrink-0" />
+                  )}
                   <span className="truncate">
-                    {[venueName, cityLine].filter(Boolean).join(", ")}
+                    {event.isOnline
+                      ? "Online event"
+                      : [venueName, cityLine].filter(Boolean).join(", ")}
                   </span>
                 </div>
                 <div className="flex min-w-0 items-center gap-2">
@@ -691,7 +698,19 @@ const [applyError, setApplyError] = useState<string | null>(null);
             )}
 
             <section>
-              <h2 className="mb-3 font-sans text-lg font-semibold text-ink">Location</h2>
+              <h2 className="mb-3 font-sans text-lg font-semibold text-ink">
+                {event.isOnline ? "How to join" : "Location"}
+              </h2>
+              {event.isOnline ? (
+                <div className="rounded-xl border border-border-warm p-4">
+                  <p className="font-sans font-semibold text-ink">This event is online</p>
+                  <p className="mt-1 text-sm text-muted-ink">
+                    Your access code and joining link are sent with your ticket. The meeting link
+                    is never shown publicly, and each code admits one person.
+                  </p>
+                </div>
+              ) : (
+                <>
               <p className="font-sans font-semibold text-ink">{venueName}</p>
               <p className={event.venue?.directions ? "text-muted-ink" : "mb-4 text-muted-ink"}>{addressLine}</p>
               {event.venue?.directions && (
@@ -717,6 +736,8 @@ const [applyError, setApplyError] = useState<string | null>(null);
                 <div className="grid aspect-[16/8] w-full place-items-center rounded-xl bg-muted text-muted-ink">
                   <MapPinned className="h-10 w-10" />
                 </div>
+              )}
+                </>
               )}
             </section>
           </div>
