@@ -16,6 +16,7 @@ type OrganizerProfile = {
   _id: string;
   organizationName: string;
   isApproved: boolean;
+  freeTierUnlimited?: boolean;
   totalEventsCreated: number;
   totalTicketsSold: number;
   createdAt: string;
@@ -94,6 +95,25 @@ function AdminOrganizersPage() {
       } finally {
         setPayoutLoading(false);
       }
+    }
+  }
+
+  async function handleFreeTier(id: string, freeTierUnlimited: boolean) {
+    try {
+      await apiFetch(`/api/admin/organizers/${id}/free-tier`, {
+        method: "PATCH",
+        body: JSON.stringify({ freeTierUnlimited }),
+      });
+      toast.success(
+        freeTierUnlimited
+          ? "Organizer now has unlimited free events."
+          : "Organizer is back on the standard free tier."
+      );
+      setOrganizers((prev) =>
+        prev.map((o) => (o._id === id ? { ...o, freeTierUnlimited } : o))
+      );
+    } catch (err) {
+      toast.error((err as { message?: string })?.message ?? "Failed.");
     }
   }
 
@@ -231,6 +251,18 @@ function AdminOrganizersPage() {
                           Reject
                         </Button>
                       )}
+                      <Button
+                        size="sm"
+                        variant="outline"
+                        className={
+                          org.freeTierUnlimited
+                            ? "border-sage/30 text-sage hover:bg-sage/5"
+                            : undefined
+                        }
+                        onClick={() => handleFreeTier(org._id, !org.freeTierUnlimited)}
+                      >
+                        {org.freeTierUnlimited ? "Unlimited ✓" : "Make Unlimited"}
+                      </Button>
                     </div>
                   </td>
                 </tr>
