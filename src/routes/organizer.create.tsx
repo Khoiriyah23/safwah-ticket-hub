@@ -239,6 +239,20 @@ function CreateEventPage() {
   // by the organizer before they can claim/buy a ticket.
   const [applicationRequired, setApplicationRequired] = useState(false);
   const [bulkTicketing, setBulkTicketing] = useState(false);
+
+  // Bulk issuance produces scannable QR tickets, which an online event has no
+  // use for. Clearing it here keeps the two settings from contradicting each
+  // other if the organizer enables bulk and then switches the event online.
+  useEffect(() => {
+    if (isOnline && bulkTicketing) setBulkTicketing(false);
+  }, [isOnline, bulkTicketing]);
+
+  // Bulk issuance produces scannable QR tickets, which an online event has no
+  // use for. Clearing it here keeps the two settings from contradicting each
+  // other if the organizer enables bulk and then switches the event online.
+  useEffect(() => {
+    if (isOnline && bulkTicketing) setBulkTicketing(false);
+  }, [isOnline, bulkTicketing]);
   const [questions, setQuestions] = useState<ApplicationQuestionDraft[]>([]);
   const [checkoutFields, setCheckoutFields] = useState<CheckoutFieldDraft[]>([]);
   const [postPurchaseUrl, setPostPurchaseUrl] = useState("");
@@ -466,7 +480,7 @@ function CreateEventPage() {
         const perDay = Math.max(1, Math.floor(Number(checkInsPerDay) || 1));
         body.checkInsPerDay = perDay;
       }
-      if (eventType === "invitation" && bulkTicketing) {
+            if (eventType === "invitation" && !isOnline && bulkTicketing) {
         body.bulkTicketing = true;
       }
       if (eventType === "invitation") {
@@ -713,7 +727,7 @@ function CreateEventPage() {
               </Field>
             )}
 
-            {eventType === "invitation" && (
+                        {eventType === "invitation" && !isOnline && (
               <div className="flex items-center justify-between rounded-lg border border-border-warm p-3">
                 <div>
                   <p className="text-sm font-medium text-ink">Issue tickets in bulk</p>
