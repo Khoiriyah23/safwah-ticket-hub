@@ -204,6 +204,9 @@ const [applyError, setApplyError] = useState<string | null>(null);
     )
       .then((d) => {
         if (cancelled) return;
+        // A submit already in flight is newer than this answer. Don't let a
+        // stale "none" overwrite it and show the questions again.
+        if (submittingApplyRef.current && !d.application) return;
         setApplicationStatus(d.application ? d.application.status : "none");
       })
       .catch(() => {
@@ -225,6 +228,11 @@ const [applyError, setApplyError] = useState<string | null>(null);
   // sheet can finish the job rather than making them press Apply twice.
   const pendingApplyRef = useRef(false);
 
+  // Set the moment an application POST begins. The status fetch fires at the
+  // same instant — both are triggered by the session appearing — so without
+  // this, a fetch that resolves first reports "no application yet" and puts a
+  // blank form back in front of someone who has already submitted.
+  const submittingApplyRef = useRef(false);
   // Paid tickets need a confirmed email (receipts and payment updates), so an
   // unverified session goes through the 6-digit code step first.
   const sessionState = (): "none" | "unverified" | "ok" => {
@@ -358,6 +366,7 @@ const [applyError, setApplyError] = useState<string | null>(null);
       return;
     }
     if (!event) return;
+    submittingApplyRef.current = true;
     setApplyBusy(true);
     setApplyError(null);
     try {

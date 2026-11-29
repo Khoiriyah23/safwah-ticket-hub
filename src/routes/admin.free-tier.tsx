@@ -46,7 +46,7 @@ function AdminFreeTierPage() {
       return;
     }
     if (!Number.isInteger(guestsNum) || guestsNum < 0 || guestsNum > 5000) {
-      toast.error("Free guests per event must be a whole number from 0 to 5000.");
+      toast.error("Default capacity must be a whole number from 0 to 5000.");
       return;
     }
 
@@ -113,7 +113,7 @@ function AdminFreeTierPage() {
             <p className="mt-1 text-xs text-muted-ink">Lifetime total. Deleting an event doesn't refund one.</p>
           </div>
           <div>
-            <Label>Free guests per event</Label>
+            <Label>Default capacity per free event</Label>
             <Input
               className="mt-1 h-11"
               type="number"
@@ -123,13 +123,13 @@ function AdminFreeTierPage() {
               value={guests}
               onChange={(e) => setGuests(e.target.value)}
             />
-            <p className="mt-1 text-xs text-muted-ink">Guest capacity each free event starts with.</p>
+            <p className="mt-1 text-xs text-muted-ink">Used when an organizer doesn't set their own attendee number.</p>
           </div>
         </div>
 
         <div className="rounded-lg bg-brand-purple/5 p-3 text-sm text-ink">
           {enabled
-            ? `Each organizer gets ${events || 0} free event${Number(events) === 1 ? "" : "s"} with up to ${guests || 0} guests each. Organizers can buy a guest package to add more guests.`
+            ? `Each organizer gets ${events || 0} free event${Number(events) === 1 ? "" : "s"}. Organizers choose how many attendees each event takes — ${guests || 0} is the default when they don't. Once the free events are used up, a guest package is needed to publish more.`
             : "The free tier is off. Every invitation event needs a guest package before it can be published."}
         </div>
 
