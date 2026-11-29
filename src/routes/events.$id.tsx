@@ -187,10 +187,15 @@ const [applyError, setApplyError] = useState<string | null>(null);
       return;
     }
     if (!isAuthenticated) {
-      // We can't know their real status until they log in — someone who
-      // already applied and was approved should be sent to log in, not
-      // shown the application form again from scratch.
-      setApplicationStatus("loggedOut");
+      // Show the questions to everyone. A first-time visitor must never meet a
+      // login wall before they can see what they're applying for — that is
+      // exactly where they leave. Identity is collected at submit instead,
+      // through the same guest sheet the RSVP claim already uses.
+      //
+      // Someone who already applied and returns logged out sees the form again,
+      // but the moment the guest sheet signs them in this effect re-runs with
+      // their real status and the panel switches to it.
+      setApplicationStatus("none");
       return;
     }
     let cancelled = false;
@@ -215,6 +220,10 @@ const [applyError, setApplyError] = useState<string | null>(null);
   // the guest sheet signs someone in we can continue before React re-renders.
   const hasSession = () =>
     isAuthenticated || !!window.localStorage.getItem("safwah_token");
+
+  // Set when an application submit was paused to collect an email, so the guest
+  // sheet can finish the job rather than making them press Apply twice.
+  const pendingApplyRef = useRef(false);
 
   // Paid tickets need a confirmed email (receipts and payment updates), so an
   // unverified session goes through the 6-digit code step first.
@@ -341,8 +350,11 @@ const [applyError, setApplyError] = useState<string | null>(null);
   };
 
   const onSubmitApplication = async () => {
-    if (!isAuthenticated) {
-      navigate({ to: "/login", search: { redirect: redirectPath } as never });
+    // Collect the work first, ask for identity last. Their answers are already
+    // typed, which is the moment they'll happily hand over an email address.
+    if (!hasSession()) {
+      pendingApplyRef.current = true;
+      setGuestSheet("claim");
       return;
     }
     if (!event) return;
@@ -467,6 +479,11 @@ const [applyError, setApplyError] = useState<string | null>(null);
         onReady={() => {
           const next = guestSheet;
           setGuestSheet(null);
+          if (pendingApplyRef.current) {
+            pendingApplyRef.current = false;
+            void onSubmitApplication();
+            return;
+          }
           if (next === "buy" || next === "verify") void onCheckout();
           else if (next === "claim") void onClaimRsvp();
         }}
