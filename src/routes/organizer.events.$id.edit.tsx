@@ -245,6 +245,7 @@ function EditEventPage() {
   const [endDate, setEndDate] = useState("");
   const [eventType, setEventType] = useState<"paid" | "invitation">("paid");
   const [registrationStart, setRegistrationStart] = useState("");
+  const [attendeeLimit, setAttendeeLimit] = useState("");
   const [registrationEnd, setRegistrationEnd] = useState("");
   const [isOnline, setIsOnline] = useState(false);
   const [onlineLink, setOnlineLink] = useState("");
@@ -339,6 +340,11 @@ function EditEventPage() {
         setEndDate(toLocalInputValue(ev.endDate));
         setEventType(ev.eventType);
         setRegistrationStart(toLocalInputValue(ev.registrationStartDate ?? undefined));
+        setAttendeeLimit(
+          typeof ev.invitation?.attendeeLimit === "number"
+            ? String(ev.invitation.attendeeLimit)
+            : "",
+        );
         setRegistrationEnd(toLocalInputValue(ev.registrationEndDate ?? undefined));
         setIsOnline(!!ev.isOnline);
         setOnlineLink(ev.onlineLink ?? "");
@@ -441,6 +447,10 @@ function EditEventPage() {
       if (eventType === "invitation") {
         body.registrationStartDate = registrationStart ? new Date(registrationStart).toISOString() : null;
         body.registrationEndDate = registrationEnd ? new Date(registrationEnd).toISOString() : null;
+        // null clears the cap and falls back to granted capacity.
+        const limit = Number(attendeeLimit);
+        body.attendeeLimit =
+          attendeeLimit.trim() && Number.isInteger(limit) && limit > 0 ? limit : null;
       }
       if (applicationRequired) {
         body.applicationRequired = true;
@@ -809,6 +819,21 @@ function EditEventPage() {
               onEndChange={setEndDate}
             />
           </Field>
+
+          {eventType === "invitation" && (
+            <Field
+              label="How many attendees?"
+              hint="Claiming stops once this many people have a spot. Leave blank for no limit."
+            >
+              <Input
+                type="number"
+                min={1}
+                placeholder="e.g. 40"
+                value={attendeeLimit}
+                onChange={(e) => setAttendeeLimit(e.target.value)}
+              />
+            </Field>
+          )}
 
           {eventType === "invitation" && (
             <Field label="Registration dates">

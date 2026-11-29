@@ -83,6 +83,8 @@ export type EventVenue = {
 };
 
 export type EventInvitation = {
+  // The organizer's own cap. null or absent means fall back to granted capacity.
+  attendeeLimit?: number | null;
   totalCapacity?: number;
   claimedCount?: number;
   availableSlots?: number;
