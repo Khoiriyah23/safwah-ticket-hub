@@ -239,6 +239,7 @@ function CreateEventPage() {
   // by the organizer before they can claim/buy a ticket.
   const [applicationRequired, setApplicationRequired] = useState(false);
   const [bulkTicketing, setBulkTicketing] = useState(false);
+  const [attendeeLimit, setAttendeeLimit] = useState("");
 
   // Bulk issuance produces scannable QR tickets, which an online event has no
   // use for. Clearing it here keeps the two settings from contradicting each
@@ -486,6 +487,10 @@ function CreateEventPage() {
       if (eventType === "invitation") {
         if (registrationStart) body.registrationStartDate = new Date(registrationStart).toISOString();
         if (registrationEnd) body.registrationEndDate = new Date(registrationEnd).toISOString();
+        const limit = Number(attendeeLimit);
+        if (attendeeLimit.trim() && Number.isInteger(limit) && limit > 0) {
+          body.attendeeLimit = limit;
+        }
       }
       if (applicationRequired) {
         body.applicationRequired = true;
@@ -689,6 +694,21 @@ function CreateEventPage() {
                 onEndChange={setEndDate}
               />
             </Field>
+
+            {eventType === "invitation" && (
+              <Field
+                label="How many attendees?"
+                hint="Claiming stops once this many people have a spot. Leave blank for no limit."
+              >
+                <Input
+                  type="number"
+                  min={1}
+                  placeholder="e.g. 40"
+                  value={attendeeLimit}
+                  onChange={(e) => setAttendeeLimit(e.target.value)}
+                />
+              </Field>
+            )}
 
             {eventType === "invitation" && (
               <Field label="Registration dates">
@@ -1103,7 +1123,8 @@ function CreateEventPage() {
                   <>
                     This event is free. Creating it publishes it right away and uses 1 of your{" "}
                     {freeTier.eventsAllowed} free events ({freeTier.eventsRemaining} left). It includes{" "}
-                    {freeTier.guestsPerEvent} guests, and no payment is needed.
+                    {attendeeLimit.trim() || freeTier.guestsPerEvent} attendees, and no payment is
+                    needed.
                   </>
                 ) : (
                   <>
