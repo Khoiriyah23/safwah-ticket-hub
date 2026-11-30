@@ -752,7 +752,9 @@ function CreateEventPage() {
                 <div>
                   <p className="text-sm font-medium text-ink">Issue tickets in bulk</p>
                   <p className="text-xs text-muted-ink">
-                    Upload your attendee list (CSV) and download a QR ticket for each person — you send them yourself
+                    Upload your attendee list (CSV) and download a QR ticket for each person — you send them
+yourself. Bulk events are never free: publishing one needs a guest package, and your free
+events don't apply.
                   </p>
                 </div>
                 <Switch checked={bulkTicketing} onCheckedChange={setBulkTicketing} />
