@@ -246,6 +246,7 @@ function EditEventPage() {
   const [eventType, setEventType] = useState<"paid" | "invitation">("paid");
   const [registrationStart, setRegistrationStart] = useState("");
   const [attendeeLimit, setAttendeeLimit] = useState("");
+  const [bulkTicketing, setBulkTicketing] = useState(false);
   const [registrationEnd, setRegistrationEnd] = useState("");
   const [isOnline, setIsOnline] = useState(false);
   const [onlineLink, setOnlineLink] = useState("");
@@ -345,6 +346,7 @@ function EditEventPage() {
             ? String(ev.invitation.attendeeLimit)
             : "",
         );
+        setBulkTicketing(!!ev.bulkTicketing);
         setRegistrationEnd(toLocalInputValue(ev.registrationEndDate ?? undefined));
         setIsOnline(!!ev.isOnline);
         setOnlineLink(ev.onlineLink ?? "");
@@ -451,6 +453,7 @@ function EditEventPage() {
         const limit = Number(attendeeLimit);
         body.attendeeLimit =
           attendeeLimit.trim() && Number.isInteger(limit) && limit > 0 ? limit : null;
+        body.bulkTicketing = bulkTicketing;
       }
       if (applicationRequired) {
         body.applicationRequired = true;
@@ -819,6 +822,20 @@ function EditEventPage() {
               onEndChange={setEndDate}
             />
           </Field>
+
+          {eventType === "invitation" && !isOnline && (
+            <div className="flex items-center justify-between rounded-lg border border-border-warm p-3">
+              <div>
+                <p className="text-sm font-medium text-ink">Issue tickets in bulk</p>
+                <p className="text-xs text-muted-ink">
+                  Upload a CSV and download a QR ticket for each person. Bulk events are never
+                  free — publishing one needs a guest package, and your free events don't apply.
+                  It can only be switched on while the event is still a draft.
+                </p>
+              </div>
+              <Switch checked={bulkTicketing} onCheckedChange={setBulkTicketing} />
+            </div>
+          )}
 
           {eventType === "invitation" && (
             <Field
