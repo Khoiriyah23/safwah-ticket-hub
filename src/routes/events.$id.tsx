@@ -233,6 +233,10 @@ const [applyError, setApplyError] = useState<string | null>(null);
   // this, a fetch that resolves first reports "no application yet" and puts a
   // blank form back in front of someone who has already submitted.
   const submittingApplyRef = useRef(false);
+
+  // Set when a returning applicant signs in purely to see their status, so the
+  // guest sheet doesn't also fire a checkout or an RSVP claim on the way out.
+  const statusCheckOnlyRef = useRef(false);
   // Paid tickets need a confirmed email (receipts and payment updates), so an
   // unverified session goes through the 6-digit code step first.
   const sessionState = (): "none" | "unverified" | "ok" => {
@@ -488,6 +492,12 @@ const [applyError, setApplyError] = useState<string | null>(null);
         onReady={() => {
           const next = guestSheet;
           setGuestSheet(null);
+          if (statusCheckOnlyRef.current) {
+            statusCheckOnlyRef.current = false;
+            // Nothing to do — the status effect re-runs now that a session
+            // exists and swaps the form for their real application state.
+            return;
+          }
           if (pendingApplyRef.current) {
             pendingApplyRef.current = false;
             void onSubmitApplication();
@@ -781,6 +791,14 @@ const [applyError, setApplyError] = useState<string | null>(null);
                 />
               ) : event.applicationRequired && applicationStatus !== "approved" && applicationStatus !== "unknown" ? (
                 <ApplicationPanel
+                  onAlreadyApplied={
+                    isAuthenticated
+                      ? undefined
+                      : () => {
+                          statusCheckOnlyRef.current = true;
+                          setGuestSheet("claim");
+                        }
+                  }
                   title={event.title}
                   questions={event.applicationForm?.questions ?? []}
                   status={applicationStatus}
@@ -835,6 +853,14 @@ const [applyError, setApplyError] = useState<string | null>(null);
               />
             ) : event.applicationRequired && applicationStatus !== "approved" && applicationStatus !== "unknown" ? (
               <ApplicationPanel
+                onAlreadyApplied={
+                  isAuthenticated
+                    ? undefined
+                    : () => {
+                        statusCheckOnlyRef.current = true;
+                        setGuestSheet("claim");
+                      }
+                }
                 title={event.title}
                 questions={event.applicationForm?.questions ?? []}
                 status={applicationStatus}
@@ -1242,6 +1268,7 @@ function ApplicationPanel({
   busy,
   errorMsg,
   redirectPath,
+  onAlreadyApplied,
 }: {
   title: string;
   questions: ApplicationQuestion[];
@@ -1252,6 +1279,9 @@ function ApplicationPanel({
   busy: boolean;
   errorMsg: string | null;
   redirectPath: string;
+  // Only passed when the visitor is logged out, so someone returning from an
+  // approval email has a way back to their status without the old login wall.
+  onAlreadyApplied?: () => void;
 }) {
   if (status === "loggedOut") {
     return (
@@ -1302,6 +1332,18 @@ function ApplicationPanel({
       <p className="mt-2 text-xs text-muted-ink">
         This event requires an application. The organizer will review your answers before you can get a ticket.
       </p>
+      {onAlreadyApplied && (
+        <p className="mt-2 text-xs text-muted-ink">
+          Already applied?{" "}
+          <button
+            type="button"
+            onClick={onAlreadyApplied}
+            className="font-medium text-ink underline underline-offset-2"
+          >
+            Log in to check your status
+          </button>
+        </p>
+      )}
 
       <div className="mt-5 flex flex-col gap-4 border-t border-border-warm pt-5">
         {questions.map((q) => (
