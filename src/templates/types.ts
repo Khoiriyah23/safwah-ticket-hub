@@ -6,6 +6,22 @@
  * so the two can never disagree about what a template accepts.
  */
 
+export interface ContactItem {
+  name?: string
+  phone?: string
+  role?: string
+}
+
+export interface ColourItem {
+  label?: string
+  hex?: string
+}
+
+export interface FaqItem {
+  question?: string
+  answer?: string
+}
+
 export interface ScheduleItem {
   time?: string
   title?: string
@@ -35,14 +51,21 @@ export interface WeddingContent {
   receptionDetails?: string
 
   faith?: 'none' | 'muslim' | 'christian'
-  verse?: ResolvedVerse | null
+  /** Already flattened at publish — the words themselves, never a library key. */
+  verses?: ResolvedVerse[]
 
   story?: string
+  letter1?: string
+  letter2?: string
   heroPhoto?: string
   gallery?: string[]
 
   schedule?: ScheduleItem[]
   dressCode?: string
+  colours?: ColourItem[]
+  asoEbi?: string
+  contacts?: ContactItem[]
+  faq?: FaqItem[]
   hashtag?: string
 
   accent?: string

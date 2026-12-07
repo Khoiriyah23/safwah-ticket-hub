@@ -57,8 +57,8 @@ export const renderClassicGold: TemplateRenderer = ({ content, siteId, mode, api
   const iso = startIso(c)
   const calendar = googleCalendarUrl(c)
   const maps = mapsUrl(c)
-  const verse = c.verse && c.verse.text ? c.verse : null
-  const verseRtl = verse ? isRtl(verse.text) : false
+  const verses = (c.verses ?? []).filter((v) => v && v.text)
+  const anyRtl = verses.some((v) => isRtl(v.text))
   const items = scheduleItems(c)
   const photos = galleryImages(c)
   const showCountdown = c.showCountdown !== false && Boolean(iso)
@@ -70,8 +70,8 @@ export const renderClassicGold: TemplateRenderer = ({ content, siteId, mode, api
 
   // Amiri is only loaded when there is right-to-left text on the page. A
   // Christian couple, or one who chose no verse, never downloads an Arabic face.
-  const fonts = verseRtl
-    ? 'family=Amiri:wght@400;700&family=Cormorant+Garamond:wght@300;400;500;600'
+  const fonts = anyRtl
+      ? 'family=Amiri:wght@400;700&family=Cormorant+Garamond:wght@300;400;500;600'
     : 'family=Cormorant+Garamond:wght@300;400;500;600'
 
   const description = [names, dateLong, c.venueName].filter(Boolean).join(' \u00B7 ')
@@ -85,13 +85,23 @@ export const renderClassicGold: TemplateRenderer = ({ content, siteId, mode, api
       </div>
     </div>`
 
-  const verseBlock = verse
+  // Direction is decided per verse, not per page: a couple may pair an Arabic
+  // ayah with an English hadith translation, and each needs its own treatment.
+  const verseBlock = verses.length
     ? `
     <section class="band">
       <div class="wrap center">
-        <p class="verse ${verseRtl ? 'rtl' : ''}" ${verseRtl ? 'dir="rtl" lang="ar"' : ''}>${esc(verse.text)}</p>
-        ${verse.translation ? `<p class="verse-tr">${esc(verse.translation)}</p>` : ''}
-        ${verse.source ? `<p class="verse-src">${esc(verse.source)}</p>` : ''}
+        ${verses
+          .map((v) => {
+            const rtl = isRtl(v.text)
+            return `
+        <figure class="verse-item">
+          <p class="verse ${rtl ? 'rtl' : ''}" ${rtl ? 'dir="rtl" lang="ar"' : ''}>${esc(v.text)}</p>
+          ${v.translation ? `<p class="verse-tr">${esc(v.translation)}</p>` : ''}
+          ${v.source ? `<figcaption class="verse-src">${esc(v.source)}</figcaption>` : ''}
+        </figure>`
+          })
+          .join('')}
       </div>
     </section>`
     : ''
@@ -358,6 +368,8 @@ header.hero .tagline{margin:14px 0 0;font-size:1.02rem;opacity:.72}
 
 .band{background:var(--deep);color:var(--cream);padding:54px 0;margin:10px 0}
 .band .label{color:var(--accent)}
+.verse-item{margin:0 0 44px}
+.verse-item:last-child{margin-bottom:0}
 .verse{font-size:1.18rem;line-height:1.95;margin:0}
 .verse.rtl{font-family:"Amiri",serif;font-size:1.6rem;line-height:2.1}
 .verse-tr{margin:18px 0 0;opacity:.82;font-style:italic}
