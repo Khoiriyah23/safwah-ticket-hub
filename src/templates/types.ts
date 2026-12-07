@@ -84,6 +84,7 @@ export interface WeddingContent {
   showCountdown?: boolean
   rsvpEnabled?: boolean
   rsvpDeadline?: string
+  wishesEnabled?: boolean
 }
 
 export interface RenderOptions {

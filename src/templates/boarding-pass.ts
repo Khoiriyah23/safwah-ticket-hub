@@ -64,6 +64,7 @@ export const renderBoardingPass: TemplateRenderer = ({ content, siteId, mode, ap
 
   const showCountdown = c.showCountdown !== false && Boolean(iso)
   const showRsvp = rsvpOpen(c) && (preview || Boolean(apiBase))
+  const showWishes = c.wishesEnabled !== false && (preview || Boolean(apiBase))
 
   // Defaults that make an untouched pass look deliberate rather than blank.
   const airline = c.airline?.trim() || (letters.length === 2 ? `${letters[0]} & ${letters[1]} Airways` : 'Forever Airways')
@@ -308,6 +309,32 @@ export const renderBoardingPass: TemplateRenderer = ({ content, siteId, mode, ap
   </section>`
     : ''
 
+  const wishesBlock = showWishes
+    ? `
+  <section class="wrap sec reveal" id="wishes">
+    <p class="eyebrow">Leave us a prayer</p>
+    <h2>Well Wishes</h2>
+    <p class="body muted">${muslim ? 'Leave a du\u2019a' : 'Leave a prayer'} or a warm wish for the couple, and read the words others have left.</p>
+    ${preview ? '<p class="note">This is a preview. The wall works once your site is published.</p>' : ''}
+    <form id="wishForm" data-endpoint="${esc(apiBase ? `${apiBase}/sites/${siteId}/wishes` : '')}" novalidate>
+      <fieldset ${preview ? 'disabled' : ''}>
+        <label>Your name
+          <input name="displayName" type="text" maxlength="60" required autocomplete="name">
+        </label>
+        <label>Your wish
+          <textarea name="message" rows="4" maxlength="600" required></textarea>
+        </label>
+        <div class="hp" aria-hidden="true">
+          <label>Website<input name="website" type="text" tabindex="-1" autocomplete="off"></label>
+        </div>
+        <button type="submit">Post wish</button>
+      </fieldset>
+    </form>
+    <p id="wishMsg" class="note" role="status" aria-live="polite"></p>
+    <div id="wishList" class="wishes" data-src="${esc(apiBase ? `${apiBase}/sites/${siteId}/wishes` : '')}"></div>
+  </section>`
+    : ''
+
   const rsvpBlock = showRsvp
     ? `
   <section class="wrap sec reveal" id="rsvp">
@@ -548,6 +575,10 @@ button[type=submit][disabled]{opacity:.5;cursor:default}
 .note.ok{color:#1F6F43;opacity:1}
 .note.err{color:#A3341F;opacity:1}
 
+.wishes{margin:26px 0 0}
+.wish{background:var(--card);border-radius:14px;padding:20px 22px;margin:0 0 10px}
+.wish p{margin:0;font-style:italic;opacity:.85}
+.wish cite{display:block;margin-top:12px;font-style:normal;font-size:.56rem;letter-spacing:.18em;text-transform:uppercase;color:var(--accent)}
 .faq details{background:var(--card);border-radius:12px;margin:0 0 9px;overflow:hidden}
 .faq summary{list-style:none;cursor:pointer;padding:16px 18px;font-weight:500;color:var(--deep);
   display:flex;justify-content:space-between;align-items:center;gap:12px}
@@ -605,6 +636,7 @@ ${asoEbiBlock}
 ${scheduleBlock}
 ${lettersBlock}
 ${galleryBlock}
+${wishesBlock}
 ${rsvpBlock}
 ${faqBlock}
 
@@ -676,6 +708,65 @@ ${showRsvp ? '<a class="sticky" href="#rsvp">RSVP</a>' : ''}
       var atForm=rsvp&&rsvp.getBoundingClientRect().top<window.innerHeight*0.9;
       sticky.className='sticky'+(past&&!atForm?' show':'');
     },{passive:true});
+  }
+
+  // The wall is the one place content reaches this page without passing
+  // through esc(), because it arrives as JSON after load. Every value is set
+  // with textContent, so a wish can never carry markup onto the page.
+  var wishList=document.getElementById('wishList');
+  var wishSrc=wishList?wishList.getAttribute('data-src'):'';
+  if(wishList&&wishSrc){
+    fetch(wishSrc).then(function(r){ return r.json() }).then(function(data){
+      var rows=(data&&data.wishes)||[];
+      if(!rows.length){
+        var none=document.createElement('p');
+        none.className='note';
+        none.textContent='No wishes yet. Be the first.';
+        wishList.appendChild(none);
+        return;
+      }
+      rows.forEach(function(w){
+        var card=document.createElement('blockquote');
+        card.className='wish';
+        var body=document.createElement('p');
+        body.textContent=w.message||'';
+        var who=document.createElement('cite');
+        who.textContent='\u2014 '+(w.displayName||'');
+        card.appendChild(body); card.appendChild(who);
+        wishList.appendChild(card);
+      });
+    }).catch(function(){});
+  }
+
+  var wishForm=document.getElementById('wishForm');
+  var wishEndpoint=wishForm?wishForm.getAttribute('data-endpoint'):'';
+  if(wishForm&&wishEndpoint){
+    var wishOut=document.getElementById('wishMsg');
+    wishForm.addEventListener('submit',function(event){
+      event.preventDefault();
+      if(!wishForm.reportValidity()) return;
+      var wishBtn=wishForm.querySelector('button[type=submit]');
+      wishBtn.disabled=true; wishOut.className='note'; wishOut.textContent='Sending...';
+      var payload={}; new FormData(wishForm).forEach(function(value,key){ payload[key]=value });
+      fetch(wishEndpoint,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(payload)})
+        .then(function(r){ return r.json().then(function(j){ return {ok:r.ok,json:j} }) })
+        .then(function(result){
+          if(result.ok){
+            wishForm.style.display='none';
+            wishOut.className='note ok';
+            wishOut.textContent=result.json.message||'Thank you';
+          } else {
+            wishOut.className='note err';
+            wishOut.textContent=result.json.message||'Please check your message and try again';
+            wishBtn.disabled=false;
+          }
+        })
+        .catch(function(){
+          wishOut.className='note err';
+          wishOut.textContent='Network problem. Please try again.';
+          wishBtn.disabled=false;
+        });
+    });
   }
 
   var form=document.getElementById('rsvpForm');
