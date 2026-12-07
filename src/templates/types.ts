@@ -68,6 +68,18 @@ export interface WeddingContent {
   faq?: FaqItem[]
   hashtag?: string
 
+  // Boarding-pass only. All optional; the renderer supplies defaults.
+  airline?: string
+  flightCode?: string
+  originCode?: string
+  originLabel?: string
+  destCode?: string
+  destLabel?: string
+  gate?: string
+  ticketClass?: string
+  seatNote?: string
+  boardingNote?: string
+
   accent?: string
   showCountdown?: boolean
   rsvpEnabled?: boolean
