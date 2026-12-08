@@ -31,3 +31,5 @@ dist-ssr
 *.sln
 *.sw?
 .env
+# Throwaway harness for rendering invitation templates outside the app.
+.preview/
