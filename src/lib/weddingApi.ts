@@ -1,5 +1,4 @@
 import { apiDownload, apiFetch } from "./api";
-import type { ResolvedVerse } from "../templates/types";
 
 /**
  * The wedding builder's API client.
@@ -308,49 +307,4 @@ export async function moderateWeddingWish(
 
 export async function deleteWeddingWish(siteId: string, wishId: string): Promise<void> {
   await apiFetch(`${BASE}/sites/${siteId}/wishes/${wishId}`, { method: "DELETE" });
-}
-
-// ---------------------------------------------------------------------------
-// Verse resolution
-//
-// Draft content stores a verse row as { pick, text, translation, source }.
-// The renderer wants flat ResolvedVerse objects. publishSite does this on the
-// server; the preview has to do exactly the same thing here, or the couple
-// sees one thing in the builder and publishes another.
-// ---------------------------------------------------------------------------
-
-export function resolveVerseRows(
-  content: Record<string, unknown>,
-  library: WeddingVerse[],
-): ResolvedVerse[] {
-  if (!content.faith || content.faith === "none") return [];
-
-  const rows = Array.isArray(content.verses)
-    ? (content.verses as Record<string, unknown>[])
-    : [];
-
-  const out: ResolvedVerse[] = [];
-  for (const row of rows) {
-    if (!row) continue;
-
-    const picked =
-      row.pick === "custom" ? null : (library.find((v) => v.value === row.pick) ?? null);
-
-    if (picked) {
-      out.push({
-        text: picked.text,
-        translation: picked.translation,
-        source: picked.source,
-      });
-      continue;
-    }
-
-    if (!row.text) continue;
-    out.push({
-      text: String(row.text),
-      translation: row.translation ? String(row.translation) : null,
-      source: row.source ? String(row.source) : null,
-    });
-  }
-  return out;
 }
