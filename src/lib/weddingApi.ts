@@ -235,6 +235,14 @@ export async function checkWeddingSlug(slug: string, siteId?: string): Promise<S
   return apiFetch<SlugVerdict>(`${BASE}/slugs/check?${params.toString()}`);
 }
 
+/** Links built from the couple's names, already filtered to free ones. */
+export async function suggestWeddingSlugs(siteId: string): Promise<string[]> {
+  const res = await apiFetch<{ suggestions: string[] }>(
+    `${BASE}/slugs/suggest?siteId=${encodeURIComponent(siteId)}`,
+  );
+  return res.suggestions;
+}
+
 export async function setWeddingSlug(
   siteId: string,
   slug: string,

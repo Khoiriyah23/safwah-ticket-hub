@@ -4,6 +4,7 @@ import { AlertCircle, ArrowLeft, Check, ExternalLink, Loader2 } from "lucide-rea
 import { Button } from "@/components/ui/button";
 import { RequireAuth } from "@/components/RequireAuth";
 import { WeddingForm } from "@/components/WeddingForm";
+import { WeddingPublish } from "@/components/WeddingPublish";
 import {
   fetchWeddingSite,
   fetchWeddingTemplates,
@@ -42,6 +43,7 @@ function WeddingEditorPage() {
   const [previewHtml, setPreviewHtml] = useState("");
   const [previewing, setPreviewing] = useState(false);
   const [pane, setPane] = useState<"edit" | "preview">("edit");
+  const [publishOpen, setPublishOpen] = useState(false);
 
   // Only autosave what the couple actually touched. Loading the site sets
   // content once, and that must not count as an edit.
@@ -171,7 +173,12 @@ function WeddingEditorPage() {
             )}
           </p>
         </div>
-        <SaveBadge state={saveState} />
+        <div className="flex items-center gap-3">
+          <SaveBadge state={saveState} />
+          <Button size="sm" onClick={() => setPublishOpen(true)}>
+            {site.status === "published" ? "Manage link" : "Publish"}
+          </Button>
+        </div>
       </header>
 
       {/* One pane at a time on a phone; both at once once there is room. */}
@@ -229,12 +236,18 @@ function WeddingEditorPage() {
               )}
             </div>
             <p className="mt-2 text-xs text-muted-ink">
-              The RSVP form is switched off while this is a draft. Choosing your link and
-              publishing comes next.
+              The RSVP form is switched off in this preview. It works on the published page.
             </p>
           </div>
         </div>
       </div>
+
+      <WeddingPublish
+        open={publishOpen}
+        onOpenChange={setPublishOpen}
+        site={site}
+        onUpdated={setSite}
+      />
     </div>
   );
 }
