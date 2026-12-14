@@ -44,6 +44,10 @@ function WeddingEditorPage() {
   const [previewing, setPreviewing] = useState(false);
   const [pane, setPane] = useState<"edit" | "preview">("edit");
   const [publishOpen, setPublishOpen] = useState(false);
+  // Saved is not the same as live. The published page is bytes rendered at
+  // publish time, so edits do not reach guests until the couple says so —
+  // and nothing on screen said that until now.
+  const [unpublished, setUnpublished] = useState(false);
 
   // Only autosave what the couple actually touched. Loading the site sets
   // content once, and that must not count as an edit.
@@ -82,7 +86,10 @@ function WeddingEditorPage() {
     setSaveState("saving");
     const timer = setTimeout(() => {
       updateWeddingDraft(siteId, content)
-        .then(() => setSaveState("saved"))
+        .then(() => {
+          setSaveState("saved");
+          setUnpublished(true);
+        })
         .catch(() => setSaveState("error"));
     }, SAVE_DELAY);
     return () => clearTimeout(timer);
@@ -181,6 +188,17 @@ function WeddingEditorPage() {
         </div>
       </header>
 
+      {site.status === "published" && unpublished && (
+        <div className="mt-4 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-border-warm bg-surface px-4 py-3">
+          <p className="text-sm text-ink">
+            Your changes aren't on your live page yet.
+          </p>
+          <Button size="sm" variant="outline" onClick={() => setPublishOpen(true)}>
+            Republish
+          </Button>
+        </div>
+      )}
+
       {/* One pane at a time on a phone; both at once once there is room. */}
       <div className="mt-6 flex gap-2 lg:hidden">
         {(["edit", "preview"] as const).map((p) => (
@@ -246,7 +264,10 @@ function WeddingEditorPage() {
         open={publishOpen}
         onOpenChange={setPublishOpen}
         site={site}
-        onUpdated={setSite}
+        onUpdated={(next) => {
+          setSite(next);
+          if (next.status === "published") setUnpublished(false);
+        }}
       />
     </div>
   );

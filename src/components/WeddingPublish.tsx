@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import { Check, Copy, ExternalLink, Loader2 } from "lucide-react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
+import { useConfirmDialog } from "@/hooks/use-confirm-dialog";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import {
@@ -44,6 +45,7 @@ export function WeddingPublish({
   const [missing, setMissing] = useState<string[]>([]);
 
   const checkSeq = useRef(0);
+  const { confirm, ConfirmDialog } = useConfirmDialog();
 
   // Offer links built from their names, but only to a couple who has none.
   useEffect(() => {
@@ -112,7 +114,19 @@ export function WeddingPublish({
     }
   }
 
-  async function unpublish() {
+   async function unpublish() {
+    // One click should not take down a page three hundred guests already
+    // have in their WhatsApp.
+    const sure = await confirm({
+      title: "Take your invitation offline?",
+      description:
+        "Anyone opening your link will be told there is no site there. Nothing you have written is lost, and publishing again brings it straight back.",
+      confirmLabel: "Take offline",
+      cancelLabel: "Keep it live",
+      destructive: true,
+    });
+    if (!sure) return;
+
     setPublishing(true);
     try {
       onUpdated(await unpublishWeddingSite(site._id));
@@ -130,7 +144,9 @@ export function WeddingPublish({
   const canSaveLink = dirtySlug && !!slug.trim() && verdict?.available !== false;
 
   return (
-    <Dialog open={open} onOpenChange={onOpenChange}>
+    <>
+      {ConfirmDialog}
+      <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="max-h-[85vh] max-w-lg overflow-y-auto">
         <DialogHeader>
           <DialogTitle className="font-display text-2xl text-ink">
@@ -284,7 +300,8 @@ export function WeddingPublish({
             <p className="text-xs text-muted-ink">Save your link before publishing.</p>
           )}
         </div>
-      </DialogContent>
-    </Dialog>
+        </DialogContent>
+      </Dialog>
+    </>
   );
 }
