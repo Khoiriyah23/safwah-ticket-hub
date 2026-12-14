@@ -283,6 +283,35 @@ export async function fetchWeddingUploadSignature(siteId: string): Promise<Uploa
   return res.upload;
 }
 
+/**
+ * Straight to Cloudinary, not through the API — a dozen wedding photos would
+ * otherwise cross the VPS twice for no benefit.
+ *
+ * The signature covers folder and timestamp only, so nothing else may be
+ * added to this form or Cloudinary rejects it.
+ */
+export async function uploadWeddingImage(siteId: string, file: File): Promise<string> {
+  const upload = await fetchWeddingUploadSignature(siteId);
+
+  const form = new FormData();
+  form.append("file", file);
+  form.append("api_key", upload.apiKey);
+  form.append("timestamp", String(upload.timestamp));
+  form.append("folder", upload.folder);
+  form.append("signature", upload.signature);
+
+  const res = await fetch(
+    `https://api.cloudinary.com/v1_1/${upload.cloudName}/image/upload`,
+    { method: "POST", body: form },
+  );
+
+  if (!res.ok) throw { status: res.status, message: "That photo could not be uploaded" };
+
+  const json = (await res.json()) as { secure_url?: string };
+  if (!json.secure_url) throw { message: "That photo could not be uploaded" };
+  return json.secure_url;
+}
+
 // ---------------------------------------------------------------------------
 // RSVPs
 // ---------------------------------------------------------------------------

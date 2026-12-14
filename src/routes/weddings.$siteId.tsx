@@ -195,7 +195,12 @@ function WeddingEditorPage() {
 
       <div className="mt-6 grid gap-8 lg:grid-cols-[minmax(0,1fr)_minmax(0,420px)]">
         <div className={pane === "edit" ? "" : "hidden lg:block"}>
-          <WeddingForm template={template} value={content} onChange={onChange} />
+          <WeddingForm
+            template={template}
+            value={content}
+            onChange={onChange}
+            siteId={siteId}
+          />
         </div>
 
         <div className={pane === "preview" ? "" : "hidden lg:block"}>

@@ -10,6 +10,7 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { ArrowDown, ArrowUp, Plus, X } from "lucide-react";
+import { WeddingImages } from "@/components/WeddingImages";
 import type { FieldDef, ListItemField, WeddingTemplate } from "@/lib/weddingApi";
 
 type Content = Record<string, unknown>;
@@ -221,10 +222,12 @@ function FieldRow({
   field,
   content,
   onSet,
+  siteId,
 }: {
   field: FieldDef;
   content: Content;
   onSet: (key: string, value: unknown) => void;
+  siteId: string;
 }) {
   const id = `f-${field.key}`;
   const current = content[field.key];
@@ -360,11 +363,30 @@ function FieldRow({
       );
 
     case "image":
+      return (
+        <div className="space-y-1.5">
+          {label}
+          <WeddingImages
+            siteId={siteId}
+            values={str(current) ? [str(current)] : []}
+            onValues={(next) => onSet(field.key, next[0] ?? "")}
+            max={1}
+          />
+          {help}
+        </div>
+      );
+
     case "gallery":
       return (
-        <div className="rounded-lg border border-dashed border-border-warm p-4">
-          <p className="text-sm font-medium text-ink">{field.label}</p>
-          <p className="mt-0.5 text-xs text-muted-ink">Not editable yet</p>
+        <div className="space-y-1.5">
+          {label}
+          <WeddingImages
+            siteId={siteId}
+            values={Array.isArray(current) ? (current as string[]) : []}
+            onValues={(next) => onSet(field.key, next)}
+            max={field.max}
+          />
+          {help}
         </div>
       );
   }
@@ -374,10 +396,12 @@ export function WeddingForm({
   template,
   value,
   onChange,
+  siteId,
 }: {
   template: WeddingTemplate;
   value: Content;
   onChange: (next: Content) => void;
+  siteId: string;
 }) {
   function onSet(key: string, v: unknown) {
     onChange({ ...value, [key]: v });
@@ -399,7 +423,7 @@ export function WeddingForm({
             {group.help && <p className="mt-0.5 text-sm text-muted-ink">{group.help}</p>}
             <div className="mt-4 space-y-5 rounded-2xl border border-border-warm bg-surface p-5">
               {fields.map((f) => (
-                <FieldRow key={f.key} field={f} content={value} onSet={onSet} />
+                <FieldRow key={f.key} field={f} content={value} onSet={onSet} siteId={siteId} />
               ))}
             </div>
           </section>
