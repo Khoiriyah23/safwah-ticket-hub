@@ -39,6 +39,8 @@ export type ListItemField = {
   placeholder?: string;
   maxLength?: number;
   required?: boolean;
+  requiredWhen?: { key: string; equals: string[] };
+  showWhen?: { key: string; equals: string[] };
   options?: SelectOption[];
   default?: string;
 };

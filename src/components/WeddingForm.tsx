@@ -9,7 +9,8 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-import type { FieldDef, WeddingTemplate } from "@/lib/weddingApi";
+import { ArrowDown, ArrowUp, Plus, X } from "lucide-react";
+import type { FieldDef, ListItemField, WeddingTemplate } from "@/lib/weddingApi";
 
 type Content = Record<string, unknown>;
 
@@ -23,6 +24,197 @@ const str = (v: unknown): string => (typeof v === "string" ? v : v == null ? "" 
 function isVisible(field: FieldDef, content: Content): boolean {
   if (!field.showWhen?.length) return true;
   return field.showWhen.every((c) => c.equals.includes(str(content[c.key])));
+}
+
+type Row = Record<string, unknown>;
+type ListField = Extract<FieldDef, { type: "list" }>;
+
+/** An item hidden by showWhen is one the server fills in — a library verse
+ *  resolves its own words, so asking for them would be noise. */
+const itemVisible = (item: ListItemField, row: Row): boolean =>
+  !item.showWhen || item.showWhen.equals.includes(str(row[item.showWhen.key]));
+
+const itemDemanded = (item: ListItemField, row: Row): boolean =>
+  item.requiredWhen
+    ? item.requiredWhen.equals.includes(str(row[item.requiredWhen.key]))
+    : Boolean(item.required);
+
+/** Values a freshly added row starts with, from whichever items declare one. */
+const blankRow = (field: ListField): Row =>
+  Object.fromEntries(
+    field.itemFields.filter((i) => i.default != null).map((i) => [i.key, i.default]),
+  );
+
+function ListRows({
+  field,
+  rows,
+  onRows,
+  faith,
+}: {
+  field: ListField;
+  rows: Row[];
+  onRows: (next: Row[]) => void;
+  faith: string;
+}) {
+  const put = (index: number, key: string, value: unknown) =>
+    onRows(rows.map((row, i) => (i === index ? { ...row, [key]: value } : row)));
+
+  const move = (index: number, by: number) => {
+    const to = index + by;
+    if (to < 0 || to >= rows.length) return;
+    const next = [...rows];
+    [next[index], next[to]] = [next[to], next[index]];
+    onRows(next);
+  };
+
+  return (
+    <div className="space-y-3">
+      {rows.map((row, index) => (
+        <div key={index} className="rounded-xl border border-border-warm bg-paper p-4">
+          <div className="mb-3 flex items-center justify-between">
+            <span className="text-xs font-medium uppercase tracking-wider text-muted-ink">
+              {index + 1}
+            </span>
+            <div className="flex items-center gap-1">
+              <button
+                type="button"
+                aria-label="Move up"
+                disabled={index === 0}
+                onClick={() => move(index, -1)}
+                className="rounded p-1 text-muted-ink hover:bg-ink/5 disabled:opacity-30"
+              >
+                <ArrowUp className="h-3.5 w-3.5" />
+              </button>
+              <button
+                type="button"
+                aria-label="Move down"
+                disabled={index === rows.length - 1}
+                onClick={() => move(index, 1)}
+                className="rounded p-1 text-muted-ink hover:bg-ink/5 disabled:opacity-30"
+              >
+                <ArrowDown className="h-3.5 w-3.5" />
+              </button>
+              <button
+                type="button"
+                aria-label="Remove"
+                onClick={() => onRows(rows.filter((_, i) => i !== index))}
+                className="rounded p-1 text-muted-ink hover:bg-ink/5 hover:text-destructive"
+              >
+                <X className="h-3.5 w-3.5" />
+              </button>
+            </div>
+          </div>
+
+          <div className="space-y-3">
+            {field.itemFields.filter((item) => itemVisible(item, row)).map((item) => {
+              const id = `${field.key}-${index}-${item.key}`;
+              const current = str(row[item.key]);
+              const itemLabel = (
+                <Label htmlFor={id} className="text-xs font-medium text-ink">
+                  {item.label}
+                  {itemDemanded(item, row) && <span className="ml-1 text-muted-ink">*</span>}
+                </Label>
+              );
+
+              if (item.type === "select") {
+                const options = (item.options ?? []).filter(
+                  (o) => !o.tradition || !faith || faith === "none" || o.tradition === faith,
+                );
+                return (
+                  <div key={item.key} className="space-y-1">
+                    {itemLabel}
+                    <Select
+                      value={current || item.default || ""}
+                      onValueChange={(v) => put(index, item.key, v)}
+                    >
+                      <SelectTrigger id={id} className="bg-surface">
+                        <SelectValue />
+                      </SelectTrigger>
+                      <SelectContent>
+                        {options.map((o) => (
+                          <SelectItem key={o.value} value={o.value}>
+                            {o.label}
+                          </SelectItem>
+                        ))}
+                      </SelectContent>
+                    </Select>
+                  </div>
+                );
+              }
+
+              if (item.type === "textarea") {
+                return (
+                  <div key={item.key} className="space-y-1">
+                    {itemLabel}
+                    <Textarea
+                      id={id}
+                      rows={3}
+                      value={current}
+                      maxLength={item.maxLength}
+                      placeholder={item.placeholder}
+                      onChange={(e) => put(index, item.key, e.target.value)}
+                    />
+                  </div>
+                );
+              }
+
+              if (item.type === "color") {
+                return (
+                  <div key={item.key} className="space-y-1">
+                    {itemLabel}
+                    <div className="flex items-center gap-2">
+                      <input
+                        id={id}
+                        type="color"
+                        value={current || item.default || "#000000"}
+                        onChange={(e) => put(index, item.key, e.target.value)}
+                        className="h-9 w-12 cursor-pointer rounded border border-border-warm bg-transparent p-1"
+                      />
+                      <Input
+                        aria-label={`${item.label} hex value`}
+                        value={current || item.default || ""}
+                        onChange={(e) => put(index, item.key, e.target.value)}
+                        className="w-32 font-mono text-sm"
+                      />
+                    </div>
+                  </div>
+                );
+              }
+
+              return (
+                <div key={item.key} className="space-y-1">
+                  {itemLabel}
+                  <Input
+                    id={id}
+                    type={item.type === "time" ? "time" : "text"}
+                    value={current}
+                    maxLength={item.maxLength}
+                    placeholder={item.placeholder}
+                    onChange={(e) => put(index, item.key, e.target.value)}
+                  />
+                </div>
+              );
+            })}
+          </div>
+        </div>
+      ))}
+
+      {rows.length < field.max ? (
+        <button
+          type="button"
+          onClick={() => onRows([...rows, blankRow(field)])}
+          className="flex w-full items-center justify-center gap-1.5 rounded-xl border border-dashed border-border-warm py-3 text-sm text-muted-ink transition-colors hover:bg-ink/5 hover:text-ink"
+        >
+          <Plus className="h-4 w-4" />
+          {field.addLabel}
+        </button>
+      ) : (
+        <p className="text-xs text-muted-ink">
+          That's the most you can add here ({field.max}).
+        </p>
+      )}
+    </div>
+  );
 }
 
 function FieldRow({
@@ -154,6 +346,19 @@ function FieldRow({
     // marker rather than nothing, so a missing section is visible instead of
     // silently absent.
     case "list":
+      return (
+        <div className="space-y-1.5">
+          {label}
+          {help}
+          <ListRows
+            field={field}
+            rows={Array.isArray(current) ? (current as Row[]) : []}
+            onRows={(next) => onSet(field.key, next)}
+            faith={str(content.faith)}
+          />
+        </div>
+      );
+
     case "image":
     case "gallery":
       return (
