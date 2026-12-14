@@ -1,4 +1,4 @@
-import { apiDownload, apiFetch } from "./api";
+import { apiDownload, apiFetch, apiText } from "./api";
 
 /**
  * The wedding builder's API client.
@@ -241,6 +241,21 @@ export async function setWeddingSlug(
     `${BASE}/sites/${siteId}/slug`,
     { method: "PATCH", body: JSON.stringify({ slug }) },
   );
+}
+
+/**
+ * The draft as a full HTML page, rendered by the server with the same
+ * function publishing uses. Returns the document itself, for a sandboxed
+ * iframe — never for innerHTML.
+ */
+export async function previewWeddingSite(
+  siteId: string,
+  draftContent: Record<string, unknown>,
+): Promise<string> {
+  return apiText(`${BASE}/sites/${siteId}/preview`, {
+    method: "POST",
+    body: JSON.stringify({ draftContent }),
+  });
 }
 
 export async function publishWeddingSite(
