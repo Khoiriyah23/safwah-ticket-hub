@@ -72,6 +72,35 @@ export async function apiDownload(path: string, fallbackFilename: string): Promi
 
 // ============ Event types ============
 
+// For endpoints that return a document rather than JSON. The wedding preview
+// returns a whole HTML page, which apiFetch would try to parse as JSON.
+export async function apiText(path: string, options: RequestInit = {}): Promise<string> {
+  const token =
+    typeof window !== "undefined" ? window.localStorage.getItem(TOKEN_KEY) : null;
+  const res = await fetch(`${API_BASE}${path}`, {
+    ...options,
+    headers: {
+      "Content-Type": "application/json",
+      ...(token ? { Authorization: `Bearer ${token}` } : {}),
+      ...(options.headers ?? {}),
+    },
+  });
+
+  if (!res.ok) {
+    // An error from this route is still JSON, even though success is not.
+    let message = res.statusText;
+    try {
+      const data = (await res.json()) as { message?: string };
+      if (data?.message) message = data.message;
+    } catch {
+      // no JSON body
+    }
+    throw { status: res.status, message } as { status?: number; message?: string };
+  }
+
+  return res.text();
+}
+
 export type EventVenue = {
   name?: string;
   address?: string;
