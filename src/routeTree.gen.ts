@@ -22,9 +22,11 @@ import { Route as DesignSystemRouteImport } from './routes/design-system'
 import { Route as AdminRouteImport } from './routes/admin'
 import { Route as AccountRouteImport } from './routes/account'
 import { Route as IndexRouteImport } from './routes/index'
+import { Route as WeddingsIndexRouteImport } from './routes/weddings.index'
 import { Route as OrganizerIndexRouteImport } from './routes/organizer.index'
 import { Route as EventsIndexRouteImport } from './routes/events.index'
 import { Route as AdminIndexRouteImport } from './routes/admin.index'
+import { Route as WeddingsSiteIdRouteImport } from './routes/weddings.$siteId'
 import { Route as TicketsTicketCodeRouteImport } from './routes/tickets.$ticketCode'
 import { Route as PaymentVerifyRouteImport } from './routes/payment.verify'
 import { Route as OrganizerSettingsRouteImport } from './routes/organizer.settings'
@@ -119,6 +121,11 @@ const IndexRoute = IndexRouteImport.update({
   path: '/',
   getParentRoute: () => rootRouteImport,
 } as any)
+const WeddingsIndexRoute = WeddingsIndexRouteImport.update({
+  id: '/weddings/',
+  path: '/weddings/',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const OrganizerIndexRoute = OrganizerIndexRouteImport.update({
   id: '/',
   path: '/',
@@ -133,6 +140,11 @@ const AdminIndexRoute = AdminIndexRouteImport.update({
   id: '/',
   path: '/',
   getParentRoute: () => AdminRoute,
+} as any)
+const WeddingsSiteIdRoute = WeddingsSiteIdRouteImport.update({
+  id: '/weddings/$siteId',
+  path: '/weddings/$siteId',
+  getParentRoute: () => rootRouteImport,
 } as any)
 const TicketsTicketCodeRoute = TicketsTicketCodeRouteImport.update({
   id: '/tickets/$ticketCode',
@@ -313,9 +325,11 @@ export interface FileRoutesByFullPath {
   '/organizer/settings': typeof OrganizerSettingsRoute
   '/payment/verify': typeof PaymentVerifyRoute
   '/tickets/$ticketCode': typeof TicketsTicketCodeRoute
+  '/weddings/$siteId': typeof WeddingsSiteIdRoute
   '/admin/': typeof AdminIndexRoute
   '/events/': typeof EventsIndexRoute
   '/organizer/': typeof OrganizerIndexRoute
+  '/weddings/': typeof WeddingsIndexRoute
   '/events/$id/merch': typeof EventsIdMerchRoute
   '/organizer/scan/$eventId': typeof OrganizerScanEventIdRoute
   '/organizer/events/$id/analytics': typeof OrganizerEventsIdAnalyticsRoute
@@ -357,9 +371,11 @@ export interface FileRoutesByTo {
   '/organizer/settings': typeof OrganizerSettingsRoute
   '/payment/verify': typeof PaymentVerifyRoute
   '/tickets/$ticketCode': typeof TicketsTicketCodeRoute
+  '/weddings/$siteId': typeof WeddingsSiteIdRoute
   '/admin': typeof AdminIndexRoute
   '/events': typeof EventsIndexRoute
   '/organizer': typeof OrganizerIndexRoute
+  '/weddings': typeof WeddingsIndexRoute
   '/events/$id/merch': typeof EventsIdMerchRoute
   '/organizer/scan/$eventId': typeof OrganizerScanEventIdRoute
   '/organizer/events/$id/analytics': typeof OrganizerEventsIdAnalyticsRoute
@@ -404,9 +420,11 @@ export interface FileRoutesById {
   '/organizer/settings': typeof OrganizerSettingsRoute
   '/payment/verify': typeof PaymentVerifyRoute
   '/tickets/$ticketCode': typeof TicketsTicketCodeRoute
+  '/weddings/$siteId': typeof WeddingsSiteIdRoute
   '/admin/': typeof AdminIndexRoute
   '/events/': typeof EventsIndexRoute
   '/organizer/': typeof OrganizerIndexRoute
+  '/weddings/': typeof WeddingsIndexRoute
   '/events_/$id/merch': typeof EventsIdMerchRoute
   '/organizer_/scan/$eventId': typeof OrganizerScanEventIdRoute
   '/organizer/events/$id/analytics': typeof OrganizerEventsIdAnalyticsRoute
@@ -452,9 +470,11 @@ export interface FileRouteTypes {
     | '/organizer/settings'
     | '/payment/verify'
     | '/tickets/$ticketCode'
+    | '/weddings/$siteId'
     | '/admin/'
     | '/events/'
     | '/organizer/'
+    | '/weddings/'
     | '/events/$id/merch'
     | '/organizer/scan/$eventId'
     | '/organizer/events/$id/analytics'
@@ -496,9 +516,11 @@ export interface FileRouteTypes {
     | '/organizer/settings'
     | '/payment/verify'
     | '/tickets/$ticketCode'
+    | '/weddings/$siteId'
     | '/admin'
     | '/events'
     | '/organizer'
+    | '/weddings'
     | '/events/$id/merch'
     | '/organizer/scan/$eventId'
     | '/organizer/events/$id/analytics'
@@ -542,9 +564,11 @@ export interface FileRouteTypes {
     | '/organizer/settings'
     | '/payment/verify'
     | '/tickets/$ticketCode'
+    | '/weddings/$siteId'
     | '/admin/'
     | '/events/'
     | '/organizer/'
+    | '/weddings/'
     | '/events_/$id/merch'
     | '/organizer_/scan/$eventId'
     | '/organizer/events/$id/analytics'
@@ -579,7 +603,9 @@ export interface RootRouteChildren {
   LiveSlugRoute: typeof LiveSlugRoute
   PaymentVerifyRoute: typeof PaymentVerifyRoute
   TicketsTicketCodeRoute: typeof TicketsTicketCodeRoute
+  WeddingsSiteIdRoute: typeof WeddingsSiteIdRoute
   EventsIndexRoute: typeof EventsIndexRoute
+  WeddingsIndexRoute: typeof WeddingsIndexRoute
   EventsIdMerchRoute: typeof EventsIdMerchRoute
   OrganizerScanEventIdRoute: typeof OrganizerScanEventIdRoute
 }
@@ -677,6 +703,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof IndexRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/weddings/': {
+      id: '/weddings/'
+      path: '/weddings'
+      fullPath: '/weddings/'
+      preLoaderRoute: typeof WeddingsIndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/organizer/': {
       id: '/organizer/'
       path: '/'
@@ -697,6 +730,13 @@ declare module '@tanstack/react-router' {
       fullPath: '/admin/'
       preLoaderRoute: typeof AdminIndexRouteImport
       parentRoute: typeof AdminRoute
+    }
+    '/weddings/$siteId': {
+      id: '/weddings/$siteId'
+      path: '/weddings/$siteId'
+      fullPath: '/weddings/$siteId'
+      preLoaderRoute: typeof WeddingsSiteIdRouteImport
+      parentRoute: typeof rootRouteImport
     }
     '/tickets/$ticketCode': {
       id: '/tickets/$ticketCode'
@@ -981,7 +1021,9 @@ const rootRouteChildren: RootRouteChildren = {
   LiveSlugRoute: LiveSlugRoute,
   PaymentVerifyRoute: PaymentVerifyRoute,
   TicketsTicketCodeRoute: TicketsTicketCodeRoute,
+  WeddingsSiteIdRoute: WeddingsSiteIdRoute,
   EventsIndexRoute: EventsIndexRoute,
+  WeddingsIndexRoute: WeddingsIndexRoute,
   EventsIdMerchRoute: EventsIdMerchRoute,
   OrganizerScanEventIdRoute: OrganizerScanEventIdRoute,
 }
