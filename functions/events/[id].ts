@@ -1,4 +1,12 @@
+/* eslint-disable @typescript-eslint/ban-ts-comment */
 // @ts-nocheck
+//
+// This file runs on Cloudflare's Pages Functions runtime, not in the app's
+// TypeScript project — it has no access to the app's tsconfig, and its
+// globals come from the Workers runtime rather than the browser. Typing it
+// properly means adding @cloudflare/workers-types as a dependency for one
+// 80-line file; until then the check is disabled deliberately rather than
+// by accident.
 // Cloudflare Pages Function for /events/:id
 //
 // The site is a single-page app, so every URL serves the same index.html and

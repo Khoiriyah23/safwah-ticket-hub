@@ -159,7 +159,9 @@ function AttendeesPage() {
         margin: { left: 14, right: 14 },
       });
 
-      cursorY = (doc as any).lastAutoTable.finalY + 12;
+      // jspdf-autotable attaches this to the jsPDF instance at runtime but
+      // does not extend the published types, so it has to be declared here.
+      cursorY = (doc as jsPDF & { lastAutoTable: { finalY: number } }).lastAutoTable.finalY + 12;
     }
 
     doc.save(`${eventTitle.replace(/[^a-z0-9]+/gi, "-")}-attendees.pdf`);

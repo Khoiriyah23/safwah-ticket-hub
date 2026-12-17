@@ -35,18 +35,34 @@ const categories = [
   { label: "Workshops", value: "workshop", icon: BookOpen },
 ];
 
+/**
+ * Only the fields the homepage actually reads. The API returns a great deal
+ * more; typing the whole event here would duplicate the backend's model and
+ * drift from it the first time that model changes.
+ */
+type HomepageEvent = {
+  _id: string;
+  slug?: string;
+  title: string;
+  coverImage?: string;
+  startDate: string;
+  eventType?: string;
+  venue?: { city?: string };
+  tiers?: { price: number }[];
+};
+
 function Home() {
-  const [events, setEvents] = useState<any[]>([]);
-  const [pastEvents, setPastEvents] = useState<any[]>([]);
+  const [events, setEvents] = useState<HomepageEvent[]>([]);
+  const [pastEvents, setPastEvents] = useState<HomepageEvent[]>([]);
   const prefersReducedMotion = useReducedMotion();
   const reduceMotion = prefersReducedMotion === true;
 
   useEffect(() => {
-    apiFetch<{ events: any[] }>("/api/events?limit=6&status=published")
+    apiFetch<{ events: HomepageEvent[] }>("/api/events?limit=6&status=published")
       .then((res) => setEvents(res.events ?? []))
       .catch(() => {});
 
-    apiFetch<{ events: any[] }>("/api/events?limit=3&timeframe=past")
+    apiFetch<{ events: HomepageEvent[] }>("/api/events?limit=3&timeframe=past")
       .then((res) => setPastEvents(res.events ?? []))
       .catch(() => {});
   }, []);
