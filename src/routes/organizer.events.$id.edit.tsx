@@ -294,7 +294,7 @@ function EditEventPage() {
   const [multiDayCheckIn, setMultiDayCheckIn] = useState(false);
   const [merchEnabled, setMerchEnabled] = useState(false);
   const [merchFulfillmentMode, setMerchFulfillmentMode] = useState<"pickup" | "ship" | "both">(
-    "pickup"
+    "pickup",
   );
   const [merchSaving, setMerchSaving] = useState(false);
   const [checkInsPerDay, setCheckInsPerDay] = useState("1");
@@ -319,16 +319,14 @@ function EditEventPage() {
     let cancelled = false;
     setLoading(true);
     setError(false);
-        apiFetch<{ event: ApiEvent; tiers?: ApiTier[] }>(`/api/events/${id}`)
+    apiFetch<{ event: ApiEvent; tiers?: ApiTier[] }>(`/api/events/${id}`)
       .then((res) => {
         if (cancelled) return;
         const ev = res.event;
         const fetchedTiers = res.tiers ?? [];
         setTiers(fetchedTiers);
         setTierDates(
-          Object.fromEntries(
-            fetchedTiers.map((t) => [t._id, tierToDraft(t, toLocalInputValue)]),
-          ),
+          Object.fromEntries(fetchedTiers.map((t) => [t._id, tierToDraft(t, toLocalInputValue)])),
         );
         if ((ev.stats?.totalTicketsSold ?? 0) > 0) {
           setBlocked(true);
@@ -417,11 +415,11 @@ function EditEventPage() {
   }
 
   function toLocalInputValue(iso?: string) {
-  if (!iso) return "";
-  const d = new Date(iso);
-  const pad = (n: number) => String(n).padStart(2, "0");
-  return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}T${pad(d.getHours())}:${pad(d.getMinutes())}`;
-}
+    if (!iso) return "";
+    const d = new Date(iso);
+    const pad = (n: number) => String(n).padStart(2, "0");
+    return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}T${pad(d.getHours())}:${pad(d.getMinutes())}`;
+  }
 
   const formValid =
     title.trim().length > 0 &&
@@ -447,7 +445,9 @@ function EditEventPage() {
         isOnline,
       };
       if (eventType === "invitation") {
-        body.registrationStartDate = registrationStart ? new Date(registrationStart).toISOString() : null;
+        body.registrationStartDate = registrationStart
+          ? new Date(registrationStart).toISOString()
+          : null;
         body.registrationEndDate = registrationEnd ? new Date(registrationEnd).toISOString() : null;
         // null clears the cap and falls back to granted capacity.
         const limit = Number(attendeeLimit);
@@ -467,7 +467,10 @@ function EditEventPage() {
               required: q.required,
               options:
                 q.type === "select" || q.type === "multiselect"
-                  ? q.options.split(",").map((o) => o.trim()).filter(Boolean)
+                  ? q.options
+                      .split(",")
+                      .map((o) => o.trim())
+                      .filter(Boolean)
                   : undefined,
             })),
         };
@@ -477,7 +480,16 @@ function EditEventPage() {
       if (isOnline) {
         body.onlineLink = onlineLink;
       } else {
-        body.venue = { name: venueName, address, directions: directions.trim(), city, state, country, lat, lng };
+        body.venue = {
+          name: venueName,
+          address,
+          directions: directions.trim(),
+          city,
+          state,
+          country,
+          lat,
+          lng,
+        };
       }
 
       await apiFetch(`/api/events/${id}`, {
@@ -491,7 +503,7 @@ function EditEventPage() {
       const msg =
         (err as { message?: string })?.message ?? "Something went wrong. Please try again.";
       setSubmitError(msg);
-        } finally {
+    } finally {
       setSubmitting(false);
     }
   }
@@ -518,7 +530,7 @@ function EditEventPage() {
     }
   }
 
-    async function handleSaveMerchSettings() {
+  async function handleSaveMerchSettings() {
     setMerchSaving(true);
     try {
       await apiFetch(`/api/events/${id}`, {
@@ -533,7 +545,7 @@ function EditEventPage() {
     }
   }
 
-  async function handleSaveTierWindow(tierId:string) {
+  async function handleSaveTierWindow(tierId: string) {
     const dates = tierDates[tierId];
     if (!dates) return;
     const tier = tiers.find((t) => t._id === tierId);
@@ -588,8 +600,8 @@ function EditEventPage() {
         <div className="rounded-2xl border border-border-warm bg-surface p-10 text-center">
           <p className="font-display text-xl text-ink">This event can no longer be edited</p>
           <p className="mt-2 text-sm text-muted-ink">
-            Events with tickets already sold can't be changed, to protect data on
-            buyers' existing tickets.
+            Events with tickets already sold can't be changed, to protect data on buyers' existing
+            tickets.
           </p>
           <Button asChild className="mt-6">
             <Link to="/organizer">My Events</Link>
@@ -602,7 +614,8 @@ function EditEventPage() {
           <div>
             <h2 className="font-display text-lg text-ink">Ticket Tiers</h2>
             <p className="text-xs text-muted-ink">
-              Edit tiers below. Price and group discounts lock once a tier sells, but you can always adjust when each tier is on sale — this works even after tickets have sold.
+              Edit tiers below. Price and group discounts lock once a tier sells, but you can always
+              adjust when each tier is on sale — this works even after tickets have sold.
             </p>
           </div>
           {tiers.map((tier) => (
@@ -633,10 +646,16 @@ function EditEventPage() {
                     salesEnd={tierDates[tier._id]?.end ?? ""}
                     eventStart={startDate}
                     onStartChange={(v) =>
-                      setTierDates((prev) => ({ ...prev, [tier._id]: { ...prev[tier._id], start: v } }))
+                      setTierDates((prev) => ({
+                        ...prev,
+                        [tier._id]: { ...prev[tier._id], start: v },
+                      }))
                     }
                     onEndChange={(v) =>
-                      setTierDates((prev) => ({ ...prev, [tier._id]: { ...prev[tier._id], end: v } }))
+                      setTierDates((prev) => ({
+                        ...prev,
+                        [tier._id]: { ...prev[tier._id], end: v },
+                      }))
                     }
                   />
                 </Field>
@@ -662,7 +681,8 @@ function EditEventPage() {
           <div>
             <h2 className="font-display text-lg text-ink">Check-In Settings</h2>
             <p className="text-xs text-muted-ink">
-              Works even after tickets have sold and claimed — safe to change while the event is already live.
+              Works even after tickets have sold and claimed — safe to change while the event is
+              already live.
             </p>
           </div>
 
@@ -670,14 +690,18 @@ function EditEventPage() {
             <div>
               <p className="text-sm font-medium text-ink">Multi-day check-in</p>
               <p className="text-xs text-muted-ink">
-                For programs running across several days — each attendee can check in once per day, instead of once in total
+                For programs running across several days — each attendee can check in once per day,
+                instead of once in total
               </p>
             </div>
             <Switch checked={multiDayCheckIn} onCheckedChange={setMultiDayCheckIn} />
           </div>
 
           {multiDayCheckIn && (
-            <Field label="Check-ins allowed per day" hint="e.g. 2 for a morning and afternoon session">
+            <Field
+              label="Check-ins allowed per day"
+              hint="e.g. 2 for a morning and afternoon session"
+            >
               <Input
                 type="number"
                 min={1}
@@ -690,7 +714,12 @@ function EditEventPage() {
           )}
 
           <div className="flex justify-end">
-            <Button size="sm" onClick={handleSaveCheckInSettings} disabled={checkInSaving} className="gap-2">
+            <Button
+              size="sm"
+              onClick={handleSaveCheckInSettings}
+              disabled={checkInSaving}
+              className="gap-2"
+            >
               {checkInSaving && <Loader2 className="h-4 w-4 animate-spin" />}
               Save Check-In Settings
             </Button>
@@ -734,7 +763,12 @@ function EditEventPage() {
           )}
 
           <div className="flex justify-end">
-            <Button size="sm" onClick={handleSaveMerchSettings} disabled={merchSaving} className="gap-2">
+            <Button
+              size="sm"
+              onClick={handleSaveMerchSettings}
+              disabled={merchSaving}
+              className="gap-2"
+            >
               {merchSaving && <Loader2 className="h-4 w-4 animate-spin" />}
               Save Shop Settings
             </Button>
@@ -796,7 +830,11 @@ function EditEventPage() {
           </Field>
 
           <Field label="Description" hint={`${stripHtml(description).trim().length}/20 minimum`}>
-            <RichTextEditor value={description} onChange={setDescription} placeholder="Tell attendees what to expect…" />
+            <RichTextEditor
+              value={description}
+              onChange={setDescription}
+              placeholder="Tell attendees what to expect…"
+            />
           </Field>
 
           <Field label="Category">
@@ -828,9 +866,9 @@ function EditEventPage() {
               <div>
                 <p className="text-sm font-medium text-ink">Issue tickets in bulk</p>
                 <p className="text-xs text-muted-ink">
-                  Upload a CSV and download a QR ticket for each person. Bulk events are never
-                  free — publishing one needs a guest package, and your free events don't apply.
-                  It can only be switched on while the event is still a draft.
+                  Upload a CSV and download a QR ticket for each person. Bulk events are never free
+                  — publishing one needs a guest package, and your free events don't apply. It can
+                  only be switched on while the event is still a draft.
                 </p>
               </div>
               <Switch checked={bulkTicketing} onCheckedChange={setBulkTicketing} />
@@ -946,7 +984,10 @@ function EditEventPage() {
             <div className="flex flex-col gap-3 rounded-xl border border-border-warm p-4">
               <Label>Application Questions</Label>
               {questions.map((q) => (
-                <div key={q.id} className="relative flex flex-col gap-2 rounded-lg border border-border-warm p-3">
+                <div
+                  key={q.id}
+                  className="relative flex flex-col gap-2 rounded-lg border border-border-warm p-3"
+                >
                   <button
                     type="button"
                     aria-label="Remove question"
@@ -963,7 +1004,9 @@ function EditEventPage() {
                   <div className="grid gap-2 sm:grid-cols-2">
                     <Select
                       value={q.type}
-                      onValueChange={(v) => updateQuestion(q.id, { type: v as ApplicationQuestionDraft["type"] })}
+                      onValueChange={(v) =>
+                        updateQuestion(q.id, { type: v as ApplicationQuestionDraft["type"] })
+                      }
                     >
                       <SelectTrigger>
                         <SelectValue />

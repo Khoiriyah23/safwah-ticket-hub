@@ -12,23 +12,18 @@ const buttonVariants = cva(
         default:
           "bg-brand-purple text-white shadow-purple hover:bg-purple-500 active:translate-y-px active:shadow-xs",
         // Secondary — light purple/navy tint, not a solid fill
-        secondary:
-          "bg-navy-050 text-navy-900 hover:bg-purple-050",
+        secondary: "bg-navy-050 text-navy-900 hover:bg-purple-050",
         // Outline — hairline border, purple on hover
         outline:
           "border border-[--hairline-strong] bg-transparent text-navy-900 hover:border-brand-purple hover:bg-purple-050",
         // Ghost
-        ghost:
-          "bg-transparent text-navy-900 hover:bg-navy-050",
+        ghost: "bg-transparent text-navy-900 hover:bg-navy-050",
         // Sage (RSVP / free actions)
-        sage:
-          "bg-sage text-white shadow-sm hover:bg-sage/90 active:translate-y-px",
+        sage: "bg-sage text-white shadow-sm hover:bg-sage/90 active:translate-y-px",
         // Destructive — ember, scoped to this role only per brand decision
-        destructive:
-          "bg-ember text-white shadow-sm hover:bg-ember/90 active:translate-y-px",
+        destructive: "bg-ember text-white shadow-sm hover:bg-ember/90 active:translate-y-px",
         // On-gradient — for buttons sitting on a purple/gold gradient background
-        onGradient:
-          "bg-white/95 text-navy-900 shadow-sm hover:bg-white",
+        onGradient: "bg-white/95 text-navy-900 shadow-sm hover:bg-white",
         link: "text-navy-900 underline-offset-4 hover:underline",
       },
       size: {

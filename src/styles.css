@@ -19,7 +19,7 @@
   --radius-xl: calc(var(--radius) + 4px);
   --radius-2xl: calc(var(--radius) + 8px);
 
-   /* Brand colors */
+  /* Brand colors */
   --color-ink: var(--ink);
   --color-ember: var(--ember);
   --color-sage: var(--sage);
@@ -28,7 +28,7 @@
   --color-charcoal: var(--charcoal);
   --color-muted-ink: var(--muted-ink);
   --color-border-warm: var(--border-warm);
-   --color-brand-purple: var(--brand-purple);
+  --color-brand-purple: var(--brand-purple);
   --color-brand-navy: var(--brand-navy);
   --color-brand-blush: var(--brand-blush);
 
@@ -89,60 +89,60 @@
 :root {
   --radius: 0.875rem;
   /* Brand */
-  --ink: #151F61;
-  --ember: #FF6B4A;
-  --sage: #2D9C8A;
-  --paper: #FAFAF8;
-  --surface: #FFFFFF;
-  --charcoal: #1F1F1F;
-  --muted-ink: #6B6B6B;
-  --border-warm: #E5E3DD;
-    --brand-purple: #7444D9;
-  --brand-navy: #151F61;
-  --brand-blush: #E2C8C3;
+  --ink: #151f61;
+  --ember: #ff6b4a;
+  --sage: #2d9c8a;
+  --paper: #fafaf8;
+  --surface: #ffffff;
+  --charcoal: #1f1f1f;
+  --muted-ink: #6b6b6b;
+  --border-warm: #e5e3dd;
+  --brand-purple: #7444d9;
+  --brand-navy: #151f61;
+  --brand-blush: #e2c8c3;
 
   /* Tints for the visual refinement pass — navy-900/purple-600/blush-200
      are aliases of --ink/--brand-purple/--brand-blush above, kept in this
      naming scheme for consistency with the rest of the scale. */
-  --navy-950: #0B1145;
-  --navy-800: #1E2B7D;
-  --navy-050: #F2F3F9;
-  --navy-025: #F8F9FC;
-  --purple-500: #8B62E2;
-  --purple-050: #F3EDFD;
-  --blush-050: #FBF5F3;
+  --navy-950: #0b1145;
+  --navy-800: #1e2b7d;
+  --navy-050: #f2f3f9;
+  --navy-025: #f8f9fc;
+  --purple-500: #8b62e2;
+  --purple-050: #f3edfd;
+  --blush-050: #fbf5f3;
 
   /* Elevation — navy-tinted, never black */
-  --shadow-xs: 0 1px 2px rgba(21,31,97,.05);
-  --shadow-sm: 0 2px 6px rgba(21,31,97,.06);
-  --shadow-md: 0 8px 20px -6px rgba(21,31,97,.12);
-  --shadow-lg: 0 18px 40px -12px rgba(21,31,97,.18);
-  --shadow-purple: 0 10px 26px -10px rgba(116,68,217,.45);
+  --shadow-xs: 0 1px 2px rgba(21, 31, 97, 0.05);
+  --shadow-sm: 0 2px 6px rgba(21, 31, 97, 0.06);
+  --shadow-md: 0 8px 20px -6px rgba(21, 31, 97, 0.12);
+  --shadow-lg: 0 18px 40px -12px rgba(21, 31, 97, 0.18);
+  --shadow-purple: 0 10px 26px -10px rgba(116, 68, 217, 0.45);
 
   /* Hairline borders — navy-tinted, replaces warm gray */
-  --hairline: rgba(21,31,97,.08);
-  --hairline-strong: rgba(21,31,97,.14);
+  --hairline: rgba(21, 31, 97, 0.08);
+  --hairline-strong: rgba(21, 31, 97, 0.14);
 
   /* Shadcn mapping */
-  --background: #FAFAF8;
-  --foreground: #1F1F1F;
-  --card: #FFFFFF;
-  --card-foreground: #1F1F1F;
-  --popover: #FFFFFF;
-  --popover-foreground: #1F1F1F;
-  --primary: #7444D9;
-  --primary-foreground: #FAFAF8;
-  --secondary: #F1EFE9;
-  --secondary-foreground: #1B1F3D;
-  --muted: #F1EFE9;
-  --muted-foreground: #6B6B6B;
-  --accent: #F1EFE9;
-  --accent-foreground: #1B1F3D;
-  --destructive: #C0392B;
-  --destructive-foreground: #FAFAF8;
-  --border: #E5E3DD;
-  --input: #E5E3DD;
-  --ring: #1B1F3D;
+  --background: #fafaf8;
+  --foreground: #1f1f1f;
+  --card: #ffffff;
+  --card-foreground: #1f1f1f;
+  --popover: #ffffff;
+  --popover-foreground: #1f1f1f;
+  --primary: #7444d9;
+  --primary-foreground: #fafaf8;
+  --secondary: #f1efe9;
+  --secondary-foreground: #1b1f3d;
+  --muted: #f1efe9;
+  --muted-foreground: #6b6b6b;
+  --accent: #f1efe9;
+  --accent-foreground: #1b1f3d;
+  --destructive: #c0392b;
+  --destructive-foreground: #fafaf8;
+  --border: #e5e3dd;
+  --input: #e5e3dd;
+  --ring: #1b1f3d;
 }
 
 @layer base {
@@ -157,14 +157,17 @@
     cursor: pointer;
   }
 
-  html, body {
+  html,
+  body {
     background-color: var(--color-paper);
     color: var(--color-charcoal);
     font-family: var(--font-sans);
     -webkit-font-smoothing: antialiased;
   }
 
-  h1, h2, h3 {
+  h1,
+  h2,
+  h3 {
     font-family: var(--font-display);
     font-weight: 600;
     letter-spacing: -0.02em;
@@ -172,16 +175,15 @@
   }
 }
 
-
 @layer utilities {
   .bg-gradient-navy {
-    background: linear-gradient(173.32deg, #0A0D5C 5.24%, #1853DD 98.7%);
+    background: linear-gradient(173.32deg, #0a0d5c 5.24%, #1853dd 98.7%);
   }
   .bg-gradient-purple {
-    background: linear-gradient(166.27deg, #7444D9 9.82%, #AB86CE 66.51%, #E2C8C3 123.21%);
+    background: linear-gradient(166.27deg, #7444d9 9.82%, #ab86ce 66.51%, #e2c8c3 123.21%);
   }
   .bg-gradient-gold {
-    background: linear-gradient(173.32deg, #EDBD89 5.24%, #151F61 98.7%);
+    background: linear-gradient(173.32deg, #edbd89 5.24%, #151f61 98.7%);
   }
 }
 
@@ -256,7 +258,6 @@
     scroll-behavior: auto !important;
   }
 }
-
 
 /* Ticket card shimmer border — see TicketCard.tsx */
 @property --sheen {
@@ -344,4 +345,3 @@
     animation: none;
   }
 }
-

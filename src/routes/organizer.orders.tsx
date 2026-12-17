@@ -59,8 +59,7 @@ const STATUS_OPTIONS = [
   { value: "delivered", label: "Delivered" },
 ];
 
-const selectClass =
-  "h-10 rounded-lg border border-border-warm bg-surface px-3 text-sm text-ink";
+const selectClass = "h-10 rounded-lg border border-border-warm bg-surface px-3 text-sm text-ink";
 
 function money(kobo: number): string {
   return `₦${(kobo / 100).toLocaleString("en-NG", {
@@ -222,9 +221,21 @@ function ShopOrdersPage() {
       }
       const rows: CsvCell[][] = [
         [
-          "Order code", "Event", "Paid at", "Buyer name", "Buyer email", "Items",
-          "Total (NGN)", "Delivery", "Status", "Tracking number",
-          "Ship to", "Phone", "Address", "City", "State",
+          "Order code",
+          "Event",
+          "Paid at",
+          "Buyer name",
+          "Buyer email",
+          "Items",
+          "Total (NGN)",
+          "Delivery",
+          "Status",
+          "Tracking number",
+          "Ship to",
+          "Phone",
+          "Address",
+          "City",
+          "State",
         ],
         ...all.map((o): CsvCell[] => [
           orderCode(o._id),
@@ -261,7 +272,10 @@ function ShopOrdersPage() {
         toast.info("No orders to summarise.");
         return;
       }
-      const lines = new Map<string, { product: string; option: string; units: number; revenue: number }>();
+      const lines = new Map<
+        string,
+        { product: string; option: string; units: number; revenue: number }
+      >();
       for (const o of all) {
         for (const l of o.items) {
           const key = `${l.itemName}||${l.variantLabel ?? ""}`;
@@ -368,7 +382,11 @@ function ShopOrdersPage() {
             </option>
           ))}
         </select>
-        <select className={selectClass} value={eventId} onChange={(e) => setEventId(e.target.value)}>
+        <select
+          className={selectClass}
+          value={eventId}
+          onChange={(e) => setEventId(e.target.value)}
+        >
           <option value="">All events</option>
           {events.map((ev) => (
             <option key={ev._id} value={ev._id}>

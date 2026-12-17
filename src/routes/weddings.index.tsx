@@ -19,8 +19,7 @@ import {
   type WeddingTemplate,
 } from "@/lib/weddingApi";
 
-export const Route = createFileRoute("/weddings/")
-({
+export const Route = createFileRoute("/weddings/")({
   head: () => ({ meta: [{ title: "Wedding Invitations · Safwah" }] }),
   component: () => (
     <RequireAuth>
@@ -171,9 +170,7 @@ function WeddingSitesPage() {
                 </span>
               </div>
               {site.slug && (
-                <p className="mt-3 truncate text-sm text-muted-ink">
-                  {weddingSiteUrl(site.slug)}
-                </p>
+                <p className="mt-3 truncate text-sm text-muted-ink">{weddingSiteUrl(site.slug)}</p>
               )}
             </Link>
           ))}
@@ -190,9 +187,7 @@ function WeddingSitesPage() {
       >
         <DialogContent className="max-h-[80vh] max-w-2xl overflow-y-auto">
           <DialogHeader>
-            <DialogTitle className="font-display text-2xl text-ink">
-              Choose a design
-            </DialogTitle>
+            <DialogTitle className="font-display text-2xl text-ink">Choose a design</DialogTitle>
             <DialogDescription>
               You can change this later without losing what you've written.
             </DialogDescription>

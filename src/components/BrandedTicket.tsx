@@ -18,15 +18,13 @@ export function BrandedTicket({
 }) {
   const { eventSnapshot: ev, tierSnapshot: tier, buyerSnapshot: buyer } = ticket;
   const isCheckedIn = !!ticket.isCheckedIn;
-  const statusLabel = isCheckedIn
-    ? "Used"
-    : ticket.status === "active"
-      ? "Valid"
-      : ticket.status;
+  const statusLabel = isCheckedIn ? "Used" : ticket.status === "active" ? "Valid" : ticket.status;
   const place = [ev.venueName, ev.city].filter(Boolean).join(", ");
   const groupSize = tier?.groupSize ?? 1;
   const typeLabel =
-    groupSize > 1 ? (tier?.name ?? "Ticket") + " \u00b7 Group of " + groupSize : (tier?.name ?? "Ticket");
+    groupSize > 1
+      ? (tier?.name ?? "Ticket") + " \u00b7 Group of " + groupSize
+      : (tier?.name ?? "Ticket");
 
   return (
     <div ref={ref} id="ticket-card" className="bg-paper p-3">
@@ -69,9 +67,7 @@ export function BrandedTicket({
             >
               {ev.title}
             </h1>
-            <p className="mt-3 text-sm font-medium text-white">
-              {formatEventDate(ev.startDate)}
-            </p>
+            <p className="mt-3 text-sm font-medium text-white">{formatEventDate(ev.startDate)}</p>
             {place && <p className="mt-0.5 text-sm text-white/75">{place}</p>}
           </div>
         </div>
@@ -146,21 +142,11 @@ export function BrandedTicket({
   );
 }
 
-function Info({
-  label,
-  value,
-  valueClass,
-}: {
-  label: string;
-  value: string;
-  valueClass?: string;
-}) {
+function Info({ label, value, valueClass }: { label: string; value: string; valueClass?: string }) {
   return (
     <div className="min-w-0">
       <p className="text-xs text-muted-ink">{label}</p>
-      <p className={cn("mt-0.5 truncate text-sm font-semibold text-ink", valueClass)}>
-        {value}
-      </p>
+      <p className={cn("mt-0.5 truncate text-sm font-semibold text-ink", valueClass)}>{value}</p>
     </div>
   );
 }

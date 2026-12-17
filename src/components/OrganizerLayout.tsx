@@ -1,6 +1,16 @@
 import { useState, type ReactNode } from "react";
 import { Link, useNavigate, useRouterState } from "@tanstack/react-router";
-import { LayoutGrid, Plus, Settings, Menu, X, QrCode, Ticket, ShoppingBag, ClipboardList } from "lucide-react";
+import {
+  LayoutGrid,
+  Plus,
+  Settings,
+  Menu,
+  X,
+  QrCode,
+  Ticket,
+  ShoppingBag,
+  ClipboardList,
+} from "lucide-react";
 import { useAuth } from "@/lib/auth";
 import { cn } from "@/lib/utils";
 import { useEffect } from "react";
@@ -10,17 +20,18 @@ const navItems = [
   { to: "/organizer" as const, label: "My Events", icon: LayoutGrid, exact: true },
   { to: "/organizer/create" as const, label: "Create Event", icon: Plus },
   { to: "/organizer/merch" as const, label: "Shop", icon: ShoppingBag },
-  { to: "/organizer/orders" as const, label: "Shop Orders", icon: ClipboardList },  { to: "/organizer/settings" as const, label: "Settings", icon: Settings },
+  { to: "/organizer/orders" as const, label: "Shop Orders", icon: ClipboardList },
+  { to: "/organizer/settings" as const, label: "Settings", icon: Settings },
 ];
 
 function ProfileSetupBanner() {
   const [hasProfile, setHasProfile] = useState<boolean | null>(null);
   const pathname = useRouterState({ select: (s) => s.location.pathname });
   useEffect(() => {
-  apiFetch<{ profile: { _id: string } }>("/api/organizers/me")
-    .then((res) => setHasProfile(!!res.profile?._id))
-    .catch(() => setHasProfile(false));
-}, [pathname]);
+    apiFetch<{ profile: { _id: string } }>("/api/organizers/me")
+      .then((res) => setHasProfile(!!res.profile?._id))
+      .catch(() => setHasProfile(false));
+  }, [pathname]);
 
   if (hasProfile !== false) return null;
 
@@ -64,9 +75,7 @@ export function OrganizerLayout({ children }: { children: ReactNode }) {
             onClick={onNavigate}
             className={cn(
               "relative flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium transition-colors",
-              active
-                ? "bg-white/8 text-white"
-                : "text-white/62 hover:bg-white/8 hover:text-white",
+              active ? "bg-white/8 text-white" : "text-white/62 hover:bg-white/8 hover:text-white",
             )}
           >
             {active && (
@@ -83,7 +92,7 @@ export function OrganizerLayout({ children }: { children: ReactNode }) {
     </nav>
   );
 
-    const OrganizerFoot = () => (
+  const OrganizerFoot = () => (
     <div className="border-t border-white/10 px-5 py-4">
       <p className="truncate font-sans text-sm font-semibold text-white">
         {user?.fullName ?? "Organizer"}
@@ -191,11 +200,11 @@ export function OrganizerLayout({ children }: { children: ReactNode }) {
           <OrganizerFoot />
         </aside>
 
-<div
-  id="organizer-content-scroll"
-  data-scroll-restoration-id="organizer-content-scroll"
-  className="min-w-0 flex-1 px-4 py-4 md:h-[calc(100vh-6rem)] md:overflow-y-auto md:px-0 md:py-0"
->
+        <div
+          id="organizer-content-scroll"
+          data-scroll-restoration-id="organizer-content-scroll"
+          className="min-w-0 flex-1 px-4 py-4 md:h-[calc(100vh-6rem)] md:overflow-y-auto md:px-0 md:py-0"
+        >
           <ProfileSetupBanner />
           {children}
         </div>

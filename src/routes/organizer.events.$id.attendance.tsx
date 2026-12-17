@@ -46,9 +46,7 @@ function AttendancePage() {
         dailyCounts: Record<string, number>;
         dayNumberByDate: Record<string, number>;
         records: AttendanceRecord[];
-      }>(
-        `/api/organizers/events/${id}/attendance`,
-      ),
+      }>(`/api/organizers/events/${id}/attendance`),
       apiFetch<OrganizerEventsResponse>("/api/organizers/events").catch(() => null),
     ])
       .then(([res, evs]) => {
@@ -138,7 +136,8 @@ function AttendancePage() {
               {days.map((day) => (
                 <div key={day}>
                   <p className="mb-2 font-mono text-[10px] uppercase tracking-widest text-muted-ink">
-                    Day {dayNumberByDate[day] ?? "?"} · {formatDay(day)} · {dailyCounts[day]} checked in
+                    Day {dayNumberByDate[day] ?? "?"} · {formatDay(day)} · {dailyCounts[day]}{" "}
+                    checked in
                   </p>
                   <div className="flex flex-col gap-3">
                     {records
@@ -153,7 +152,8 @@ function AttendancePage() {
                               {r.ticket.buyerSnapshot?.fullName ?? "—"}
                             </p>
                             <p className="text-sm text-muted-ink">
-                              {r.ticket.buyerSnapshot?.email ?? ""} · {r.ticket.tierSnapshot?.name ?? ""}
+                              {r.ticket.buyerSnapshot?.email ?? ""} ·{" "}
+                              {r.ticket.tierSnapshot?.name ?? ""}
                             </p>
                           </div>
                           <p className="font-mono text-xs text-muted-ink">

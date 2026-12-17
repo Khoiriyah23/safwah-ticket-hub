@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { Link, useNavigate, useRouterState } from "@tanstack/react-router";
 import { Button } from "@/components/ui/button";
-import {Menu, X } from "lucide-react";
+import { Menu, X } from "lucide-react";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -226,10 +226,14 @@ export function Header() {
             ) : (
               <div className="mt-2 grid grid-cols-2 gap-2 border-t border-border-warm pt-3">
                 <Button asChild variant="outline" size="sm">
-                  <Link to="/login" onClick={close}>Log In</Link>
+                  <Link to="/login" onClick={close}>
+                    Log In
+                  </Link>
                 </Button>
                 <Button asChild size="sm">
-                  <Link to="/register" onClick={close}>Sign Up</Link>
+                  <Link to="/register" onClick={close}>
+                    Sign Up
+                  </Link>
                 </Button>
               </div>
             )}

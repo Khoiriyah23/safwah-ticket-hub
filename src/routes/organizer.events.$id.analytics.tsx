@@ -1,12 +1,7 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 import { ArrowLeft } from "lucide-react";
-import {
-  apiFetch,
-  formatEventDate,
-  naira,
-  type EventAnalytics,
-} from "@/lib/api";
+import { apiFetch, formatEventDate, naira, type EventAnalytics } from "@/lib/api";
 import { cn } from "@/lib/utils";
 
 export const Route = createFileRoute("/organizer/events/$id/analytics")({
@@ -65,9 +60,7 @@ function AnalyticsPage() {
       {!loading && data && (
         <>
           <div>
-            <h1 className="font-display text-3xl text-ink sm:text-4xl">
-              {data.event.title}
-            </h1>
+            <h1 className="font-display text-3xl text-ink sm:text-4xl">{data.event.title}</h1>
             <div className="mt-2 flex flex-wrap items-center gap-2 font-mono text-[10px] uppercase tracking-widest text-muted-ink">
               <span
                 className={cn(
@@ -82,10 +75,7 @@ function AnalyticsPage() {
           </div>
 
           <div className="grid grid-cols-2 gap-4 md:grid-cols-4">
-            <StatCard
-              label="Tickets Sold"
-              value={String(data.summary.totalIssued)}
-            />
+            <StatCard label="Tickets Sold" value={String(data.summary.totalIssued)} />
             <StatCard
               label="Checked In"
               value={String(data.summary.checkedInCount)}
@@ -105,9 +95,7 @@ function AnalyticsPage() {
             />
             <StatCard
               label="Platform Fees"
-              value={naira(
-                Math.round(data.revenueStats.totalPlatformFees / 100),
-              )}
+              value={naira(Math.round(data.revenueStats.totalPlatformFees / 100))}
               subtext={`₦150 × ${data.summary.totalIssued} tickets`}
             />
           </div>
@@ -126,16 +114,11 @@ function AnalyticsPage() {
                 </thead>
                 <tbody>
                   {Object.entries(data.byTier).map(([name, t]) => (
-                    <tr
-                      key={name}
-                      className="border-b border-border-warm text-ink"
-                    >
+                    <tr key={name} className="border-b border-border-warm text-ink">
                       <td className="py-3 pr-4">{name}</td>
                       <td className="py-3 pr-4">{t.issued}</td>
                       <td className="py-3 pr-4">{t.checkedIn}</td>
-                      <td className="py-3">
-                        {naira(Math.round(t.revenueKobo / 100))}
-                      </td>
+                      <td className="py-3">{naira(Math.round(t.revenueKobo / 100))}</td>
                     </tr>
                   ))}
                   <tr className="font-semibold text-ink">
@@ -143,9 +126,7 @@ function AnalyticsPage() {
                     <td className="py-3 pr-4">{data.summary.totalIssued}</td>
                     <td className="py-3 pr-4">{data.summary.checkedInCount}</td>
                     <td className="py-3">
-                      {naira(
-                        Math.round(data.revenueStats.totalRevenue / 100),
-                      )}
+                      {naira(Math.round(data.revenueStats.totalRevenue / 100))}
                     </td>
                   </tr>
                 </tbody>
@@ -171,13 +152,9 @@ function StatCard({
 }) {
   return (
     <div className="rounded-2xl border border-border-warm bg-surface p-5">
-      <p className="font-mono text-[10px] uppercase tracking-widest text-muted-ink">
-        {label}
-      </p>
+      <p className="font-mono text-[10px] uppercase tracking-widest text-muted-ink">{label}</p>
       <p className="mt-2 font-display text-3xl text-ink">{value}</p>
-      {subtext && (
-        <p className="mt-1 text-xs text-muted-ink">{subtext}</p>
-      )}
+      {subtext && <p className="mt-1 text-xs text-muted-ink">{subtext}</p>}
       {children}
     </div>
   );

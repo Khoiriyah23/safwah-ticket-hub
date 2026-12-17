@@ -115,16 +115,15 @@ function PaymentVerify() {
       return !!orderId && tOrderId === orderId;
     };
 
-       const isPackageRef = reference.startsWith("safwah_pkg_");
+    const isPackageRef = reference.startsWith("safwah_pkg_");
     const isMerchRef = reference.startsWith("safwah_merch_");
 
     const run = async (attempt: number) => {
       try {
         if (isMerchRef) {
-          const resp = await apiFetch<MerchOrderResp>(
-            `/api/merch-orders/verify/${reference}`,
-            { method: "POST" },
-          );
+          const resp = await apiFetch<MerchOrderResp>(`/api/merch-orders/verify/${reference}`, {
+            method: "POST",
+          });
           if (cancelledRef.current) return;
           if (resp.status === "paid" && resp.order) {
             try {
@@ -260,8 +259,8 @@ function PaymentVerify() {
             "Your payment was received, but the ticket could not be issued. A refund is being arranged — our team has been notified."}
         </p>
         <p className="mt-4 max-w-md text-xs text-muted-ink">
-          You do not need to pay again. If you have any questions, contact
-          support and quote your payment reference.
+          You do not need to pay again. If you have any questions, contact support and quote your
+          payment reference.
         </p>
         <Button
           variant="outline"

@@ -59,7 +59,7 @@ function MerchOrdersPage() {
     setError(false);
     Promise.all([
       apiFetch<{ success: boolean; orders: MerchOrder[] }>(
-        `/api/organizers/events/${id}/merch-orders`
+        `/api/organizers/events/${id}/merch-orders`,
       ),
       apiFetch<OrganizerEventsResponse>("/api/organizers/events").catch(() => null),
     ])
@@ -86,8 +86,20 @@ function MerchOrdersPage() {
   function exportOrders() {
     const rows: CsvCell[][] = [
       [
-        "Order code", "Paid at", "Buyer name", "Buyer email", "Items", "Total (NGN)",
-        "Delivery", "Status", "Tracking number", "Ship to", "Phone", "Address", "City", "State",
+        "Order code",
+        "Paid at",
+        "Buyer name",
+        "Buyer email",
+        "Items",
+        "Total (NGN)",
+        "Delivery",
+        "Status",
+        "Tracking number",
+        "Ship to",
+        "Phone",
+        "Address",
+        "City",
+        "State",
       ],
       ...orders.map((o): CsvCell[] => [
         o._id.slice(-6).toUpperCase(),
@@ -114,7 +126,10 @@ function MerchOrdersPage() {
 
   // Units and revenue per product, no buyer details: safe to share widely
   function exportSummary() {
-    const lines = new Map<string, { product: string; option: string; units: number; revenue: number }>();
+    const lines = new Map<
+      string,
+      { product: string; option: string; units: number; revenue: number }
+    >();
     for (const o of orders) {
       for (const l of o.items) {
         const key = `${l.itemName}||${l.variantLabel ?? ""}`;
@@ -148,14 +163,13 @@ function MerchOrdersPage() {
   async function markStatus(order: MerchOrder, status: "fulfilled" | "shipped" | "delivered") {
     setBusyId(order._id);
     try {
-      const trackingNumber =
-        status === "shipped" ? trackingDrafts[order._id] : undefined;
+      const trackingNumber = status === "shipped" ? trackingDrafts[order._id] : undefined;
       const resp = await apiFetch<{ order: MerchOrder }>(
         `/api/organizers/merch-orders/${order._id}/fulfill`,
         {
           method: "PATCH",
           body: JSON.stringify({ status, trackingNumber }),
-        }
+        },
       );
       setOrders((prev) => prev.map((o) => (o._id === order._id ? resp.order : o)));
       toast.success(
@@ -250,9 +264,12 @@ function MerchOrdersPage() {
 
               {order.fulfillmentMode === "ship" && order.shippingAddress && (
                 <div className="rounded-lg border border-border-warm p-3 text-sm text-muted-ink">
-                  <p>{order.shippingAddress.fullName} · {order.shippingAddress.phone}</p>
                   <p>
-                    {order.shippingAddress.address}, {order.shippingAddress.city}, {order.shippingAddress.state}
+                    {order.shippingAddress.fullName} · {order.shippingAddress.phone}
+                  </p>
+                  <p>
+                    {order.shippingAddress.address}, {order.shippingAddress.city},{" "}
+                    {order.shippingAddress.state}
                   </p>
                 </div>
               )}

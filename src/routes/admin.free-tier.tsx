@@ -110,7 +110,9 @@ function AdminFreeTierPage() {
               value={events}
               onChange={(e) => setEvents(e.target.value)}
             />
-            <p className="mt-1 text-xs text-muted-ink">Lifetime total. Deleting an event doesn't refund one.</p>
+            <p className="mt-1 text-xs text-muted-ink">
+              Lifetime total. Deleting an event doesn't refund one.
+            </p>
           </div>
           <div>
             <Label>Default capacity per free event</Label>
@@ -123,7 +125,9 @@ function AdminFreeTierPage() {
               value={guests}
               onChange={(e) => setGuests(e.target.value)}
             />
-            <p className="mt-1 text-xs text-muted-ink">Used when an organizer doesn't set their own attendee number.</p>
+            <p className="mt-1 text-xs text-muted-ink">
+              Used when an organizer doesn't set their own attendee number.
+            </p>
           </div>
         </div>
 

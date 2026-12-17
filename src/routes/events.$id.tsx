@@ -1,6 +1,9 @@
 import { isHtml, RICH_CLASS } from "@/lib/richText";
 import { GuestAccessSheet } from "@/components/GuestAccessSheet";
-import { CheckoutAnswersDialog, type CheckoutAnswerInput } from "@/components/CheckoutAnswersDialog";
+import {
+  CheckoutAnswersDialog,
+  type CheckoutAnswerInput,
+} from "@/components/CheckoutAnswersDialog";
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useEffect, useMemo, useRef, useState } from "react";
 import {
@@ -115,18 +118,16 @@ function EventDetail() {
   const [askAnswers, setAskAnswers] = useState<"buy" | "claim" | null>(null);
   const answersRef = useRef<CheckoutAnswerInput[] | null>(null);
 
- // Application-gate state — only relevant when event.applicationRequired
+  // Application-gate state — only relevant when event.applicationRequired
   const [applicationStatus, setApplicationStatus] = useState<
     "unknown" | "none" | "pending" | "approved" | "rejected" | "loggedOut"
   >("unknown");
 
-const [applicationAnswers, setApplicationAnswers] = useState<
-  Record<string, string>
->({});
+  const [applicationAnswers, setApplicationAnswers] = useState<Record<string, string>>({});
 
-const [applyBusy, setApplyBusy] = useState(false);
+  const [applyBusy, setApplyBusy] = useState(false);
 
-const [applyError, setApplyError] = useState<string | null>(null);
+  const [applyError, setApplyError] = useState<string | null>(null);
 
   // Registration closed only affects NEW people: on gated events, anyone who
   // has applied (pending/rejected/approved) keeps their own status view, and
@@ -153,7 +154,9 @@ const [applyError, setApplyError] = useState<string | null>(null);
       : !rsvpTicket && !rsvpAlready);
   const showClosed = baseClosed || windowBlocks;
   const opensAtIso =
-    regNotStarted && !hasEnded && !event?.registrationClosed && regStart ? regStart.toISOString() : null;
+    regNotStarted && !hasEnded && !event?.registrationClosed && regStart
+      ? regStart.toISOString()
+      : null;
   useEffect(() => {
     let cancelled = false;
     setLoading(true);
@@ -221,8 +224,7 @@ const [applyError, setApplyError] = useState<string | null>(null);
 
   // login() writes the token to localStorage synchronously, so right after
   // the guest sheet signs someone in we can continue before React re-renders.
-  const hasSession = () =>
-    isAuthenticated || !!window.localStorage.getItem("safwah_token");
+  const hasSession = () => isAuthenticated || !!window.localStorage.getItem("safwah_token");
 
   // Set when an application submit was paused to collect an email, so the guest
   // sheet can finish the job rather than making them press Apply twice.
@@ -275,7 +277,11 @@ const [applyError, setApplyError] = useState<string | null>(null);
       }));
       const orderResp = await apiFetch<CheckoutResp>("/api/orders/checkout", {
         method: "POST",
-        body: JSON.stringify({ eventId: event._id, items, answers: answersRef.current ?? undefined }),
+        body: JSON.stringify({
+          eventId: event._id,
+          items,
+          answers: answersRef.current ?? undefined,
+        }),
       });
       const order = orderResp.order;
       if (order.expiresAt) {
@@ -283,29 +289,20 @@ const [applyError, setApplyError] = useState<string | null>(null);
       } else {
         setHoldExpiresAt(Date.now() + 10 * 60 * 1000);
       }
-      const payResp = await apiFetch<PayResp>(
-        `/api/orders/${order._id}/pay`,
-        { method: "POST" },
-      );
+      const payResp = await apiFetch<PayResp>(`/api/orders/${order._id}/pay`, { method: "POST" });
       try {
-        window.localStorage.setItem(
-          "safwah_pending_reference",
-          payResp.reference,
-        );
-        window.localStorage.setItem(
-          "safwah_pending_order_id",
-          order._id,
-        );
+        window.localStorage.setItem("safwah_pending_reference", payResp.reference);
+        window.localStorage.setItem("safwah_pending_order_id", order._id);
       } catch {
         /* ignore */
       }
       const callbackUrl = `${window.location.origin}/payment/verify`;
       const redirectUrl = `${payResp.authorizationUrl}?callback_url=${encodeURIComponent(callbackUrl)}`;
       window.location.href = redirectUrl;
-
     } catch (err) {
-      const status = (err as { status?: number; statusCode?: number })?.status
-        ?? (err as { statusCode?: number })?.statusCode;
+      const status =
+        (err as { status?: number; statusCode?: number })?.status ??
+        (err as { statusCode?: number })?.statusCode;
       const msg = String((err as { message?: string })?.message ?? "");
       let display = "Something went wrong. Please try again.";
       if (status === 409 || /not enough|available|sold out/i.test(msg)) {
@@ -315,7 +312,8 @@ const [applyError, setApplyError] = useState<string | null>(null);
       } else if (/could not init|paystack|payment/i.test(msg)) {
         display = "Could not initialize payment. Please try again.";
       } else if (status === 403 || /verify.*email/i.test(msg)) {
-        display = "Please verify your email address before purchasing tickets. Check your inbox for the verification link.";
+        display =
+          "Please verify your email address before purchasing tickets. Check your inbox for the verification link.";
       }
       setCheckoutError(display);
       setCheckoutBusy(false);
@@ -336,14 +334,15 @@ const [applyError, setApplyError] = useState<string | null>(null);
     setRsvpBusy(true);
     setRsvpError(null);
     try {
-      const resp = await apiFetch<ClaimResp>(
-        `/api/invitations/${event._id}/claim`,
-        { method: "POST", body: JSON.stringify({ answers: answersRef.current ?? undefined }) },
-      );
+      const resp = await apiFetch<ClaimResp>(`/api/invitations/${event._id}/claim`, {
+        method: "POST",
+        body: JSON.stringify({ answers: answersRef.current ?? undefined }),
+      });
       setRsvpTicket(resp.ticket);
     } catch (err) {
-      const status = (err as { status?: number; statusCode?: number })?.status
-        ?? (err as { statusCode?: number })?.statusCode;
+      const status =
+        (err as { status?: number; statusCode?: number })?.status ??
+        (err as { statusCode?: number })?.statusCode;
       const msg = String((err as { message?: string })?.message ?? "");
       if (status === 401 || /unauthor/i.test(msg)) {
         navigate({ to: "/login", search: { redirect: redirectPath } as never });
@@ -391,33 +390,27 @@ const [applyError, setApplyError] = useState<string | null>(null);
     }
   };
 
-    const selections = useMemo(() => {
+  const selections = useMemo(() => {
     return tiers
       .map((t) => {
         const groupSize = groupSizeByTier[t._id] ?? 1;
         const discount =
           groupSize > 1
-            ? t.groupDiscounts?.find((gd) => gd.groupSize === groupSize)?.discountPerPerson ?? 0
+            ? (t.groupDiscounts?.find((gd) => gd.groupSize === groupSize)?.discountPerPerson ?? 0)
             : 0;
         const unitPrice = (t.price - discount) * groupSize;
         return { tier: t, qty: quantities[t._id] ?? 0, groupSize, unitPrice };
       })
       .filter((s) => s.qty > 0);
   }, [tiers, quantities, groupSizeByTier]);
-  const subtotalKobo = selections.reduce(
-    (sum, s) => sum + s.unitPrice * s.qty,
-    0,
-  );
+  const subtotalKobo = selections.reduce((sum, s) => sum + s.unitPrice * s.qty, 0);
   const subtotal = koboToNaira(subtotalKobo);
   const totalQty = selections.reduce((sum, s) => sum + s.qty, 0);
   const platformFee = totalQty * 150;
-  const paystackFee =
-    subtotal > 0
-      ? Math.ceil((subtotal + 100) / (1 - 0.039)) - subtotal
-      : 0;
+  const paystackFee = subtotal > 0 ? Math.ceil((subtotal + 100) / (1 - 0.039)) - subtotal : 0;
   const total = subtotal + platformFee + paystackFee;
 
-    const updateQty = (tier: ApiTier, delta: number) => {
+  const updateQty = (tier: ApiTier, delta: number) => {
     const groupSize = groupSizeByTier[tier._id] ?? 1;
     const maxByStock =
       tier.availableCount != null
@@ -437,15 +430,13 @@ const [applyError, setApplyError] = useState<string | null>(null);
 
   if (loading) return <DetailSkeleton />;
   if (notFound) return <NotFoundState />;
-  if (error || !event) return <ErrorState onRetry={() => navigate({ to: "/events/$id", params: { id } })} />;
+  if (error || !event)
+    return <ErrorState onRetry={() => navigate({ to: "/events/$id", params: { id } })} />;
 
   const isPaid = event.eventType === "paid";
-  const categoryLabel =
-    event.category ? CATEGORY_LABELS[event.category] ?? event.category : "";
+  const categoryLabel = event.category ? (CATEGORY_LABELS[event.category] ?? event.category) : "";
   const venueName = event.venue?.name ?? "";
-  const cityLine = [event.venue?.city, event.venue?.state]
-    .filter(Boolean)
-    .join(", ");
+  const cityLine = [event.venue?.city, event.venue?.state].filter(Boolean).join(", ");
   const addressLine = Array.from(
     new Map(
       [event.venue?.address, event.venue?.city, event.venue?.state, event.venue?.country]
@@ -509,11 +500,15 @@ const [applyError, setApplyError] = useState<string | null>(null);
       />
       <div className="mx-auto max-w-7xl px-4 py-8 md:py-10">
         <nav className="mb-6 text-sm text-muted-ink">
-          <Link to="/events" className="hover:text-ink">Browse Events</Link>
+          <Link to="/events" className="hover:text-ink">
+            Browse Events
+          </Link>
           {categoryLabel && (
             <>
               <span className="mx-2">→</span>
-              <Link to="/events" className="hover:text-ink">{categoryLabel}</Link>
+              <Link to="/events" className="hover:text-ink">
+                {categoryLabel}
+              </Link>
             </>
           )}
           <span className="mx-2">→</span>
@@ -541,9 +536,9 @@ const [applyError, setApplyError] = useState<string | null>(null);
               </div>
             </div>
 
-<SponsorStrip sponsors={event.sponsors} />
+            <SponsorStrip sponsors={event.sponsors} />
 
-<div>
+            <div>
               <div className="flex items-start justify-between gap-3">
                 <h1 className="font-display text-4xl text-ink md:text-5xl">{event.title}</h1>
                 <button
@@ -568,7 +563,7 @@ const [applyError, setApplyError] = useState<string | null>(null);
                   Shop
                 </Link>
               )}
-                           <div className="mt-5 grid min-w-0 gap-2 font-mono text-xs uppercase tracking-wider text-muted-ink sm:grid-cols-2">
+              <div className="mt-5 grid min-w-0 gap-2 font-mono text-xs uppercase tracking-wider text-muted-ink sm:grid-cols-2">
                 <div className="flex min-w-0 items-center gap-2">
                   <Calendar className="h-4 w-4 shrink-0" />
                   <span className="truncate">{formatEventDate(event.startDate)}</span>
@@ -601,12 +596,13 @@ const [applyError, setApplyError] = useState<string | null>(null);
               <div className="space-y-4 text-charcoal/80">
                 {descriptionParas.length === 0 ? (
                   <p className="italic text-muted-ink">No description provided.</p>
+                ) : descriptionIsHtml ? (
+                  <div
+                    className={RICH_CLASS}
+                    dangerouslySetInnerHTML={{ __html: event.description ?? "" }}
+                  />
                 ) : (
-                  descriptionIsHtml ? (
-                    <div className={RICH_CLASS} dangerouslySetInnerHTML={{ __html: event.description ?? "" }} />
-                  ) : (
-                    descriptionParas.map((p, i) => <p key={i}>{p}</p>)
-                  )
+                  descriptionParas.map((p, i) => <p key={i}>{p}</p>)
                 )}
               </div>
             </section>
@@ -615,15 +611,13 @@ const [applyError, setApplyError] = useState<string | null>(null);
               <section>
                 <h2 className="mb-3 font-sans text-lg font-semibold text-ink">Ticket Tiers</h2>
                 <div className="overflow-hidden rounded-xl border border-border-warm bg-surface">
-                                {tiers.map((tier, i) => {
+                  {tiers.map((tier, i) => {
                     const groupSize = groupSizeByTier[tier._id] ?? 1;
                     const qty = quantities[tier._id] ?? 0;
                     const soldOut = tier.isSoldOut;
                     const now = new Date();
-                    const notYetOpen =
-                      !!tier.salesStartDate && now < new Date(tier.salesStartDate);
-                    const salesClosed =
-                      !!tier.salesEndDate && now > new Date(tier.salesEndDate);
+                    const notYetOpen = !!tier.salesStartDate && now < new Date(tier.salesStartDate);
+                    const salesClosed = !!tier.salesEndDate && now > new Date(tier.salesEndDate);
                     const unavailable = soldOut || notYetOpen || salesClosed;
                     let statusLabel = "Available";
                     let statusClass = "text-sage";
@@ -639,8 +633,8 @@ const [applyError, setApplyError] = useState<string | null>(null);
                     }
                     const discount =
                       groupSize > 1
-                        ? tier.groupDiscounts?.find((gd) => gd.groupSize === groupSize)
-                            ?.discountPerPerson ?? 0
+                        ? (tier.groupDiscounts?.find((gd) => gd.groupSize === groupSize)
+                            ?.discountPerPerson ?? 0)
                         : 0;
                     const displayPrice = (tier.price - discount) * groupSize;
                     return (
@@ -698,7 +692,8 @@ const [applyError, setApplyError] = useState<string | null>(null);
                           </p>
                           {groupSize > 1 && (
                             <p className="font-mono text-[10px] uppercase tracking-widest text-muted-ink">
-                              {naira(koboToNaira(tier.price - discount))}/person · Admits {groupSize}
+                              {naira(koboToNaira(tier.price - discount))}/person · Admits{" "}
+                              {groupSize}
                             </p>
                           )}
                         </div>
@@ -741,38 +736,39 @@ const [applyError, setApplyError] = useState<string | null>(null);
                 <div className="rounded-xl border border-border-warm p-4">
                   <p className="font-sans font-semibold text-ink">This event is online</p>
                   <p className="mt-1 text-sm text-muted-ink">
-                    Your access code and joining link are sent with your ticket. The meeting link
-                    is never shown publicly, and each code admits one person.
+                    Your access code and joining link are sent with your ticket. The meeting link is
+                    never shown publicly, and each code admits one person.
                   </p>
                 </div>
               ) : (
                 <>
-              <p className="font-sans font-semibold text-ink">{venueName}</p>
-              <p className={event.venue?.directions ? "text-muted-ink" : "mb-4 text-muted-ink"}>{addressLine}</p>
-              {event.venue?.directions && (
-                <p className="mb-4 mt-1 text-sm text-ink">
-                  <span className="font-semibold">Directions:</span> {event.venue.directions}
-                </p>
-              )}
-              {MAPBOX_TOKEN && event.venue?.lat && event.venue?.lng ? (
-                <a
-                                  
-                  href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(`${venueName}, ${addressLine}`)}`}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="block overflow-hidden rounded-xl border border-border-warm"
-                >
-                  <img
-                    src={`https://api.mapbox.com/styles/v1/mapbox/streets-v12/static/pin-l+7444D9(${event.venue.lng},${event.venue.lat})/${event.venue.lng},${event.venue.lat},14,0/1200x400@2x?access_token=${MAPBOX_TOKEN}`}
-                    alt={`Map showing ${venueName}`}
-                    className="aspect-[16/8] w-full object-cover"
-                  />
-                </a>
-              ) : (
-                <div className="grid aspect-[16/8] w-full place-items-center rounded-xl bg-muted text-muted-ink">
-                  <MapPinned className="h-10 w-10" />
-                </div>
-              )}
+                  <p className="font-sans font-semibold text-ink">{venueName}</p>
+                  <p className={event.venue?.directions ? "text-muted-ink" : "mb-4 text-muted-ink"}>
+                    {addressLine}
+                  </p>
+                  {event.venue?.directions && (
+                    <p className="mb-4 mt-1 text-sm text-ink">
+                      <span className="font-semibold">Directions:</span> {event.venue.directions}
+                    </p>
+                  )}
+                  {MAPBOX_TOKEN && event.venue?.lat && event.venue?.lng ? (
+                    <a
+                      href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(`${venueName}, ${addressLine}`)}`}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="block overflow-hidden rounded-xl border border-border-warm"
+                    >
+                      <img
+                        src={`https://api.mapbox.com/styles/v1/mapbox/streets-v12/static/pin-l+7444D9(${event.venue.lng},${event.venue.lat})/${event.venue.lng},${event.venue.lat},14,0/1200x400@2x?access_token=${MAPBOX_TOKEN}`}
+                        alt={`Map showing ${venueName}`}
+                        className="aspect-[16/8] w-full object-cover"
+                      />
+                    </a>
+                  ) : (
+                    <div className="grid aspect-[16/8] w-full place-items-center rounded-xl bg-muted text-muted-ink">
+                      <MapPinned className="h-10 w-10" />
+                    </div>
+                  )}
                 </>
               )}
             </section>
@@ -782,14 +778,16 @@ const [applyError, setApplyError] = useState<string | null>(null);
             <div className="sticky top-24">
               {showClosed ? (
                 <ClosedPanel
-                ended={hasEnded}
-                opensAt={opensAtIso}
-                paid={isPaid}
+                  ended={hasEnded}
+                  opensAt={opensAtIso}
+                  paid={isPaid}
                   applicationGated={!!event.applicationRequired}
                   showLogin={applicationStatus === "loggedOut"}
                   redirectPath={redirectPath}
                 />
-              ) : event.applicationRequired && applicationStatus !== "approved" && applicationStatus !== "unknown" ? (
+              ) : event.applicationRequired &&
+                applicationStatus !== "approved" &&
+                applicationStatus !== "unknown" ? (
                 <ApplicationPanel
                   onAlreadyApplied={
                     isAuthenticated
@@ -803,7 +801,9 @@ const [applyError, setApplyError] = useState<string | null>(null);
                   questions={event.applicationForm?.questions ?? []}
                   status={applicationStatus}
                   answers={applicationAnswers}
-                  onAnswerChange={(qId, val) => setApplicationAnswers((prev) => ({ ...prev, [qId]: val }))}
+                  onAnswerChange={(qId, val) =>
+                    setApplicationAnswers((prev) => ({ ...prev, [qId]: val }))
+                  }
                   onSubmit={onSubmitApplication}
                   busy={applyBusy}
                   errorMsg={applyError}
@@ -851,7 +851,9 @@ const [applyError, setApplyError] = useState<string | null>(null);
                 showLogin={applicationStatus === "loggedOut"}
                 redirectPath={redirectPath}
               />
-            ) : event.applicationRequired && applicationStatus !== "approved" && applicationStatus !== "unknown" ? (
+            ) : event.applicationRequired &&
+              applicationStatus !== "approved" &&
+              applicationStatus !== "unknown" ? (
               <ApplicationPanel
                 onAlreadyApplied={
                   isAuthenticated
@@ -865,7 +867,9 @@ const [applyError, setApplyError] = useState<string | null>(null);
                 questions={event.applicationForm?.questions ?? []}
                 status={applicationStatus}
                 answers={applicationAnswers}
-                onAnswerChange={(qId, val) => setApplicationAnswers((prev) => ({ ...prev, [qId]: val }))}
+                onAnswerChange={(qId, val) =>
+                  setApplicationAnswers((prev) => ({ ...prev, [qId]: val }))
+                }
                 onSubmit={onSubmitApplication}
                 busy={applyBusy}
                 errorMsg={applyError}
@@ -904,42 +908,81 @@ const [applyError, setApplyError] = useState<string | null>(null);
         </div>
       </div>
 
-
-      {!showClosed && !(event.applicationRequired && applicationStatus !== "approved" && applicationStatus !== "unknown") && (
-      <div className="sticky bottom-0 z-40 border-t border-[--hairline] bg-surface/95 backdrop-blur px-4 py-3 shadow-lg lg:hidden">
-        {isPaid ? (
-          <div className="flex items-center gap-3">
-            <div className="min-w-0 flex-1">
-              {totalQty > 0 ? (
-                <>
-                  <p className="font-mono text-[10px] uppercase tracking-widest text-muted-ink">Total</p>
-                  <p className="font-display text-xl font-bold text-navy-900 [font-variant-numeric:tabular-nums]">{naira(total)}</p>
-                </>
-              ) : (
-                <p className="font-sans text-sm font-medium text-muted-ink">Select tickets above</p>
-              )}
-            </div>
-            <Button onClick={onCheckout} disabled={totalQty === 0 || checkoutBusy} className="shrink-0">
-              {checkoutBusy ? <><Loader2 className="h-4 w-4 animate-spin" />Processing</> : "Get Tickets"}
-            </Button>
-          </div>
-        ) : (
-          <div className="flex items-center gap-3">
-            <div className="min-w-0 flex-1">
-              <p className="font-mono text-[10px] uppercase tracking-widest text-muted-ink">Entry</p>
-              <p className={cn("font-display text-xl font-bold", (isFull || rsvpFull) ? "text-ember" : "text-sage")}>
-                {(isFull || rsvpFull) ? "Fully Booked" : rsvpTicket ? "Claimed ✓" : "Free RSVP"}
-              </p>
-            </div>
-            {!(isFull || rsvpFull) && !rsvpTicket && (
-              <Button onClick={onClaimRsvp} disabled={rsvpBusy} variant="sage" className="shrink-0">
-                {rsvpBusy ? <><Loader2 className="h-4 w-4 animate-spin" />…</> : "Claim Invitation"}
-              </Button>
+      {!showClosed &&
+        !(
+          event.applicationRequired &&
+          applicationStatus !== "approved" &&
+          applicationStatus !== "unknown"
+        ) && (
+          <div className="sticky bottom-0 z-40 border-t border-[--hairline] bg-surface/95 backdrop-blur px-4 py-3 shadow-lg lg:hidden">
+            {isPaid ? (
+              <div className="flex items-center gap-3">
+                <div className="min-w-0 flex-1">
+                  {totalQty > 0 ? (
+                    <>
+                      <p className="font-mono text-[10px] uppercase tracking-widest text-muted-ink">
+                        Total
+                      </p>
+                      <p className="font-display text-xl font-bold text-navy-900 [font-variant-numeric:tabular-nums]">
+                        {naira(total)}
+                      </p>
+                    </>
+                  ) : (
+                    <p className="font-sans text-sm font-medium text-muted-ink">
+                      Select tickets above
+                    </p>
+                  )}
+                </div>
+                <Button
+                  onClick={onCheckout}
+                  disabled={totalQty === 0 || checkoutBusy}
+                  className="shrink-0"
+                >
+                  {checkoutBusy ? (
+                    <>
+                      <Loader2 className="h-4 w-4 animate-spin" />
+                      Processing
+                    </>
+                  ) : (
+                    "Get Tickets"
+                  )}
+                </Button>
+              </div>
+            ) : (
+              <div className="flex items-center gap-3">
+                <div className="min-w-0 flex-1">
+                  <p className="font-mono text-[10px] uppercase tracking-widest text-muted-ink">
+                    Entry
+                  </p>
+                  <p
+                    className={cn(
+                      "font-display text-xl font-bold",
+                      isFull || rsvpFull ? "text-ember" : "text-sage",
+                    )}
+                  >
+                    {isFull || rsvpFull ? "Fully Booked" : rsvpTicket ? "Claimed ✓" : "Free RSVP"}
+                  </p>
+                </div>
+                {!(isFull || rsvpFull) && !rsvpTicket && (
+                  <Button
+                    onClick={onClaimRsvp}
+                    disabled={rsvpBusy}
+                    variant="sage"
+                    className="shrink-0"
+                  >
+                    {rsvpBusy ? (
+                      <>
+                        <Loader2 className="h-4 w-4 animate-spin" />…
+                      </>
+                    ) : (
+                      "Claim Invitation"
+                    )}
+                  </Button>
+                )}
+              </div>
             )}
           </div>
         )}
-      </div>
-      )}
     </div>
   );
 }
@@ -996,7 +1039,7 @@ function PaidPanel({
 }: {
   title: string;
   selections: { tier: ApiTier; qty: number; groupSize: number; unitPrice: number }[];
-    subtotal: number;
+  subtotal: number;
   platformFee: number;
   paystackFee: number;
   total: number;
@@ -1007,11 +1050,10 @@ function PaidPanel({
   holdExpiresAt: number | null;
 }) {
   return (
-        <div className="rounded-3xl border border-[--hairline] bg-surface p-6 shadow-lg">
+    <div className="rounded-3xl border border-[--hairline] bg-surface p-6 shadow-lg">
       <h3 className="font-display text-2xl text-navy-900">Get Tickets</h3>
       <p className="mt-1 text-sm text-muted-ink">{title}</p>
       <div className="mt-5 space-y-2 border-t border-[--hairline] pt-5">
-
         {selections.length === 0 ? (
           <p className="text-sm italic text-muted-ink">Select ticket quantities above.</p>
         ) : (
@@ -1037,7 +1079,9 @@ function PaidPanel({
         <div className="my-3 border-t border-[--hairline]" />
         <div className="flex items-baseline justify-between">
           <span className="font-sans text-sm font-semibold text-navy-900">Total</span>
-          <span className="font-display text-2xl font-bold text-navy-900 [font-variant-numeric:tabular-nums]">{naira(total)}</span>
+          <span className="font-display text-2xl font-bold text-navy-900 [font-variant-numeric:tabular-nums]">
+            {naira(total)}
+          </span>
         </div>
       </div>
 
@@ -1118,7 +1162,9 @@ function InvitationPanel({
         )}
         <p className="mt-3 font-mono text-sm text-ink">{ticket.ticketCode}</p>
         <Link to="/my-tickets" className="mt-5 inline-block w-full">
-          <Button variant="sage" className="h-12 w-full text-base">View My Tickets</Button>
+          <Button variant="sage" className="h-12 w-full text-base">
+            View My Tickets
+          </Button>
         </Link>
       </div>
     );
@@ -1133,7 +1179,9 @@ function InvitationPanel({
           You've already claimed your spot for this event.
         </p>
         <Link to="/my-tickets" className="mt-5 inline-block w-full">
-          <Button variant="sage" className="h-12 w-full text-base">View My Tickets</Button>
+          <Button variant="sage" className="h-12 w-full text-base">
+            View My Tickets
+          </Button>
         </Link>
       </div>
     );
@@ -1156,7 +1204,9 @@ function InvitationPanel({
         <div className="mt-5">
           <div className="mb-2 flex items-baseline justify-between text-sm">
             <span className="text-ink">Spots claimed</span>
-            <span className="font-mono text-muted-ink">{claimed} / {capacity}</span>
+            <span className="font-mono text-muted-ink">
+              {claimed} / {capacity}
+            </span>
           </div>
           <div className="h-2 w-full overflow-hidden rounded-full bg-border-warm">
             <div
@@ -1205,7 +1255,6 @@ function InvitationPanel({
   );
 }
 
-
 function ClosedPanel({
   applicationGated,
   paid,
@@ -1226,19 +1275,22 @@ function ClosedPanel({
     : opensAt
       ? "Registration Opens Soon"
       : applicationGated
-      ? "Applications Closed"
-      : paid
-        ? "Ticket Sales Paused"
-        : "RSVPs Closed";
+        ? "Applications Closed"
+        : paid
+          ? "Ticket Sales Paused"
+          : "RSVPs Closed";
   const message = ended
     ? "This event has ended and tickets are no longer available."
     : opensAt
-      ? (applicationGated ? "Applications" : "RSVPs") + " for this event open on " + new Date(opensAt).toLocaleString("en-NG", { dateStyle: "medium", timeStyle: "short" }) + "."
+      ? (applicationGated ? "Applications" : "RSVPs") +
+        " for this event open on " +
+        new Date(opensAt).toLocaleString("en-NG", { dateStyle: "medium", timeStyle: "short" }) +
+        "."
       : applicationGated
-      ? "The organizer is no longer accepting new applications for this event."
-      : paid
-        ? "The organizer has paused ticket sales for this event."
-        : "The organizer is no longer accepting new RSVPs for this event.";
+        ? "The organizer is no longer accepting new applications for this event."
+        : paid
+          ? "The organizer has paused ticket sales for this event."
+          : "The organizer is no longer accepting new RSVPs for this event.";
   return (
     <div className="rounded-2xl border border-border-warm bg-surface p-6 text-center">
       <h3 className="font-display text-2xl text-ink">{heading}</h3>
@@ -1288,7 +1340,8 @@ function ApplicationPanel({
       <div className="rounded-2xl border border-border-warm bg-surface p-6 text-center shadow-sm">
         <h3 className="font-display text-2xl text-ink">Log In to Continue</h3>
         <p className="mt-2 text-sm text-muted-ink">
-          This event requires an application. Log in to apply, or to check your application status if you've already applied.
+          This event requires an application. Log in to apply, or to check your application status
+          if you've already applied.
         </p>
         <Link
           to="/login"
@@ -1318,9 +1371,7 @@ function ApplicationPanel({
       <div className="rounded-2xl border border-border-warm bg-surface p-6 text-center shadow-sm">
         <AlertTriangle className="mx-auto h-10 w-10 text-muted-ink" strokeWidth={1.5} />
         <h3 className="mt-4 font-display text-2xl text-ink">Application not approved</h3>
-        <p className="mt-2 text-sm text-muted-ink">
-          You weren't selected for this event.
-        </p>
+        <p className="mt-2 text-sm text-muted-ink">You weren't selected for this event.</p>
       </div>
     );
   }
@@ -1330,7 +1381,8 @@ function ApplicationPanel({
       <h3 className="font-display text-2xl text-ink">Apply to Attend</h3>
       <p className="mt-1 text-sm text-muted-ink">{title}</p>
       <p className="mt-2 text-xs text-muted-ink">
-        This event requires an application. The organizer will review your answers before you can get a ticket.
+        This event requires an application. The organizer will review your answers before you can
+        get a ticket.
       </p>
       {onAlreadyApplied && (
         <p className="mt-2 text-xs text-muted-ink">
@@ -1367,7 +1419,9 @@ function ApplicationPanel({
               >
                 <option value="">Select…</option>
                 {(q.options ?? []).map((opt) => (
-                  <option key={opt} value={opt}>{opt}</option>
+                  <option key={opt} value={opt}>
+                    {opt}
+                  </option>
                 ))}
               </select>
             ) : (
@@ -1382,11 +1436,7 @@ function ApplicationPanel({
         ))}
       </div>
 
-      <Button
-        onClick={onSubmit}
-        disabled={busy}
-        className="mt-6 h-12 w-full text-base"
-      >
+      <Button onClick={onSubmit} disabled={busy} className="mt-6 h-12 w-full text-base">
         {busy ? (
           <>
             <Loader2 className="h-4 w-4 animate-spin" />
@@ -1437,9 +1487,7 @@ function NotFoundState() {
     <div className="mx-auto flex max-w-xl flex-col items-center justify-center px-6 py-24 text-center">
       <AlertTriangle className="h-16 w-16 text-muted-ink" strokeWidth={1.25} />
       <h1 className="mt-6 font-display text-4xl text-ink">Event not found</h1>
-      <p className="mt-2 text-muted-ink">
-        This event may have ended or been removed.
-      </p>
+      <p className="mt-2 text-muted-ink">This event may have ended or been removed.</p>
       <Link to="/events" className="mt-6">
         <Button>Browse Events</Button>
       </Link>

@@ -107,49 +107,89 @@ function ListRows({
           </div>
 
           <div className="space-y-3">
-            {field.itemFields.filter((item) => itemVisible(item, row)).map((item) => {
-              const id = `${field.key}-${index}-${item.key}`;
-              const current = str(row[item.key]);
-              const itemLabel = (
-                <Label htmlFor={id} className="text-xs font-medium text-ink">
-                  {item.label}
-                  {itemDemanded(item, row) && <span className="ml-1 text-muted-ink">*</span>}
-                </Label>
-              );
-
-              if (item.type === "select") {
-                const options = (item.options ?? []).filter(
-                  (o) => !o.tradition || !faith || faith === "none" || o.tradition === faith,
+            {field.itemFields
+              .filter((item) => itemVisible(item, row))
+              .map((item) => {
+                const id = `${field.key}-${index}-${item.key}`;
+                const current = str(row[item.key]);
+                const itemLabel = (
+                  <Label htmlFor={id} className="text-xs font-medium text-ink">
+                    {item.label}
+                    {itemDemanded(item, row) && <span className="ml-1 text-muted-ink">*</span>}
+                  </Label>
                 );
+
+                if (item.type === "select") {
+                  const options = (item.options ?? []).filter(
+                    (o) => !o.tradition || !faith || faith === "none" || o.tradition === faith,
+                  );
+                  return (
+                    <div key={item.key} className="space-y-1">
+                      {itemLabel}
+                      <Select
+                        value={current || item.default || ""}
+                        onValueChange={(v) => put(index, item.key, v)}
+                      >
+                        <SelectTrigger id={id} className="bg-surface">
+                          <SelectValue />
+                        </SelectTrigger>
+                        <SelectContent>
+                          {options.map((o) => (
+                            <SelectItem key={o.value} value={o.value}>
+                              {o.label}
+                            </SelectItem>
+                          ))}
+                        </SelectContent>
+                      </Select>
+                    </div>
+                  );
+                }
+
+                if (item.type === "textarea") {
+                  return (
+                    <div key={item.key} className="space-y-1">
+                      {itemLabel}
+                      <Textarea
+                        id={id}
+                        rows={3}
+                        value={current}
+                        maxLength={item.maxLength}
+                        placeholder={item.placeholder}
+                        onChange={(e) => put(index, item.key, e.target.value)}
+                      />
+                    </div>
+                  );
+                }
+
+                if (item.type === "color") {
+                  return (
+                    <div key={item.key} className="space-y-1">
+                      {itemLabel}
+                      <div className="flex items-center gap-2">
+                        <input
+                          id={id}
+                          type="color"
+                          value={current || item.default || "#000000"}
+                          onChange={(e) => put(index, item.key, e.target.value)}
+                          className="h-9 w-12 cursor-pointer rounded border border-border-warm bg-transparent p-1"
+                        />
+                        <Input
+                          aria-label={`${item.label} hex value`}
+                          value={current || item.default || ""}
+                          onChange={(e) => put(index, item.key, e.target.value)}
+                          className="w-32 font-mono text-sm"
+                        />
+                      </div>
+                    </div>
+                  );
+                }
+
                 return (
                   <div key={item.key} className="space-y-1">
                     {itemLabel}
-                    <Select
-                      value={current || item.default || ""}
-                      onValueChange={(v) => put(index, item.key, v)}
-                    >
-                      <SelectTrigger id={id} className="bg-surface">
-                        <SelectValue />
-                      </SelectTrigger>
-                      <SelectContent>
-                        {options.map((o) => (
-                          <SelectItem key={o.value} value={o.value}>
-                            {o.label}
-                          </SelectItem>
-                        ))}
-                      </SelectContent>
-                    </Select>
-                  </div>
-                );
-              }
-
-              if (item.type === "textarea") {
-                return (
-                  <div key={item.key} className="space-y-1">
-                    {itemLabel}
-                    <Textarea
+                    <Input
                       id={id}
-                      rows={3}
+                      type={item.type === "time" ? "time" : "text"}
                       value={current}
                       maxLength={item.maxLength}
                       placeholder={item.placeholder}
@@ -157,45 +197,7 @@ function ListRows({
                     />
                   </div>
                 );
-              }
-
-              if (item.type === "color") {
-                return (
-                  <div key={item.key} className="space-y-1">
-                    {itemLabel}
-                    <div className="flex items-center gap-2">
-                      <input
-                        id={id}
-                        type="color"
-                        value={current || item.default || "#000000"}
-                        onChange={(e) => put(index, item.key, e.target.value)}
-                        className="h-9 w-12 cursor-pointer rounded border border-border-warm bg-transparent p-1"
-                      />
-                      <Input
-                        aria-label={`${item.label} hex value`}
-                        value={current || item.default || ""}
-                        onChange={(e) => put(index, item.key, e.target.value)}
-                        className="w-32 font-mono text-sm"
-                      />
-                    </div>
-                  </div>
-                );
-              }
-
-              return (
-                <div key={item.key} className="space-y-1">
-                  {itemLabel}
-                  <Input
-                    id={id}
-                    type={item.type === "time" ? "time" : "text"}
-                    value={current}
-                    maxLength={item.maxLength}
-                    placeholder={item.placeholder}
-                    onChange={(e) => put(index, item.key, e.target.value)}
-                  />
-                </div>
-              );
-            })}
+              })}
           </div>
         </div>
       ))}
@@ -210,9 +212,7 @@ function ListRows({
           {field.addLabel}
         </button>
       ) : (
-        <p className="text-xs text-muted-ink">
-          That's the most you can add here ({field.max}).
-        </p>
+        <p className="text-xs text-muted-ink">That's the most you can add here ({field.max}).</p>
       )}
     </div>
   );
@@ -325,10 +325,7 @@ function FieldRow({
       return (
         <div className="space-y-1.5">
           {label}
-          <Select
-            value={str(current) || field.default}
-            onValueChange={(v) => onSet(field.key, v)}
-          >
+          <Select value={str(current) || field.default} onValueChange={(v) => onSet(field.key, v)}>
             <SelectTrigger id={id} className="bg-surface">
               <SelectValue />
             </SelectTrigger>
@@ -410,9 +407,7 @@ export function WeddingForm({
   return (
     <div className="space-y-8">
       {template.groups.map((group) => {
-        const fields = template.fields.filter(
-          (f) => f.group === group.id && isVisible(f, value),
-        );
+        const fields = template.fields.filter((f) => f.group === group.id && isVisible(f, value));
         // A whole section can vanish — the faith group when a couple picks
         // "none", for instance. An empty heading would just puzzle them.
         if (fields.length === 0) return null;

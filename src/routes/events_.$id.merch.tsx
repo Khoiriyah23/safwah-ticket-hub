@@ -156,7 +156,10 @@ function MerchShop() {
         const itemId = saved.itemId ?? key;
         const item = items.find((i) => i._id === itemId);
         if (!item || saved.qty <= 0) continue;
-        if (item.variants.length > 0 && !item.variants.some((v) => v.label === saved.variantLabel)) {
+        if (
+          item.variants.length > 0 &&
+          !item.variants.some((v) => v.label === saved.variantLabel)
+        ) {
           continue;
         }
         valid[lineKey(itemId, saved.variantLabel)] = {
@@ -411,7 +414,10 @@ function MerchShop() {
           <h2 className="font-display text-lg text-ink">Your cart</h2>
           <ul className="mt-2 divide-y divide-border-warm">
             {cartLines.map(({ item, sel }) => (
-              <li key={lineKey(item._id, sel.variantLabel)} className="flex items-center gap-3 py-3">
+              <li
+                key={lineKey(item._id, sel.variantLabel)}
+                className="flex items-center gap-3 py-3"
+              >
                 <div className="h-12 w-12 shrink-0 overflow-hidden rounded-lg bg-muted">
                   {item.images[0] && (
                     <img src={item.images[0]} alt="" className="h-full w-full object-cover" />

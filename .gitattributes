@@ -1,0 +1,18 @@
+# Line endings are normalised here rather than left to each machine's git
+# config. This repository is developed on Windows, where core.autocrlf=true
+# checks every file out as CRLF — and Prettier then reports every line of
+# every file as an error. These attributes override that per-user setting,
+# so the working tree matches what Prettier and CI expect.
+* text=auto eol=lf
+
+# Binary files must never have line endings rewritten.
+*.png binary
+*.jpg binary
+*.jpeg binary
+*.webp binary
+*.ico binary
+*.svg text eol=lf
+*.woff binary
+*.woff2 binary
+*.ttf binary
+*.pdf binary

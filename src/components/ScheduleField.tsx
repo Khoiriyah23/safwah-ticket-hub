@@ -47,7 +47,10 @@ export function DatePick({
         <Button
           type="button"
           variant="outline"
-          className={cn("w-full justify-start text-left font-normal", !selected && "text-muted-ink")}
+          className={cn(
+            "w-full justify-start text-left font-normal",
+            !selected && "text-muted-ink",
+          )}
         >
           <CalendarIcon className="h-4 w-4" />
           {selected ? format(selected, "EEE, d MMM yyyy") : placeholder}
@@ -106,7 +109,12 @@ export function TimeSelect({
  * on another day. It reads and writes the same "YYYY-MM-DDTHH:mm" strings
  * as before, so drafts, validation and publishing are unchanged.
  */
-export function ScheduleField({ startDate, endDate, onStartChange, onEndChange }: ScheduleFieldProps) {
+export function ScheduleField({
+  startDate,
+  endDate,
+  onStartChange,
+  onEndChange,
+}: ScheduleFieldProps) {
   const start = splitValue(startDate);
   const end = splitValue(endDate);
   const differentDay = !!end.date && end.date !== start.date;

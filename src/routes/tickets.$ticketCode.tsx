@@ -90,46 +90,47 @@ function TicketDetailPage() {
   }
 
   async function handleSave() {
-  const card = document.getElementById("ticket-card");
-  if (!card) return;
-  try {
-const { default: html2canvas } = await import("html2canvas-pro");    const canvas = await html2canvas(card, { useCORS: true, scale: 2 });
+    const card = document.getElementById("ticket-card");
+    if (!card) return;
+    try {
+      const { default: html2canvas } = await import("html2canvas-pro");
+      const canvas = await html2canvas(card, { useCORS: true, scale: 2 });
 
-    canvas.toBlob(async (blob) => {
-      if (!blob) {
-        toast.error("Could not save image");
-        return;
-      }
-      const file = new File([blob], `safwah-ticket-${ticketCode}.png`, { type: "image/png" });
-
-      // Mobile: the native Share Sheet (with file support) is the reliable
-      // way to let someone save an image to their Photos/Downloads — a
-      // plain download link often just displays the image instead on
-      // Android/iOS rather than actually saving it.
-      if (navigator.canShare && navigator.canShare({ files: [file] })) {
-        try {
-          await navigator.share({ files: [file], title: "My Safwah Ticket" });
+      canvas.toBlob(async (blob) => {
+        if (!blob) {
+          toast.error("Could not save image");
           return;
-        } catch {
-          // User cancelled the share sheet, or it failed — fall through
-          // to the desktop download path below instead of leaving them stuck.
         }
-      }
+        const file = new File([blob], `safwah-ticket-${ticketCode}.png`, { type: "image/png" });
 
-      // Desktop fallback: trigger a real file download via a Blob URL
-      // (more reliable across browsers than a data: URI href).
-      const url = URL.createObjectURL(blob);
-      const link = document.createElement("a");
-      link.download = `safwah-ticket-${ticketCode}.png`;
-      link.href = url;
-      link.click();
-      URL.revokeObjectURL(url);
-    }, "image/png");
- } catch (err) {
-  console.error(err);
-  toast.error(`Could not save image: ${err instanceof Error ? err.message : String(err)}`);
-}
-}
+        // Mobile: the native Share Sheet (with file support) is the reliable
+        // way to let someone save an image to their Photos/Downloads — a
+        // plain download link often just displays the image instead on
+        // Android/iOS rather than actually saving it.
+        if (navigator.canShare && navigator.canShare({ files: [file] })) {
+          try {
+            await navigator.share({ files: [file], title: "My Safwah Ticket" });
+            return;
+          } catch {
+            // User cancelled the share sheet, or it failed — fall through
+            // to the desktop download path below instead of leaving them stuck.
+          }
+        }
+
+        // Desktop fallback: trigger a real file download via a Blob URL
+        // (more reliable across browsers than a data: URI href).
+        const url = URL.createObjectURL(blob);
+        const link = document.createElement("a");
+        link.download = `safwah-ticket-${ticketCode}.png`;
+        link.href = url;
+        link.click();
+        URL.revokeObjectURL(url);
+      }, "image/png");
+    } catch (err) {
+      console.error(err);
+      toast.error(`Could not save image: ${err instanceof Error ? err.message : String(err)}`);
+    }
+  }
 
   return (
     <div className="mx-auto max-w-[480px] px-4 py-6 sm:py-10">

@@ -61,14 +61,9 @@ function SetPasswordPage() {
       setDone(true);
       toast.success(isReset ? "Password reset!" : "Password set!");
       const destination = destinationFor(res.user);
-      redirectTimerRef.current = setTimeout(
-        () => navigate({ to: destination as never }),
-        1500
-      );
+      redirectTimerRef.current = setTimeout(() => navigate({ to: destination as never }), 1500);
     } catch (err) {
-      toast.error(
-        (err as { message?: string })?.message ?? "This link is invalid or has expired."
-      );
+      toast.error((err as { message?: string })?.message ?? "This link is invalid or has expired.");
     } finally {
       setSaving(false);
     }
