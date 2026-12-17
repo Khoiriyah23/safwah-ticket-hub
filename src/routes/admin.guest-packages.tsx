@@ -152,7 +152,7 @@ function AdminGuestPackagesPage() {
             Pricing tiers organizers see when buying guest capacity for invitation events.
           </p>
         </div>
-                <Button onClick={openCreate} className="gap-2">
+        <Button onClick={openCreate} className="gap-2">
           <Plus className="h-4 w-4" /> Add package
         </Button>
       </div>

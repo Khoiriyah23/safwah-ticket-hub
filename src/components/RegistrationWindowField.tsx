@@ -85,14 +85,19 @@ export function RegistrationWindowField({
 
   const now = nowValue();
   const closesBeforeOpens = !!opensAt && !!closesAt && closesAt <= opensAt;
-  const pastEventEnd = !!eventEnd && ((!!opensAt && opensAt > eventEnd) || (!!closesAt && closesAt > eventEnd));
+  const pastEventEnd =
+    !!eventEnd && ((!!opensAt && opensAt > eventEnd) || (!!closesAt && closesAt > eventEnd));
 
   return (
     <div className="flex flex-col gap-4 rounded-xl border border-ink/10 p-3">
       <div className="flex flex-col gap-2">
         <span className="text-xs font-medium text-ink">Registration opens</span>
         <div className="grid gap-2 sm:grid-cols-[1fr_9rem]">
-          <DatePick value={open.date} onPick={pickOpenDate} placeholder="When the event is published" />
+          <DatePick
+            value={open.date}
+            onPick={pickOpenDate}
+            placeholder="When the event is published"
+          />
           <TimeSelect
             value={open.time}
             onChange={(t) => onOpensChange(joinValue(open.date, t))}

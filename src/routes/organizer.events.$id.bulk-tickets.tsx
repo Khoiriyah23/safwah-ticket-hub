@@ -140,7 +140,6 @@ function BulkTicketsPage() {
   // zipUrl is a public Cloudinary link — a plain <a href> handles the
   // download natively, no fetch/blob/auth-header needed (unlike apiDownload,
   // which is for endpoints that live behind our own API).
-  
 
   return (
     <div className="flex flex-col gap-6">
@@ -162,9 +161,9 @@ function BulkTicketsPage() {
 
       <div className="rounded-2xl border border-border-warm bg-surface p-6">
         <p className="mb-4 text-sm text-muted-ink">
-          Upload a CSV of attendees (Name, Email, Phone) to generate a QR-coded ticket
-          for each person. You'll get a zip file with one QR image per attendee, plus a
-          manifest — you send each ticket yourself by email or WhatsApp.
+          Upload a CSV of attendees (Name, Email, Phone) to generate a QR-coded ticket for each
+          person. You'll get a zip file with one QR image per attendee, plus a manifest — you send
+          each ticket yourself by email or WhatsApp.
         </p>
 
         <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
@@ -197,8 +196,7 @@ function BulkTicketsPage() {
           {batch.status === "processing" && (
             <div className="flex items-center gap-2 text-sm text-muted-ink">
               <Loader2 className="h-4 w-4 animate-spin" />
-              Processing your attendee list — this can take a few minutes for large
-              lists…
+              Processing your attendee list — this can take a few minutes for large lists…
             </div>
           )}
 
@@ -261,10 +259,7 @@ function BulkTicketsPage() {
             {history
               .filter((b) => b._id !== batch?._id)
               .map((b) => (
-                <div
-                  key={b._id}
-                  className="flex flex-wrap items-center justify-between gap-3 py-3"
-                >
+                <div key={b._id} className="flex flex-wrap items-center justify-between gap-3 py-3">
                   <div className="text-sm text-ink">
                     <span className="font-medium">{b.ticketsCreated}</span> ticket
                     {b.ticketsCreated === 1 ? "" : "s"}
@@ -289,9 +284,7 @@ function BulkTicketsPage() {
                     </a>
                   )}
                   {b.status === "failed" && (
-                    <p className="max-w-xs text-xs text-red-600">
-                      {b.errorMessage ?? "Failed"}
-                    </p>
+                    <p className="max-w-xs text-xs text-red-600">{b.errorMessage ?? "Failed"}</p>
                   )}
                 </div>
               ))}

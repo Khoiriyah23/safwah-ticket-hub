@@ -92,7 +92,9 @@ export function CheckoutAnswersDialog({
         }}
       >
         <h2 className="font-display text-xl text-ink">A few details</h2>
-        <p className="mt-1 text-sm text-muted-ink">The organizer asks for this before you continue.</p>
+        <p className="mt-1 text-sm text-muted-ink">
+          The organizer asks for this before you continue.
+        </p>
 
         <div className="mt-4 flex flex-col gap-4">
           {fields.map((f, i) => (

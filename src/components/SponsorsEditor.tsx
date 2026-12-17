@@ -53,7 +53,8 @@ export function SponsorsEditor({ value, onChange }: SponsorsEditorProps) {
       <div>
         <p className="text-sm font-medium text-ink">Sponsors &amp; partners (optional)</p>
         <p className="text-xs text-ink/60">
-          Add a logo to credit a sponsor, such as “Powered by Raenest”. Logos show on your event page.
+          Add a logo to credit a sponsor, such as “Powered by Raenest”. Logos show on your event
+          page.
         </p>
       </div>
 

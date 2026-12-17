@@ -63,7 +63,9 @@ export function GuestPasswordBanner() {
       setPassword("");
       setSaved(true);
     } catch (err) {
-      setError((err as { message?: string })?.message ?? "Could not save your password. Try again.");
+      setError(
+        (err as { message?: string })?.message ?? "Could not save your password. Try again.",
+      );
     } finally {
       setBusy(false);
     }
@@ -106,7 +108,11 @@ export function GuestPasswordBanner() {
           <Button type="submit" disabled={busy || password.length < 8} className="h-9">
             {busy ? "Saving" : "Save"}
           </Button>
-          <button type="button" onClick={() => setOpen(false)} className="text-muted-ink hover:text-ink">
+          <button
+            type="button"
+            onClick={() => setOpen(false)}
+            className="text-muted-ink hover:text-ink"
+          >
             Cancel
           </button>
           {error && <span className="text-xs text-ember">{error}</span>}

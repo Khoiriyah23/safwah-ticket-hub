@@ -23,10 +23,10 @@ export function ImageUpload({ value, onChange, folder, label }: ImageUploadProps
     try {
       const formData = new FormData();
       formData.append("image", file);
-      const res = await apiFetch<{ url: string }>(
-        `/api/uploads/image?folder=${folder}`,
-        { method: "POST", body: formData }
-      );
+      const res = await apiFetch<{ url: string }>(`/api/uploads/image?folder=${folder}`, {
+        method: "POST",
+        body: formData,
+      });
       onChange(res.url);
     } catch {
       alert("Upload failed. Please try again.");

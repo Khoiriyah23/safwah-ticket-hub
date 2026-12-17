@@ -85,9 +85,7 @@ export function WeddingPublish({
       const res = await setWeddingSlug(site._id, slug.trim());
       onUpdated(res.site);
       toast.success(
-        res.previousSlug
-          ? "Link changed. The old one still reaches your page."
-          : "Link saved",
+        res.previousSlug ? "Link changed. The old one still reaches your page." : "Link saved",
       );
     } catch (e) {
       toast.error((e as PublishError).message ?? "That link could not be saved");
@@ -114,7 +112,7 @@ export function WeddingPublish({
     }
   }
 
-   async function unpublish() {
+  async function unpublish() {
     // One click should not take down a page three hundred guests already
     // have in their WhatsApp.
     const sure = await confirm({
@@ -147,159 +145,159 @@ export function WeddingPublish({
     <>
       {ConfirmDialog}
       <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="max-h-[85vh] max-w-lg overflow-y-auto">
-        <DialogHeader>
-          <DialogTitle className="font-display text-2xl text-ink">
-            {live ? "Your invitation is live" : "Share your invitation"}
-          </DialogTitle>
-          <DialogDescription>
-            {live
-              ? "Anyone with this link can see it."
-              : "Choose your link, then publish when you're ready."}
-          </DialogDescription>
-        </DialogHeader>
+        <DialogContent className="max-h-[85vh] max-w-lg overflow-y-auto">
+          <DialogHeader>
+            <DialogTitle className="font-display text-2xl text-ink">
+              {live ? "Your invitation is live" : "Share your invitation"}
+            </DialogTitle>
+            <DialogDescription>
+              {live
+                ? "Anyone with this link can see it."
+                : "Choose your link, then publish when you're ready."}
+            </DialogDescription>
+          </DialogHeader>
 
-        <div className="space-y-5">
-          <div className="space-y-1.5">
-            <Label htmlFor="slug" className="text-sm font-medium text-ink">
-              Your link
-            </Label>
-            <div className="flex items-center gap-1.5">
-              <Input
-                id="slug"
-                value={slug}
-                placeholder="aisha-and-yusuf"
-                autoCapitalize="none"
-                spellCheck={false}
-                onChange={(e) => setSlug(e.target.value.toLowerCase())}
-                className="font-mono"
-              />
-              <span className="shrink-0 text-sm text-muted-ink">.safwahtickets.com</span>
+          <div className="space-y-5">
+            <div className="space-y-1.5">
+              <Label htmlFor="slug" className="text-sm font-medium text-ink">
+                Your link
+              </Label>
+              <div className="flex items-center gap-1.5">
+                <Input
+                  id="slug"
+                  value={slug}
+                  placeholder="aisha-and-yusuf"
+                  autoCapitalize="none"
+                  spellCheck={false}
+                  onChange={(e) => setSlug(e.target.value.toLowerCase())}
+                  className="font-mono"
+                />
+                <span className="shrink-0 text-sm text-muted-ink">.safwahtickets.com</span>
+              </div>
+
+              {checking && (
+                <p className="flex items-center gap-1.5 text-xs text-muted-ink">
+                  <Loader2 className="h-3 w-3 animate-spin" />
+                  Checking
+                </p>
+              )}
+
+              {!checking && verdict?.available === true && (
+                <p className="flex items-center gap-1.5 text-xs text-emerald-700">
+                  <Check className="h-3 w-3" />
+                  That one is free
+                </p>
+              )}
+
+              {!checking && verdict?.available === false && (
+                <div className="space-y-1.5">
+                  <p className="text-xs text-destructive">{verdict.message}</p>
+                  {!!verdict.suggestions?.length && (
+                    <div className="flex flex-wrap gap-1.5">
+                      {verdict.suggestions.map((s) => (
+                        <button
+                          key={s}
+                          type="button"
+                          onClick={() => setSlug(s)}
+                          className="rounded-full border border-border-warm px-3 py-1 font-mono text-xs text-charcoal hover:bg-ink/5"
+                        >
+                          {s}
+                        </button>
+                      ))}
+                    </div>
+                  )}
+                </div>
+              )}
+
+              {!site.slug && !slug && suggestions.length > 0 && (
+                <div className="flex flex-wrap gap-1.5 pt-1">
+                  {suggestions.map((s) => (
+                    <button
+                      key={s}
+                      type="button"
+                      onClick={() => setSlug(s)}
+                      className="rounded-full border border-border-warm px-3 py-1 font-mono text-xs text-charcoal hover:bg-ink/5"
+                    >
+                      {s}
+                    </button>
+                  ))}
+                </div>
+              )}
+
+              {live && dirtySlug && (
+                <p className="text-xs text-muted-ink">
+                  Guests holding the old link will still reach your page — it redirects here.
+                </p>
+              )}
+
+              {canSaveLink && (
+                <Button size="sm" className="mt-1" disabled={saving} onClick={saveLink}>
+                  {saving ? <Loader2 className="h-4 w-4 animate-spin" /> : "Save link"}
+                </Button>
+              )}
             </div>
 
-            {checking && (
-              <p className="flex items-center gap-1.5 text-xs text-muted-ink">
-                <Loader2 className="h-3 w-3 animate-spin" />
-                Checking
-              </p>
-            )}
-
-            {!checking && verdict?.available === true && (
-              <p className="flex items-center gap-1.5 text-xs text-emerald-700">
-                <Check className="h-3 w-3" />
-                That one is free
-              </p>
-            )}
-
-            {!checking && verdict?.available === false && (
-              <div className="space-y-1.5">
-                <p className="text-xs text-destructive">{verdict.message}</p>
-                {!!verdict.suggestions?.length && (
-                  <div className="flex flex-wrap gap-1.5">
-                    {verdict.suggestions.map((s) => (
-                      <button
-                        key={s}
-                        type="button"
-                        onClick={() => setSlug(s)}
-                        className="rounded-full border border-border-warm px-3 py-1 font-mono text-xs text-charcoal hover:bg-ink/5"
-                      >
-                        {s}
-                      </button>
-                    ))}
-                  </div>
-                )}
-              </div>
-            )}
-
-            {!site.slug && !slug && suggestions.length > 0 && (
-              <div className="flex flex-wrap gap-1.5 pt-1">
-                {suggestions.map((s) => (
-                  <button
-                    key={s}
-                    type="button"
-                    onClick={() => setSlug(s)}
-                    className="rounded-full border border-border-warm px-3 py-1 font-mono text-xs text-charcoal hover:bg-ink/5"
+            {site.slug && (
+              <div className="rounded-xl border border-border-warm bg-surface p-4">
+                <p className="break-all font-mono text-sm text-ink">{url}</p>
+                <div className="mt-3 flex flex-wrap gap-2">
+                  <Button
+                    size="sm"
+                    variant="outline"
+                    onClick={() => {
+                      void navigator.clipboard
+                        .writeText(url)
+                        .then(() => toast.success("Link copied"))
+                        .catch(() => toast.error("Couldn't copy"));
+                    }}
                   >
-                    {s}
-                  </button>
-                ))}
-              </div>
-            )}
-
-            {live && dirtySlug && (
-              <p className="text-xs text-muted-ink">
-                Guests holding the old link will still reach your page — it redirects here.
-              </p>
-            )}
-
-            {canSaveLink && (
-              <Button size="sm" className="mt-1" disabled={saving} onClick={saveLink}>
-                {saving ? <Loader2 className="h-4 w-4 animate-spin" /> : "Save link"}
-              </Button>
-            )}
-          </div>
-
-          {site.slug && (
-            <div className="rounded-xl border border-border-warm bg-surface p-4">
-              <p className="break-all font-mono text-sm text-ink">{url}</p>
-              <div className="mt-3 flex flex-wrap gap-2">
-                <Button
-                  size="sm"
-                  variant="outline"
-                  onClick={() => {
-                    void navigator.clipboard
-                      .writeText(url)
-                      .then(() => toast.success("Link copied"))
-                      .catch(() => toast.error("Couldn't copy"));
-                  }}
-                >
-                  <Copy className="mr-1.5 h-3.5 w-3.5" />
-                  Copy
-                </Button>
-                {live && (
-                  <Button size="sm" variant="outline" asChild>
-                    <a href={url} target="_blank" rel="noreferrer">
-                      <ExternalLink className="mr-1.5 h-3.5 w-3.5" />
-                      Open
-                    </a>
+                    <Copy className="mr-1.5 h-3.5 w-3.5" />
+                    Copy
                   </Button>
-                )}
+                  {live && (
+                    <Button size="sm" variant="outline" asChild>
+                      <a href={url} target="_blank" rel="noreferrer">
+                        <ExternalLink className="mr-1.5 h-3.5 w-3.5" />
+                        Open
+                      </a>
+                    </Button>
+                  )}
+                </div>
               </div>
-            </div>
-          )}
+            )}
 
-          {missing.length > 0 && (
-            <div className="rounded-xl border border-border-warm bg-surface p-4">
-              <p className="text-sm font-medium text-ink">A few details are still needed</p>
-              <ul className="mt-2 list-inside list-disc space-y-0.5 text-sm text-muted-ink">
-                {missing.map((m) => (
-                  <li key={m}>{m}</li>
-                ))}
-              </ul>
-            </div>
-          )}
+            {missing.length > 0 && (
+              <div className="rounded-xl border border-border-warm bg-surface p-4">
+                <p className="text-sm font-medium text-ink">A few details are still needed</p>
+                <ul className="mt-2 list-inside list-disc space-y-0.5 text-sm text-muted-ink">
+                  {missing.map((m) => (
+                    <li key={m}>{m}</li>
+                  ))}
+                </ul>
+              </div>
+            )}
 
-          <div className="flex flex-wrap gap-2">
-            {!live ? (
-              <Button disabled={!site.slug || publishing} onClick={publish}>
-                {publishing ? <Loader2 className="h-4 w-4 animate-spin" /> : "Publish"}
-              </Button>
-            ) : (
-              <>
-                <Button disabled={publishing} onClick={publish}>
-                  {publishing ? <Loader2 className="h-4 w-4 animate-spin" /> : "Republish"}
+            <div className="flex flex-wrap gap-2">
+              {!live ? (
+                <Button disabled={!site.slug || publishing} onClick={publish}>
+                  {publishing ? <Loader2 className="h-4 w-4 animate-spin" /> : "Publish"}
                 </Button>
-                <Button variant="outline" disabled={publishing} onClick={unpublish}>
-                  Take offline
-                </Button>
-              </>
+              ) : (
+                <>
+                  <Button disabled={publishing} onClick={publish}>
+                    {publishing ? <Loader2 className="h-4 w-4 animate-spin" /> : "Republish"}
+                  </Button>
+                  <Button variant="outline" disabled={publishing} onClick={unpublish}>
+                    Take offline
+                  </Button>
+                </>
+              )}
+            </div>
+
+            {!site.slug && (
+              <p className="text-xs text-muted-ink">Save your link before publishing.</p>
             )}
           </div>
-
-          {!site.slug && (
-            <p className="text-xs text-muted-ink">Save your link before publishing.</p>
-          )}
-        </div>
         </DialogContent>
       </Dialog>
     </>

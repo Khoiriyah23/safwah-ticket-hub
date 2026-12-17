@@ -52,10 +52,7 @@ export function DateTimeField({ value, onChange, disabled }: DateTimeFieldProps)
             type="button"
             variant="outline"
             disabled={disabled}
-            className={cn(
-              "flex-1 justify-start text-left font-normal",
-              !date && "text-muted-ink"
-            )}
+            className={cn("flex-1 justify-start text-left font-normal", !date && "text-muted-ink")}
           >
             <CalendarIcon className="h-4 w-4" />
             {date ? format(date, "PPP") : "Pick a date"}

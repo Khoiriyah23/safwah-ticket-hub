@@ -34,10 +34,7 @@ type SlugCheck = {
 };
 
 type Status =
-  | { kind: "idle" }
-  | { kind: "checking" }
-  | { kind: "done"; check: SlugCheck }
-  | { kind: "error" };
+  { kind: "idle" } | { kind: "checking" } | { kind: "done"; check: SlugCheck } | { kind: "error" };
 
 /**
  * The event link organizers share. Follows the title until they edit it,

@@ -50,11 +50,13 @@ function PackagePage() {
       .then((eventRes) => {
         if (cancelled) return;
         const type = eventRes.event.applicationRequired ? "application" : "standard";
-        return apiFetch<PackagesResponse>(`/api/invitations/packages?type=${type}`).then((pkgRes) => {
-          if (cancelled) return;
-          setEvent(eventRes.event);
-          setPackages(pkgRes.packages);
-        });
+        return apiFetch<PackagesResponse>(`/api/invitations/packages?type=${type}`).then(
+          (pkgRes) => {
+            if (cancelled) return;
+            setEvent(eventRes.event);
+            setPackages(pkgRes.packages);
+          },
+        );
       })
       .catch(() => {
         if (!cancelled) setError(true);
@@ -71,13 +73,10 @@ function PackagePage() {
     if (selected == null) return;
     setPurchasing(true);
     try {
-      const resp = await apiFetch<PurchaseResponse>(
-        `/api/invitations/${id}/purchase-package`,
-        {
-          method: "POST",
-          body: JSON.stringify({ guests: selected }),
-        },
-      );
+      const resp = await apiFetch<PurchaseResponse>(`/api/invitations/${id}/purchase-package`, {
+        method: "POST",
+        body: JSON.stringify({ guests: selected }),
+      });
 
       // Store the pre-purchase capacity baseline so the verify page knows
       // when the webhook has actually landed (capacity increased past this).
@@ -122,7 +121,8 @@ function PackagePage() {
       )}
       {event?.applicationRequired && (
         <p className="rounded-lg border border-border-warm bg-paper px-3 py-2 text-xs text-muted-ink">
-          This event requires an application, so pricing here reflects the additional applicant review.
+          This event requires an application, so pricing here reflects the additional applicant
+          review.
         </p>
       )}
 
@@ -147,8 +147,8 @@ function PackagePage() {
               onClick={() => setSelected(pkg.guests)}
               className={`flex items-center justify-between rounded-xl border p-4 text-left transition-colors ${
                 selected === pkg.guests
-                   ? "border-brand-purple bg-brand-purple/5"
-                    : "border-border-warm bg-surface hover:border-brand-purple/50"
+                  ? "border-brand-purple bg-brand-purple/5"
+                  : "border-border-warm bg-surface hover:border-brand-purple/50"
               }`}
             >
               <div>

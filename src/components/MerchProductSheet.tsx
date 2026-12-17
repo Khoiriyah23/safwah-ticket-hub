@@ -61,9 +61,7 @@ export function MerchProductSheet({ item, lines, onClose, onSave }: Props) {
 
   // Stock for what is selected right now (undefined while nothing is chosen).
   const available = selectedVariant ? selectedVariant.stock : hasVariants ? undefined : item.stock;
-  const soldOut = hasVariants
-    ? !!selectedVariant && selectedVariant.stock <= 0
-    : item.stock <= 0;
+  const soldOut = hasVariants ? !!selectedVariant && selectedVariant.stock <= 0 : item.stock <= 0;
   const lowStock = available !== undefined && available > 0 && available <= 5;
   const atMax = available !== undefined && qty >= available;
 
@@ -158,7 +156,9 @@ export function MerchProductSheet({ item, lines, onClose, onSave }: Props) {
           <div className="flex flex-col gap-5 p-5 sm:p-6">
             <div className="pr-8 sm:pr-0">
               <h2 className="font-display text-xl text-ink sm:text-2xl">{item.name}</h2>
-              <p className="mt-1 text-lg font-semibold text-ink">{naira(koboToNaira(item.price))}</p>
+              <p className="mt-1 text-lg font-semibold text-ink">
+                {naira(koboToNaira(item.price))}
+              </p>
             </div>
 
             {item.description && (

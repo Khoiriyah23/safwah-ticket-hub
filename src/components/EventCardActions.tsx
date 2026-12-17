@@ -81,7 +81,11 @@ interface EventCardActionsProps {
   onPublish: (id: string) => void;
   onUnpublish: (id: string) => void;
   onToggleRegistration: (id: string, closed: boolean) => void;
-  onSaveRegistrationWindow?: (id: string, start: string | null, end: string | null) => Promise<boolean>;
+  onSaveRegistrationWindow?: (
+    id: string,
+    start: string | null,
+    end: string | null,
+  ) => Promise<boolean>;
   onDelete: (id: string) => void;
 }
 
@@ -171,7 +175,6 @@ export function EventCardActions({
     icon: Megaphone,
   });
 
-
   const strip = destinations.slice(0, MAX_STRIP);
   const overflow = destinations.slice(MAX_STRIP);
   const colsClass = cn(MOBILE_COLS[Math.min(strip.length, MOBILE_STRIP)], COLS[strip.length]);
@@ -231,7 +234,9 @@ export function EventCardActions({
               className="h-4 w-4 text-muted-ink transition-colors group-hover:text-brand-purple"
               strokeWidth={1.75}
             />
-            <span className={cn(quickActionLabelClass, "w-full truncate text-center")}>{d.label}</span>
+            <span className={cn(quickActionLabelClass, "w-full truncate text-center")}>
+              {d.label}
+            </span>
             {!!d.badge && d.badge > 0 && (
               <span className="absolute right-1.5 top-1 flex h-4 min-w-[1rem] items-center justify-center rounded-full bg-brand-purple px-1 text-[10px] font-semibold text-white">
                 {d.badge}

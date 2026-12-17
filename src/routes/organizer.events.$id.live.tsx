@@ -103,8 +103,8 @@ function LiveRosterPage() {
         <div>
           <h1 className="text-2xl font-semibold text-ink">Live roster</h1>
           <p className="mt-1 text-sm text-muted-ink">
-            Everyone Safwah has admitted. Anyone in the meeting who isn't listed here got in
-            another way — remove them from the meeting.
+            Everyone Safwah has admitted. Anyone in the meeting who isn't listed here got in another
+            way — remove them from the meeting.
           </p>
         </div>
         <button
@@ -139,8 +139,8 @@ function LiveRosterPage() {
           <div className="mt-6 rounded-lg border border-border-warm p-3">
             <p className="text-sm font-medium text-ink">Meeting link</p>
             <p className="mt-1 text-xs text-muted-ink">
-              Attendees never see this. Changing it ends every live session and cuts off anyone
-              who shared the old link — your attendees just click Join again.
+              Attendees never see this. Changing it ends every live session and cuts off anyone who
+              shared the old link — your attendees just click Join again.
             </p>
             <div className="mt-3 flex gap-2">
               <input

@@ -44,7 +44,8 @@ export function SalesWindowField({
     return (
       <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-dashed border-ink/15 px-3 py-2">
         <p className="text-xs text-muted-ink">
-          No sales dates set. Tickets go on sale when the event is published and close when it starts.
+          No sales dates set. Tickets go on sale when the event is published and close when it
+          starts.
         </p>
         <Button type="button" variant="ghost" size="sm" onClick={() => setOpen(true)}>
           Set sales dates
@@ -81,7 +82,11 @@ export function SalesWindowField({
       <div className="flex flex-col gap-2">
         <span className="text-xs font-medium text-ink">Sales open</span>
         <div className="grid gap-2 sm:grid-cols-[1fr_9rem]">
-          <DatePick value={start.date} onPick={pickStartDate} placeholder="When the event is published" />
+          <DatePick
+            value={start.date}
+            onPick={pickStartDate}
+            placeholder="When the event is published"
+          />
           <TimeSelect
             value={start.time}
             onChange={(t) => onStartChange(joinValue(start.date, t))}

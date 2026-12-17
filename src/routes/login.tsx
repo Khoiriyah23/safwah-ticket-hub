@@ -82,9 +82,7 @@ function LoginPage() {
         replace: true,
       });
     } catch {
-      setError(
-        "Something went wrong. Please check your connection and try again.",
-      );
+      setError("Something went wrong. Please check your connection and try again.");
     } finally {
       setLoading(false);
     }
@@ -93,16 +91,12 @@ function LoginPage() {
   return (
     <div className="flex min-h-[80vh] w-full flex-col items-center justify-center bg-white px-4 py-12">
       <div className="w-full max-w-md">
-          <div className="rounded-2xl border border-border-warm bg-surface p-6 shadow-sm">
+        <div className="rounded-2xl border border-border-warm bg-surface p-6 shadow-sm">
           <div className="flex flex-col items-center text-center">
-           <img src="/logo-mark-w.png" alt="Safwah" className="h-12 w-auto" />           
-          <h1 className="mt-4 font-display text-3xl text-ink">
-              Welcome back
-            </h1>
+            <img src="/logo-mark-w.png" alt="Safwah" className="h-12 w-auto" />
+            <h1 className="mt-4 font-display text-3xl text-ink">Welcome back</h1>
 
-            <p className="mt-1 text-sm text-muted-ink">
-              Log in to your Safwah account
-            </p>
+            <p className="mt-1 text-sm text-muted-ink">Log in to your Safwah account</p>
           </div>
 
           <form onSubmit={onSubmit} className="mt-6 space-y-4">
@@ -121,7 +115,7 @@ function LoginPage() {
               />
             </div>
 
-                        <div>
+            <div>
               <div className="flex items-center justify-between">
                 <Label htmlFor="password">Password</Label>
                 <Link
@@ -147,34 +141,16 @@ function LoginPage() {
                   type="button"
                   onClick={() => setShowPw((v) => !v)}
                   className="absolute inset-y-0 right-0 flex items-center pr-3 text-muted-ink hover:text-ink"
-                  aria-label={
-                    showPw ? "Hide password" : "Show password"
-                  }
+                  aria-label={showPw ? "Hide password" : "Show password"}
                 >
-                  {showPw ? (
-                    <EyeOff className="h-4 w-4" />
-                  ) : (
-                    <Eye className="h-4 w-4" />
-                  )}
+                  {showPw ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
                 </button>
               </div>
             </div>
-            {error && (
-              <p className="text-sm text-ember">
-                {error}
-              </p>
-            )}
+            {error && <p className="text-sm text-ember">{error}</p>}
 
-            <Button
-              type="submit"
-              disabled={loading}
-              className="h-11 w-full"
-            >
-              {loading ? (
-                <Loader2 className="h-4 w-4 animate-spin" />
-              ) : (
-                "Log In"
-              )}
+            <Button type="submit" disabled={loading} className="h-11 w-full">
+              {loading ? <Loader2 className="h-4 w-4 animate-spin" /> : "Log In"}
             </Button>
           </form>
         </div>
@@ -183,11 +159,7 @@ function LoginPage() {
           Don't have an account?{" "}
           <Link
             to="/register"
-            search={
-              search.redirect
-                ? { redirect: search.redirect }
-                : undefined
-            }
+            search={search.redirect ? { redirect: search.redirect } : undefined}
             className="font-semibold text-brand-purple hover:underline"
           >
             Sign up

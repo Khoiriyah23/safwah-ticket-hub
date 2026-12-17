@@ -68,11 +68,7 @@ export function useConfirmDialog() {
           </AlertDialogCancel>
           <AlertDialogAction
             onClick={handleAction}
-            className={
-              options.destructive
-                ? "bg-ember text-paper hover:bg-ember/90"
-                : undefined
-            }
+            className={options.destructive ? "bg-ember text-paper hover:bg-ember/90" : undefined}
           >
             {options.confirmLabel ?? "Confirm"}
           </AlertDialogAction>

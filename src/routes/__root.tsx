@@ -48,9 +48,7 @@ function VerificationBanner() {
       toast.success("Verification email sent — check your inbox.");
       setSent(true);
     } catch (err) {
-      toast.error(
-        (err as { message?: string })?.message ?? "Could not resend. Try again shortly."
-      );
+      toast.error((err as { message?: string })?.message ?? "Could not resend. Try again shortly.");
     } finally {
       setSending(false);
     }
@@ -88,7 +86,7 @@ function RootComponent() {
           <VisitorTracker />
           <UpdateBanner />
           <VerificationBanner />
-<GuestPasswordBanner />
+          <GuestPasswordBanner />
           <main className="flex flex-1 flex-col">
             <Outlet />
           </main>

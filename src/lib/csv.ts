@@ -22,7 +22,12 @@ export function phoneCell(value: string | null | undefined): CsvCell {
 }
 
 export function fileSlug(text: string): string {
-  return text.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "") || "event";
+  return (
+    text
+      .toLowerCase()
+      .replace(/[^a-z0-9]+/g, "-")
+      .replace(/^-+|-+$/g, "") || "event"
+  );
 }
 
 export function downloadCsv(filename: string, rows: CsvCell[][]): void {

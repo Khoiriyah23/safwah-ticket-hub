@@ -17,9 +17,7 @@ function Section({ title, children }: { title: string; children: React.ReactNode
         <p className="font-mono text-xs uppercase tracking-widest text-muted-ink">Section</p>
         <h2 className="font-display text-2xl text-ink">{title}</h2>
       </div>
-      <div className="rounded-2xl border border-border-warm bg-surface p-6">
-        {children}
-      </div>
+      <div className="rounded-2xl border border-border-warm bg-surface p-6">{children}</div>
     </section>
   );
 }
@@ -39,13 +37,11 @@ function DesignSystem() {
   return (
     <div className="mx-auto max-w-6xl space-y-14 px-4 py-14 sm:px-6 lg:px-8">
       <header className="space-y-3">
-        <p className="font-mono text-xs uppercase tracking-widest text-ember">
-          Foundation · v0.1
-        </p>
+        <p className="font-mono text-xs uppercase tracking-widest text-ember">Foundation · v0.1</p>
         <h1 className="font-display text-5xl text-ink">Safwah Design System</h1>
         <p className="max-w-2xl text-muted-ink">
-          The visual foundation for Safwah Ticketing — colors, type, components and
-          our signature ticket-stub card.
+          The visual foundation for Safwah Ticketing — colors, type, components and our signature
+          ticket-stub card.
         </p>
       </header>
 
@@ -66,19 +62,25 @@ function DesignSystem() {
       <Section title="Typography">
         <div className="space-y-6">
           <div>
-            <p className="font-mono text-[10px] uppercase tracking-widest text-muted-ink">Display · Clash Display</p>
+            <p className="font-mono text-[10px] uppercase tracking-widest text-muted-ink">
+              Display · Clash Display
+            </p>
             <p className="font-display text-5xl text-ink">Sounds of the City</p>
             <p className="font-display text-3xl text-ink">Walimah of Aisha & Yusuf</p>
           </div>
           <div>
-            <p className="font-mono text-[10px] uppercase tracking-widest text-muted-ink">Body · Satoshi</p>
+            <p className="font-mono text-[10px] uppercase tracking-widest text-muted-ink">
+              Body · Satoshi
+            </p>
             <p className="text-base text-charcoal">
-              Discover concerts, conferences, weddings and walimah happening near you.
-              Pay once, get your ticket — or RSVP for free to invitation-only events.
+              Discover concerts, conferences, weddings and walimah happening near you. Pay once, get
+              your ticket — or RSVP for free to invitation-only events.
             </p>
           </div>
           <div>
-            <p className="font-mono text-[10px] uppercase tracking-widest text-muted-ink">Mono · JetBrains Mono</p>
+            <p className="font-mono text-[10px] uppercase tracking-widest text-muted-ink">
+              Mono · JetBrains Mono
+            </p>
             <p className="font-mono text-sm text-ink">SAT · 15 MAR 2026 · 7:00 PM</p>
             <p className="font-mono text-sm text-ink">TKT-9F2A-7K3B</p>
           </div>

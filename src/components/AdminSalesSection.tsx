@@ -48,7 +48,15 @@ const shortDay = (d: string) =>
     timeZone: "UTC",
   });
 
-function StatCard({ label, value, hint }: { label: string; value: string | number; hint?: string }) {
+function StatCard({
+  label,
+  value,
+  hint,
+}: {
+  label: string;
+  value: string | number;
+  hint?: string;
+}) {
   return (
     <div className={cn(CARD, "px-5 pt-5 pb-[18px]")}>
       <p className={LABEL}>{label}</p>
@@ -105,7 +113,15 @@ function Bars({
   );
 }
 
-function StackedBars({ days, tickets, shop }: { days: string[]; tickets: number[]; shop: number[] }) {
+function StackedBars({
+  days,
+  tickets,
+  shop,
+}: {
+  days: string[];
+  tickets: number[];
+  shop: number[];
+}) {
   const max = Math.max(1, ...tickets.map((t, i) => t + (shop[i] ?? 0)));
   return (
     <div>
@@ -242,7 +258,11 @@ export function AdminSalesSection() {
           <StatCard label="Today" value={visitors.visitors.today} hint="unique visitors" />
           <StatCard label="Last 7 days" value={visitors.visitors.last7} />
           <StatCard label="Last 30 days" value={visitors.visitors.last30} />
-          <StatCard label="All time" value={visitors.visitors.allTime} hint="since tracking began" />
+          <StatCard
+            label="All time"
+            value={visitors.visitors.allTime}
+            hint="since tracking began"
+          />
         </div>
         <div className="grid gap-4 lg:grid-cols-3">
           <div className={cn(CARD, "p-5 lg:col-span-2")}>
@@ -283,7 +303,11 @@ export function AdminSalesSection() {
           <StatCard label="Ticket sales" value={kobo(ticketTotal)} />
           <StatCard label="Shop sales" value={kobo(shopTotal)} />
           <StatCard label="Paid orders" value={paidOrders} hint="tickets and shop" />
-          <StatCard label="Checkout success" value={`${conversion}%`} hint="paid of all orders started" />
+          <StatCard
+            label="Checkout success"
+            value={`${conversion}%`}
+            hint="paid of all orders started"
+          />
         </div>
 
         <div className="grid gap-4 lg:grid-cols-3">
@@ -293,7 +317,9 @@ export function AdminSalesSection() {
             {hasSales ? (
               <StackedBars days={sales.days} tickets={sales.ticketSales} shop={sales.shopSales} />
             ) : (
-              <p className="py-12 text-center text-xs text-muted-ink">No sales in the last 30 days.</p>
+              <p className="py-12 text-center text-xs text-muted-ink">
+                No sales in the last 30 days.
+              </p>
             )}
           </div>
           <div className={cn(CARD, "flex flex-col gap-6 p-5")}>
@@ -310,7 +336,10 @@ export function AdminSalesSection() {
             ) : (
               <ul className="flex flex-col divide-y divide-[--hairline]">
                 {sales.topOrganizers.map((o, i) => (
-                  <li key={`${o.name}-${i}`} className="flex items-center justify-between gap-3 py-2.5">
+                  <li
+                    key={`${o.name}-${i}`}
+                    className="flex items-center justify-between gap-3 py-2.5"
+                  >
                     <div className="min-w-0">
                       <p className="truncate text-sm font-medium text-navy-900">{o.name}</p>
                       <p className="text-xs text-muted-ink">
@@ -358,12 +387,17 @@ export function AdminSalesSection() {
           ) : (
             <ul className="flex flex-col divide-y divide-[--hairline]">
               {sales.recentOrders.map((o, i) => (
-                <li key={`${o.paidAt}-${i}`} className="flex items-center justify-between gap-3 py-2.5">
+                <li
+                  key={`${o.paidAt}-${i}`}
+                  className="flex items-center justify-between gap-3 py-2.5"
+                >
                   <div className="flex min-w-0 items-center gap-3">
                     <span
                       className={cn(
                         "shrink-0 rounded-full px-2 py-0.5 text-[10px] font-semibold",
-                        o.kind === "ticket" ? "bg-navy-050 text-navy-900" : "bg-purple-050 text-purple-600",
+                        o.kind === "ticket"
+                          ? "bg-navy-050 text-navy-900"
+                          : "bg-purple-050 text-purple-600",
                       )}
                     >
                       {o.kind === "ticket" ? "Ticket" : "Shop"}

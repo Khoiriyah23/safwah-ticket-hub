@@ -25,7 +25,14 @@ export const Route = createFileRoute("/organizer_/scan/$eventId")({
 type OverlayState =
   | { type: "idle" }
   | { type: "loading" }
-  | { type: "success"; name: string; tier: string; event: string; groupSize: number; dayNumber?: number }
+  | {
+      type: "success";
+      name: string;
+      tier: string;
+      event: string;
+      groupSize: number;
+      dayNumber?: number;
+    }
   | {
       type: "already";
       checkedInAt: string | null;
@@ -71,7 +78,7 @@ function ScannerPage() {
     // scan-summary, not the full analytics endpoint — this one is
     // accessible to authorized scanners too, and carries no revenue data
     apiFetch<{ event: { title: string }; summary: AnalyticsSummary }>(
-      `/api/organizers/events/${eventId}/scan-summary`
+      `/api/organizers/events/${eventId}/scan-summary`,
     )
       .then((d) => {
         setEventTitle(d.event.title);
@@ -109,7 +116,7 @@ function ScannerPage() {
           // Routine "no QR code found in this frame" — fires constantly
           // during normal scanning. Not an error, so we deliberately
           // ignore it here rather than treating it as a camera failure.
-        }
+        },
       );
       setCameraState("running");
     } catch (err) {
@@ -202,18 +209,11 @@ function ScannerPage() {
   return (
     <div className="flex min-h-[100dvh] flex-col bg-ink text-paper">
       <div className="flex flex-col items-center px-4 pt-6 pb-2 text-center">
-        <Link
-          to="/organizer"
-          className="self-start text-sm text-muted-ink hover:text-paper mb-4"
-        >
+        <Link to="/organizer" className="self-start text-sm text-muted-ink hover:text-paper mb-4">
           ← Events
         </Link>
-        <h1 className="font-display text-2xl font-bold text-paper">
-          Check-in Scanner
-        </h1>
-        {eventTitle && (
-          <p className="mt-1 text-sm text-muted-ink">{eventTitle}</p>
-        )}
+        <h1 className="font-display text-2xl font-bold text-paper">Check-in Scanner</h1>
+        {eventTitle && <p className="mt-1 text-sm text-muted-ink">{eventTitle}</p>}
       </div>
 
       <div className="flex flex-1 flex-col items-center justify-center px-4 gap-6">
@@ -255,12 +255,12 @@ function ScannerPage() {
         )}
 
         <div
-  className="relative"
-  style={{
-    visibility: cameraState === "running" ? "visible" : "hidden",
-    position: cameraState === "running" ? "static" : "absolute",
-  }}
->
+          className="relative"
+          style={{
+            visibility: cameraState === "running" ? "visible" : "hidden",
+            position: cameraState === "running" ? "static" : "absolute",
+          }}
+        >
           <div className="absolute inset-0 z-10 pointer-events-none">
             <div className="absolute top-0 left-0 w-8 h-8 border-t-2 border-l-2 border-white rounded-tl" />
             <div className="absolute top-0 right-0 w-8 h-8 border-t-2 border-r-2 border-white rounded-tr" />
@@ -346,16 +346,14 @@ function ScannerPage() {
               overlay.type === "loading"
                 ? "rgba(27,31,61,0.85)"
                 : overlay.type === "success"
-                ? "rgba(45,156,138,0.95)"
-                : overlay.type === "already"
-                ? "rgba(245,158,11,0.95)"
-                : "rgba(255,107,74,0.95)",
+                  ? "rgba(45,156,138,0.95)"
+                  : overlay.type === "already"
+                    ? "rgba(245,158,11,0.95)"
+                    : "rgba(255,107,74,0.95)",
           }}
           onClick={overlay.type !== "loading" ? dismissOverlay : undefined}
         >
-          {overlay.type === "loading" && (
-            <Loader2 className="h-16 w-16 animate-spin text-paper" />
-          )}
+          {overlay.type === "loading" && <Loader2 className="h-16 w-16 animate-spin text-paper" />}
           {overlay.type === "loading" && (
             <p className="font-display text-xl text-paper">Verifying...</p>
           )}
@@ -369,9 +367,7 @@ function ScannerPage() {
                 {overlay.tier}
               </span>
               {overlay.groupSize > 1 && (
-                <p className="text-lg font-bold text-white">
-                  Admits {overlay.groupSize}
-                </p>
+                <p className="text-lg font-bold text-white">Admits {overlay.groupSize}</p>
               )}
               {overlay.dayNumber !== undefined && (
                 <span className="rounded-full bg-white/20 px-3 py-1 text-sm font-medium text-white">
@@ -399,18 +395,26 @@ function ScannerPage() {
                   {overlay.tier && (
                     <p className="text-sm text-white/90">
                       {overlay.tier}
-                      {overlay.groupSize && overlay.groupSize > 1 ? " \u00b7 Group of " + overlay.groupSize : ""}
+                      {overlay.groupSize && overlay.groupSize > 1
+                        ? " \u00b7 Group of " + overlay.groupSize
+                        : ""}
                     </p>
                   )}
                   {overlay.event && <p className="text-sm text-white/80">{overlay.event}</p>}
                   <p className="text-sm text-white/80">
                     {overlay.checkedInAt
-                      ? "First scanned " + new Date(overlay.checkedInAt).toLocaleString("en-NG", { dateStyle: "medium", timeStyle: "short" })
+                      ? "First scanned " +
+                        new Date(overlay.checkedInAt).toLocaleString("en-NG", {
+                          dateStyle: "medium",
+                          timeStyle: "short",
+                        })
                       : (overlay.message ?? "This ticket was already checked in.")}
                   </p>
                 </>
               ) : (
-                <p className="text-white">{overlay.message ?? "This ticket was already checked in."}</p>
+                <p className="text-white">
+                  {overlay.message ?? "This ticket was already checked in."}
+                </p>
               )}
             </>
           )}

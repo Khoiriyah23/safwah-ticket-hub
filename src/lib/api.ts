@@ -3,17 +3,13 @@ export const API_BASE = import.meta.env.VITE_API_BASE;
 
 const TOKEN_KEY = "safwah_token";
 
-export async function apiFetch<T = unknown>(
-  path: string,
-  options: RequestInit = {},
-): Promise<T> {
-  const token =
-    typeof window !== "undefined" ? window.localStorage.getItem(TOKEN_KEY) : null;
+export async function apiFetch<T = unknown>(path: string, options: RequestInit = {}): Promise<T> {
+  const token = typeof window !== "undefined" ? window.localStorage.getItem(TOKEN_KEY) : null;
   const isFormData = typeof FormData !== "undefined" && options.body instanceof FormData;
   const res = await fetch(`${API_BASE}${path}`, {
     ...options,
     headers: {
-      ...(isFormData ? {} : { "Content-Type":"application/json" }),
+      ...(isFormData ? {} : { "Content-Type": "application/json" }),
       ...(token ? { Authorization: `Bearer ${token}` } : {}),
       ...(options.headers ?? {}),
     },
@@ -25,7 +21,9 @@ export async function apiFetch<T = unknown>(
     // no body
   }
   if (!res.ok) {
-    const err = (data && typeof data === "object" ? { ...(data as object) } : { message: res.statusText }) as {
+    const err = (
+      data && typeof data === "object" ? { ...(data as object) } : { message: res.statusText }
+    ) as {
       status?: number;
       message?: string;
     };
@@ -39,8 +37,7 @@ export async function apiFetch<T = unknown>(
 // instead of JSON — apiFetch can't be reused since it always calls
 // .json() on the response body.
 export async function apiDownload(path: string, fallbackFilename: string): Promise<void> {
-  const token =
-    typeof window !== "undefined" ? window.localStorage.getItem(TOKEN_KEY) : null;
+  const token = typeof window !== "undefined" ? window.localStorage.getItem(TOKEN_KEY) : null;
   const res = await fetch(`${API_BASE}${path}`, {
     headers: {
       ...(token ? { Authorization: `Bearer ${token}` } : {}),
@@ -75,8 +72,7 @@ export async function apiDownload(path: string, fallbackFilename: string): Promi
 // For endpoints that return a document rather than JSON. The wedding preview
 // returns a whole HTML page, which apiFetch would try to parse as JSON.
 export async function apiText(path: string, options: RequestInit = {}): Promise<string> {
-  const token =
-    typeof window !== "undefined" ? window.localStorage.getItem(TOKEN_KEY) : null;
+  const token = typeof window !== "undefined" ? window.localStorage.getItem(TOKEN_KEY) : null;
   const res = await fetch(`${API_BASE}${path}`, {
     ...options,
     headers: {
@@ -104,7 +100,8 @@ export async function apiText(path: string, options: RequestInit = {}): Promise<
 export type EventVenue = {
   name?: string;
   address?: string;
-  directions?: string;  city?: string;
+  directions?: string;
+  city?: string;
   state?: string;
   country?: string;
   lat?: number;
@@ -155,11 +152,9 @@ export type ApiEvent = {
   venue?: EventVenue;
   invitation?: EventInvitation;
   organizer?: string | { _id: string; fullName?: string; name?: string };
-  organizerProfile?:
-    | string
-    | { businessName?: string; name?: string; displayName?: string };
+  organizerProfile?: string | { businessName?: string; name?: string; displayName?: string };
   platformFeePerTicket?: number;
-    tiers?: ApiTier[];
+  tiers?: ApiTier[];
   registrationClosed?: boolean;
   registrationStartDate?: string | null;
   registrationEndDate?: string | null;
@@ -196,9 +191,7 @@ export async function fetchMerchItems(): Promise<ApiMerchItem[]> {
   return res.items;
 }
 
-export async function createMerchItem(
-  payload: Partial<ApiMerchItem>
-): Promise<ApiMerchItem> {
+export async function createMerchItem(payload: Partial<ApiMerchItem>): Promise<ApiMerchItem> {
   const res = await apiFetch<{ item: ApiMerchItem }>("/api/merch", {
     method: "POST",
     body: JSON.stringify(payload),
@@ -208,7 +201,7 @@ export async function createMerchItem(
 
 export async function updateMerchItem(
   itemId: string,
-  payload: Partial<ApiMerchItem>
+  payload: Partial<ApiMerchItem>,
 ): Promise<ApiMerchItem> {
   const res = await apiFetch<{ item: ApiMerchItem }>(`/api/merch/${itemId}`, {
     method: "PATCH",
@@ -322,13 +315,9 @@ export function formatEventDate(iso?: string): string {
   if (!iso) return "";
   const d = new Date(iso);
   if (isNaN(d.getTime())) return "";
-  const day = d
-    .toLocaleDateString("en-US", { weekday: "short" })
-    .toUpperCase();
+  const day = d.toLocaleDateString("en-US", { weekday: "short" }).toUpperCase();
   const date = d.getDate().toString().padStart(2, "0");
-  const month = d
-    .toLocaleDateString("en-US", { month: "short" })
-    .toUpperCase();
+  const month = d.toLocaleDateString("en-US", { month: "short" }).toUpperCase();
   const year = d.getFullYear();
   const time = d
     .toLocaleTimeString("en-US", { hour: "numeric", minute: "2-digit", hour12: true })
@@ -394,10 +383,7 @@ export type EventAnalytics = {
     totalRevenue: number;
     totalPlatformFees: number;
   };
-  byTier: Record<
-    string,
-    { issued: number; checkedIn: number; revenueKobo: number }
-  >;
+  byTier: Record<string, { issued: number; checkedIn: number; revenueKobo: number }>;
 };
 
 export type Attendee = {
@@ -419,4 +405,3 @@ export type AttendeesResponse = {
   totalPages?: number;
   attendees: Attendee[];
 };
-

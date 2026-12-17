@@ -214,9 +214,7 @@ function MyOrdersPage() {
               <div className="flex items-start justify-between gap-4">
                 <div>
                   <p className="font-medium text-ink">{order.event?.title ?? "Event"}</p>
-                  <p className="text-xs text-muted-ink">
-                    Ordered {fmtDate(order.paidAt)}
-                  </p>
+                  <p className="text-xs text-muted-ink">Ordered {fmtDate(order.paidAt)}</p>
                 </div>
                 <span className="shrink-0 rounded-full bg-brand-purple/10 px-3 py-1 text-xs font-medium text-brand-purple">
                   {statusLabel(order)}
@@ -248,8 +246,7 @@ function MyOrdersPage() {
 
               {order.fulfillmentMode === "ship" && order.fulfillmentStatus === "pending" && (
                 <p className="text-sm text-muted-ink">
-                  The organizer hasn't shipped your order yet. We'll email you when it's on its
-                  way.
+                  The organizer hasn't shipped your order yet. We'll email you when it's on its way.
                 </p>
               )}
 

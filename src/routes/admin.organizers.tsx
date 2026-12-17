@@ -66,7 +66,7 @@ function AdminOrganizersPage() {
       const params = new URLSearchParams();
       if (filter !== "") params.set("isApproved", filter);
       const res = await apiFetch<{ organizers: OrganizerProfile[]; total: number }>(
-        `/api/admin/organizers?${params.toString()}`
+        `/api/admin/organizers?${params.toString()}`,
       );
       setOrganizers(res.organizers);
       setTotal(res.total);
@@ -87,7 +87,7 @@ function AdminOrganizersPage() {
       setPayoutLoading(true);
       try {
         const res = await apiFetch<{ events: PayoutEvent[] }>(
-          `/api/admin/organizers/${userId}/payouts`
+          `/api/admin/organizers/${userId}/payouts`,
         );
         setPayoutDetail((prev) => ({ ...prev, [userId]: res.events }));
       } catch {
@@ -107,11 +107,9 @@ function AdminOrganizersPage() {
       toast.success(
         freeTierUnlimited
           ? "Organizer now has unlimited free events."
-          : "Organizer is back on the standard free tier."
+          : "Organizer is back on the standard free tier.",
       );
-      setOrganizers((prev) =>
-        prev.map((o) => (o._id === id ? { ...o, freeTierUnlimited } : o))
-      );
+      setOrganizers((prev) => prev.map((o) => (o._id === id ? { ...o, freeTierUnlimited } : o)));
     } catch (err) {
       toast.error((err as { message?: string })?.message ?? "Failed.");
     }
@@ -124,9 +122,7 @@ function AdminOrganizersPage() {
         body: JSON.stringify({ isApproved }),
       });
       toast.success(`Organizer ${isApproved ? "approved" : "rejected"}.`);
-      setOrganizers((prev) =>
-        prev.map((o) => (o._id === id ? { ...o, isApproved } : o))
-      );
+      setOrganizers((prev) => prev.map((o) => (o._id === id ? { ...o, isApproved } : o)));
     } catch (err) {
       toast.error((err as { message?: string })?.message ?? "Failed.");
     }
@@ -149,7 +145,7 @@ function AdminOrganizersPage() {
               "rounded-lg border px-3 py-1.5 text-xs font-medium transition-colors",
               filter === f
                 ? "border-ink bg-ink text-paper"
-                : "border-border-warm text-muted-ink hover:border-ink hover:text-ink"
+                : "border-border-warm text-muted-ink hover:border-ink hover:text-ink",
             )}
           >
             {f === "" ? "All" : f === "true" ? "Approved" : "Pending"}
@@ -169,159 +165,183 @@ function AdminOrganizersPage() {
           <table className="w-full text-sm">
             <thead>
               <tr className="bg-navy-050 text-left">
-                <th className="px-4 py-3 text-[11px] font-semibold uppercase tracking-[0.06em] text-muted-ink">Organizer</th>
-                <th className="px-4 py-3 text-[11px] font-semibold uppercase tracking-[0.06em] text-muted-ink">Organization</th>
-                <th className="px-4 py-3 text-[11px] font-semibold uppercase tracking-[0.06em] text-muted-ink">Bank</th>
-                <th className="px-4 py-3 text-right text-[11px] font-semibold uppercase tracking-[0.06em] text-muted-ink">Events</th>
-                <th className="px-4 py-3 text-[11px] font-semibold uppercase tracking-[0.06em] text-muted-ink">Status</th>
-                <th className="px-4 py-3 text-[11px] font-semibold uppercase tracking-[0.06em] text-muted-ink">Actions</th>
+                <th className="px-4 py-3 text-[11px] font-semibold uppercase tracking-[0.06em] text-muted-ink">
+                  Organizer
+                </th>
+                <th className="px-4 py-3 text-[11px] font-semibold uppercase tracking-[0.06em] text-muted-ink">
+                  Organization
+                </th>
+                <th className="px-4 py-3 text-[11px] font-semibold uppercase tracking-[0.06em] text-muted-ink">
+                  Bank
+                </th>
+                <th className="px-4 py-3 text-right text-[11px] font-semibold uppercase tracking-[0.06em] text-muted-ink">
+                  Events
+                </th>
+                <th className="px-4 py-3 text-[11px] font-semibold uppercase tracking-[0.06em] text-muted-ink">
+                  Status
+                </th>
+                <th className="px-4 py-3 text-[11px] font-semibold uppercase tracking-[0.06em] text-muted-ink">
+                  Actions
+                </th>
               </tr>
             </thead>
             <tbody>
               {organizers.map((org) => (
-               <React.Fragment key={org._id}>
-                <tr className="h-[52px] border-b border-[--hairline] last:border-0 hover:bg-navy-025">
-                  <td className="px-4 py-3">
-                    <p className="font-medium text-ink">{org.user?.fullName ?? "—"}</p>
-                    <p className="text-xs text-muted-ink">{org.user?.email ?? "No linked user account"}</p>
-                    {org.user?.createdAt && (
-                      <p className="mt-0.5 text-[10px] font-mono uppercase text-muted-ink/70">
-                        Joined{" "}
-                        {new Date(org.user.createdAt).toLocaleDateString("en-NG", {
-                          day: "numeric",
-                          month: "short",
-                          year: "numeric",
-                        })}
+                <React.Fragment key={org._id}>
+                  <tr className="h-[52px] border-b border-[--hairline] last:border-0 hover:bg-navy-025">
+                    <td className="px-4 py-3">
+                      <p className="font-medium text-ink">{org.user?.fullName ?? "—"}</p>
+                      <p className="text-xs text-muted-ink">
+                        {org.user?.email ?? "No linked user account"}
                       </p>
-                    )}
-                  </td>
-                  <td className="px-4 py-3">
-                    <p className="text-ink">{org.organizationName}</p>
-                  </td>
-                  <td className="px-4 py-3">
-                    <p className="text-xs text-ink">{org.paystack?.accountName}</p>
-                    <p className="text-[11px] text-muted-ink">
-                      {org.paystack?.bankName ??
-                        (org.paystack?.bankCode ? `Bank code ${org.paystack.bankCode}` : "No bank on file")}
-                      {org.paystack?.accountNumber ? ` · ${org.paystack.accountNumber}` : ""}
-                    </p>
-                    {org.paystack?.subaccountCode && (
-                      <p className="font-mono text-[10px] text-muted-ink/70">{org.paystack.subaccountCode}</p>
-                    )}
-                    <span className={cn(
-                      "text-[10px] font-mono uppercase",
-                      org.paystack?.isVerified ? "text-sage" : "text-amber-600"
-                    )}>
-                      {org.paystack?.isVerified ? "Verified ✓" : "Unverified"}
-                    </span>
-                  </td>
-                  <td className="px-4 py-3 text-right font-mono text-xs text-ink [font-variant-numeric:tabular-nums]">
-                    {org.totalEventsCreated}
-                  </td>
-                  <td className="px-4 py-3">
-                    <StatusBadge status={org.isApproved ? "approved" : "pending"} />
-                  </td>
-                   <td className="px-4 py-3">
-                    <div className="flexgap-2">
-                      {org.user && (
-                        <Button
-                          size="sm"
-                          variant="outline"
-                          onClick={() => handleTogglePayouts(org.user!._id)}
-                        >
-                          {expandedId === org.user._id ? "Hide Payouts" : "View Payouts"}
-                        </Button>
-                      )}
-                      {!org.isApproved ?(
-                        <Button
-                          size="sm"
-                          variant="outline"
-                          className="border-sage/30 text-sage hover:bg-sage/5"
-                          onClick={() => handleApproval(org._id, true)}
-                        >
-                          Approve
-                        </Button>
-                      ) : (
-                        <Button
-                          size="sm"
-                          variant="outline"
-                          className="border-ember/30 text-ember hover:bg-ember/5"
-                          onClick={() => handleApproval(org._id, false)}
-                        >
-                          Reject
-                        </Button>
-                      )}
-                      <Button
-                        size="sm"
-                        variant="outline"
-                        className={
-                          org.freeTierUnlimited
-                            ? "border-sage/30 text-sage hover:bg-sage/5"
-                            : undefined
-                        }
-                        onClick={() => handleFreeTier(org._id, !org.freeTierUnlimited)}
-                      >
-                        {org.freeTierUnlimited ? "Unlimited ✓" : "Make Unlimited"}
-                      </Button>
-                    </div>
-                  </td>
-                </tr>
-                {org.user && expandedId === org.user._id && (
-                  <tr className="border-b border-border-warm bg-ink/[0.02] last:border-0">
-                    <td colSpan={6} className="px-4 py-3">
-                      {payoutLoading && !payoutDetail[org.user._id] ? (
-                        <p className="text-xs text-muted-ink">Loading payout history...</p>
-                      ) : payoutDetail[org.user._id]?.length ? (
-                        <table className="w-full text-xs">
-                          <thead>
-                            <tr className="text-left text-muted-ink">
-                              <th className="py-1 pr-4 font-medium">Event</th>
-                              <th className="py-1 pr-4 font-medium">Created</th>
-                              <th className="py-1 pr-4 font-medium">Status</th>
-                              <th className="py-1 pr-4 font-medium">Tickets Sold</th>
-                              <th className="py-1 pr-4 font-medium">Amount Due</th>
-                              <th className="py-1 pr-4 font-medium">Platform Fee</th>
-                              <th className="py-1 pr-4 font-medium">Last Payout</th>
-                            </tr>
-                          </thead>
-                          <tbody>
-                            {payoutDetail[org.user._id].map((ev) => (
-                              <tr key={ev.eventId}>
-                                <td className="py-1 pr-4 text-ink">{ev.title}</td>
-                                <td className="py-1 pr-4 font-mono text-muted-ink">
-                                  {new Date(ev.createdAt).toLocaleDateString("en-NG", {
-                                    day: "numeric",
-                                    month: "short",
-                                    year: "numeric",
-                                  })}
-                                </td>
-                                <td className="py-1 pr-4 capitalize text-muted-ink">{ev.status}</td>
-                                <td className="py-1 pr-4 font-mono text-ink">{ev.ticketsSold}</td>
-                                <td className="py-1 pr-4 font-mono text-ink">
-                                  ₦{(ev.amountDue / 100).toLocaleString()}
-                                </td>
-                                <td className="py-1 pr-4 font-mono text-ink">
-                                  ₦{(ev.platformFee / 100).toLocaleString()}
-                                </td>
-                                <td className="py-1 pr-4 font-mono text-muted-ink">
-                                  {ev.lastPaidAt
-                                    ? new Date(ev.lastPaidAt).toLocaleDateString("en-NG", {
-                                        day: "numeric",
-                                        month: "short",
-                                        year: "numeric",
-                                      })
-                                    : "—"}
-                                </td>
-                              </tr>
-                            ))}
-                          </tbody>
-                        </table>
-                      ) : (
-                        <p className="text-xs text-muted-ink">No paid orders for this organizer yet.</p>
+                      {org.user?.createdAt && (
+                        <p className="mt-0.5 text-[10px] font-mono uppercase text-muted-ink/70">
+                          Joined{" "}
+                          {new Date(org.user.createdAt).toLocaleDateString("en-NG", {
+                            day: "numeric",
+                            month: "short",
+                            year: "numeric",
+                          })}
+                        </p>
                       )}
                     </td>
-                                   </tr>
-                )}
+                    <td className="px-4 py-3">
+                      <p className="text-ink">{org.organizationName}</p>
+                    </td>
+                    <td className="px-4 py-3">
+                      <p className="text-xs text-ink">{org.paystack?.accountName}</p>
+                      <p className="text-[11px] text-muted-ink">
+                        {org.paystack?.bankName ??
+                          (org.paystack?.bankCode
+                            ? `Bank code ${org.paystack.bankCode}`
+                            : "No bank on file")}
+                        {org.paystack?.accountNumber ? ` · ${org.paystack.accountNumber}` : ""}
+                      </p>
+                      {org.paystack?.subaccountCode && (
+                        <p className="font-mono text-[10px] text-muted-ink/70">
+                          {org.paystack.subaccountCode}
+                        </p>
+                      )}
+                      <span
+                        className={cn(
+                          "text-[10px] font-mono uppercase",
+                          org.paystack?.isVerified ? "text-sage" : "text-amber-600",
+                        )}
+                      >
+                        {org.paystack?.isVerified ? "Verified ✓" : "Unverified"}
+                      </span>
+                    </td>
+                    <td className="px-4 py-3 text-right font-mono text-xs text-ink [font-variant-numeric:tabular-nums]">
+                      {org.totalEventsCreated}
+                    </td>
+                    <td className="px-4 py-3">
+                      <StatusBadge status={org.isApproved ? "approved" : "pending"} />
+                    </td>
+                    <td className="px-4 py-3">
+                      <div className="flexgap-2">
+                        {org.user && (
+                          <Button
+                            size="sm"
+                            variant="outline"
+                            onClick={() => handleTogglePayouts(org.user!._id)}
+                          >
+                            {expandedId === org.user._id ? "Hide Payouts" : "View Payouts"}
+                          </Button>
+                        )}
+                        {!org.isApproved ? (
+                          <Button
+                            size="sm"
+                            variant="outline"
+                            className="border-sage/30 text-sage hover:bg-sage/5"
+                            onClick={() => handleApproval(org._id, true)}
+                          >
+                            Approve
+                          </Button>
+                        ) : (
+                          <Button
+                            size="sm"
+                            variant="outline"
+                            className="border-ember/30 text-ember hover:bg-ember/5"
+                            onClick={() => handleApproval(org._id, false)}
+                          >
+                            Reject
+                          </Button>
+                        )}
+                        <Button
+                          size="sm"
+                          variant="outline"
+                          className={
+                            org.freeTierUnlimited
+                              ? "border-sage/30 text-sage hover:bg-sage/5"
+                              : undefined
+                          }
+                          onClick={() => handleFreeTier(org._id, !org.freeTierUnlimited)}
+                        >
+                          {org.freeTierUnlimited ? "Unlimited ✓" : "Make Unlimited"}
+                        </Button>
+                      </div>
+                    </td>
+                  </tr>
+                  {org.user && expandedId === org.user._id && (
+                    <tr className="border-b border-border-warm bg-ink/[0.02] last:border-0">
+                      <td colSpan={6} className="px-4 py-3">
+                        {payoutLoading && !payoutDetail[org.user._id] ? (
+                          <p className="text-xs text-muted-ink">Loading payout history...</p>
+                        ) : payoutDetail[org.user._id]?.length ? (
+                          <table className="w-full text-xs">
+                            <thead>
+                              <tr className="text-left text-muted-ink">
+                                <th className="py-1 pr-4 font-medium">Event</th>
+                                <th className="py-1 pr-4 font-medium">Created</th>
+                                <th className="py-1 pr-4 font-medium">Status</th>
+                                <th className="py-1 pr-4 font-medium">Tickets Sold</th>
+                                <th className="py-1 pr-4 font-medium">Amount Due</th>
+                                <th className="py-1 pr-4 font-medium">Platform Fee</th>
+                                <th className="py-1 pr-4 font-medium">Last Payout</th>
+                              </tr>
+                            </thead>
+                            <tbody>
+                              {payoutDetail[org.user._id].map((ev) => (
+                                <tr key={ev.eventId}>
+                                  <td className="py-1 pr-4 text-ink">{ev.title}</td>
+                                  <td className="py-1 pr-4 font-mono text-muted-ink">
+                                    {new Date(ev.createdAt).toLocaleDateString("en-NG", {
+                                      day: "numeric",
+                                      month: "short",
+                                      year: "numeric",
+                                    })}
+                                  </td>
+                                  <td className="py-1 pr-4 capitalize text-muted-ink">
+                                    {ev.status}
+                                  </td>
+                                  <td className="py-1 pr-4 font-mono text-ink">{ev.ticketsSold}</td>
+                                  <td className="py-1 pr-4 font-mono text-ink">
+                                    ₦{(ev.amountDue / 100).toLocaleString()}
+                                  </td>
+                                  <td className="py-1 pr-4 font-mono text-ink">
+                                    ₦{(ev.platformFee / 100).toLocaleString()}
+                                  </td>
+                                  <td className="py-1 pr-4 font-mono text-muted-ink">
+                                    {ev.lastPaidAt
+                                      ? new Date(ev.lastPaidAt).toLocaleDateString("en-NG", {
+                                          day: "numeric",
+                                          month: "short",
+                                          year: "numeric",
+                                        })
+                                      : "—"}
+                                  </td>
+                                </tr>
+                              ))}
+                            </tbody>
+                          </table>
+                        ) : (
+                          <p className="text-xs text-muted-ink">
+                            No paid orders for this organizer yet.
+                          </p>
+                        )}
+                      </td>
+                    </tr>
+                  )}
                 </React.Fragment>
               ))}
             </tbody>

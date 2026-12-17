@@ -1,6 +1,17 @@
 import { createFileRoute, Outlet, Link, useNavigate } from "@tanstack/react-router";
 import { useState, type ReactNode } from "react";
-import { LayoutDashboard, Users, Calendar, Building2, Menu, X, Ticket, Receipt, Gift, Sparkles } from "lucide-react";
+import {
+  LayoutDashboard,
+  Users,
+  Calendar,
+  Building2,
+  Menu,
+  X,
+  Ticket,
+  Receipt,
+  Gift,
+  Sparkles,
+} from "lucide-react";
 import { useRouterState } from "@tanstack/react-router";
 import { RequireAuth } from "@/components/RequireAuth";
 import { useAuth } from "@/lib/auth";
@@ -71,7 +82,10 @@ function AdminLayout({ children }: { children: ReactNode }) {
     <div className="mx-auto w-full max-w-7xl bg-navy-025 md:px-6 md:py-6">
       {/* Mobile top bar */}
       <div className="flex items-center justify-between border-b border-border-warm bg-surface px-4 py-3 md:hidden">
-        <button onClick={() => setDrawerOpen(true)} className="inline-flex items-center gap-2 text-sm font-medium text-ink">
+        <button
+          onClick={() => setDrawerOpen(true)}
+          className="inline-flex items-center gap-2 text-sm font-medium text-ink"
+        >
           <Menu className="h-5 w-5" /> Admin
         </button>
         <span className="rounded-full bg-ember/10 px-2 py-0.5 font-mono text-[10px] uppercase tracking-widest text-ember">
@@ -85,7 +99,11 @@ function AdminLayout({ children }: { children: ReactNode }) {
           <div className="relative flex h-full w-64 flex-col justify-between bg-[linear-gradient(180deg,#151F61,#0B1145)] shadow-xl">
             <div>
               <div className="flex items-center justify-between px-5 pt-5 pb-4">
-                <Link to="/" onClick={() => setDrawerOpen(false)} className="flex items-center gap-2">
+                <Link
+                  to="/"
+                  onClick={() => setDrawerOpen(false)}
+                  className="flex items-center gap-2"
+                >
                   <img src="/logo-dark.svg" alt="Safwah Ticketing" className="h-8 w-auto" />
                 </Link>
                 <button onClick={() => setDrawerOpen(false)}>
@@ -130,7 +148,9 @@ function AdminLayout({ children }: { children: ReactNode }) {
             </div>
             <div className="border-t border-white/10 px-5 py-4">
               <p className="text-sm font-semibold text-white">{user?.fullName}</p>
-              <span className="mt-1 inline-block rounded-full bg-purple-500/20 px-2 py-0.5 font-mono text-[10px] uppercase tracking-widest text-purple-050">Admin</span>
+              <span className="mt-1 inline-block rounded-full bg-purple-500/20 px-2 py-0.5 font-mono text-[10px] uppercase tracking-widest text-purple-050">
+                Admin
+              </span>
             </div>
           </div>
         </div>
@@ -149,7 +169,9 @@ function AdminLayout({ children }: { children: ReactNode }) {
           </div>
           <div className="border-t border-white/10 px-5 py-4">
             <p className="text-sm font-semibold text-white">{user?.fullName}</p>
-            <span className="mt-1 inline-block rounded-full bg-purple-500/20 px-2 py-0.5 font-mono text-[10px] uppercase tracking-widest text-purple-050">Admin</span>
+            <span className="mt-1 inline-block rounded-full bg-purple-500/20 px-2 py-0.5 font-mono text-[10px] uppercase tracking-widest text-purple-050">
+              Admin
+            </span>
           </div>
         </aside>
 

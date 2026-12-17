@@ -135,8 +135,8 @@ function PackageVerifyPage() {
         <Loader2 className="h-10 w-10 text-muted-ink" />
         <h1 className="mt-6 font-display text-2xl text-ink">Still processing…</h1>
         <p className="mt-2 max-w-md text-sm text-muted-ink">
-          Your payment may have gone through — capacity updates can take a minute
-          longer than usual. Refresh this page in a bit, or check My Events.
+          Your payment may have gone through — capacity updates can take a minute longer than usual.
+          Refresh this page in a bit, or check My Events.
         </p>
         <Button asChild variant="outline" className="mt-6 h-12 px-6 text-base">
           <Link to="/organizer">My Events</Link>
@@ -160,7 +160,8 @@ function PackageVerifyPage() {
         <div className="mt-6 w-full max-w-sm rounded-xl border border-border-warm bg-surface p-4 text-left">
           <p className="text-sm text-ink">Your event is still a draft.</p>
           <p className="mt-1 text-xs text-muted-ink">
-            Publish it now so guests can start claiming invitations, or publish later from My Events.
+            Publish it now so guests can start claiming invitations, or publish later from My
+            Events.
           </p>
           <Button onClick={handlePublish} disabled={publishing} className="mt-3 w-full gap-2">
             {publishing && <Loader2 className="h-4 w-4 animate-spin" />}
