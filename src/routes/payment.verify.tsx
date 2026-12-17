@@ -1,6 +1,6 @@
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useEffect, useRef, useState } from "react";
-import { CheckCircle2, XCircle, Loader2 } from "lucide-react";
+import { AlertCircle, CheckCircle2, XCircle, Loader2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { apiFetch, formatEventDate } from "@/lib/api";
 import { JoinGroupButton } from "@/components/JoinGroupButton";
@@ -61,7 +61,10 @@ type State =
   | { kind: "success"; tickets: TicketItem[] }
   | { kind: "merchSuccess"; order: NonNullable<MerchOrderResp["order"]> }
   | { kind: "pending" }
-  | { kind: "cancelled" };
+  | { kind: "cancelled" }
+  // Money taken, no ticket issued. Terminal, and deliberately given no
+  // retry — paying again would take a second payment for the same thing.
+  | { kind: "refundDue"; message?: string };
 
 function PaymentVerify() {
   const search = Route.useSearch();
@@ -140,10 +143,12 @@ function PaymentVerify() {
         } else if (reference && !isPackageRef) {
           // Fast path — verify directly with Paystack right now instead of
           // waiting for the webhook to arrive.
-          const resp = await apiFetch<{ success: boolean; status: string; tickets: TicketItem[] }>(
-            `/api/orders/verify/${reference}`,
-            { method: "POST" },
-          );
+          const resp = await apiFetch<{
+            success: boolean;
+            status: string;
+            tickets: TicketItem[];
+            message?: string;
+          }>(`/api/orders/verify/${reference}`, { method: "POST" });
           if (cancelledRef.current) return;
           if (resp.status === "paid" && resp.tickets && resp.tickets.length > 0) {
             try {
@@ -153,6 +158,16 @@ function PaymentVerify() {
               /* ignore */
             }
             setState({ kind: "success", tickets: resp.tickets });
+            return;
+          }
+          if (resp.status === "refund_due") {
+            try {
+              window.localStorage.removeItem("safwah_pending_reference");
+              window.localStorage.removeItem("safwah_pending_order_id");
+            } catch {
+              /* ignore */
+            }
+            setState({ kind: "refundDue", message: resp.message });
             return;
           }
           if (["failed", "abandoned", "cancelled"].includes(resp.status)) {
@@ -231,6 +246,30 @@ function PaymentVerify() {
         <Link to="/my-tickets" className="mt-6">
           <Button className="h-12 px-6 text-base">View My Tickets</Button>
         </Link>
+      </Wrapper>
+    );
+  }
+
+  if (state.kind === "refundDue") {
+    return (
+      <Wrapper>
+        <AlertCircle className="h-14 w-14 text-ember" strokeWidth={1.5} />
+        <h1 className="mt-6 font-display text-3xl text-ink">Payment received</h1>
+        <p className="mt-2 max-w-md text-sm text-muted-ink">
+          {state.message ??
+            "Your payment was received, but the ticket could not be issued. A refund is being arranged — our team has been notified."}
+        </p>
+        <p className="mt-4 max-w-md text-xs text-muted-ink">
+          You do not need to pay again. If you have any questions, contact
+          support and quote your payment reference.
+        </p>
+        <Button
+          variant="outline"
+          onClick={() => navigate({ to: "/events" })}
+          className="mt-6 h-12 px-6 text-base"
+        >
+          Browse events
+        </Button>
       </Wrapper>
     );
   }
