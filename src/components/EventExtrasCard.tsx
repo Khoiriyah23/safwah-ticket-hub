@@ -25,7 +25,9 @@ const toDrafts = (fields: SavedField[]): CheckoutFieldDraft[] =>
   fields.map((f) => ({
     id: f.id,
     label: f.label,
-    type: (["text", "textarea", "select", "number"].includes(f.type) ? f.type : "text") as CheckoutFieldDraft["type"],
+    type: (["text", "textarea", "select", "number"].includes(f.type)
+      ? f.type
+      : "text") as CheckoutFieldDraft["type"],
     required: f.required,
     options: (f.options ?? []).join(", "),
   }));
@@ -86,7 +88,10 @@ export function EventExtrasCard({ eventId }: { eventId: string }) {
             required: f.required,
             options:
               f.type === "select"
-                ? f.options.split(",").map((o) => o.trim()).filter(Boolean)
+                ? f.options
+                    .split(",")
+                    .map((o) => o.trim())
+                    .filter(Boolean)
                 : undefined,
           })),
           postPurchaseUrl: url.trim() || null,
@@ -106,8 +111,8 @@ export function EventExtrasCard({ eventId }: { eventId: string }) {
       <div>
         <h2 className="font-display text-lg text-ink">Checkout extras</h2>
         <p className="text-xs text-muted-ink">
-          Extra questions for buyers and the link they get after booking. You can change these any time,
-          even after tickets are sold. Changes apply to new buyers.
+          Extra questions for buyers and the link they get after booking. You can change these any
+          time, even after tickets are sold. Changes apply to new buyers.
         </p>
       </div>
 

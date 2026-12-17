@@ -18,10 +18,22 @@ const newId = (): string => `f_${Math.random().toString(36).slice(2, 10)}`;
 const LEVELS = "100 Level, 200 Level, 300 Level, 400 Level, 500 Level, 600 Level";
 
 const PRESETS: { label: string; build: () => Omit<CheckoutFieldDraft, "id"> }[] = [
-  { label: "Matric number", build: () => ({ label: "Matric number", type: "text", required: true, options: "" }) },
-  { label: "Department", build: () => ({ label: "Department", type: "text", required: true, options: "" }) },
-  { label: "Faculty", build: () => ({ label: "Faculty", type: "text", required: false, options: "" }) },
-  { label: "Level", build: () => ({ label: "Level", type: "select", required: true, options: LEVELS }) },
+  {
+    label: "Matric number",
+    build: () => ({ label: "Matric number", type: "text", required: true, options: "" }),
+  },
+  {
+    label: "Department",
+    build: () => ({ label: "Department", type: "text", required: true, options: "" }),
+  },
+  {
+    label: "Faculty",
+    build: () => ({ label: "Faculty", type: "text", required: false, options: "" }),
+  },
+  {
+    label: "Level",
+    build: () => ({ label: "Level", type: "select", required: true, options: LEVELS }),
+  },
 ];
 
 const TYPE_LABELS: Record<CheckoutFieldDraft["type"], string> = {
@@ -34,11 +46,17 @@ const TYPE_LABELS: Record<CheckoutFieldDraft["type"], string> = {
 const isHttps = (value: string): boolean => /^https:\/\/\S+$/i.test(value.trim());
 
 /** Returns a plain-language problem with the extras, or null when they are fine. */
-export function checkoutExtrasError(fields: CheckoutFieldDraft[], redirectUrl: string): string | null {
+export function checkoutExtrasError(
+  fields: CheckoutFieldDraft[],
+  redirectUrl: string,
+): string | null {
   for (const f of fields) {
     if (!f.label.trim()) return "Every checkout question needs a title.";
     if (f.type === "select") {
-      const count = f.options.split(",").map((o) => o.trim()).filter(Boolean).length;
+      const count = f.options
+        .split(",")
+        .map((o) => o.trim())
+        .filter(Boolean).length;
       if (count < 2) return `"${f.label}" needs at least two choices, separated by commas.`;
     }
   }
@@ -76,7 +94,8 @@ export function CheckoutExtrasEditor({
     return (
       <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-dashed border-ink/15 px-3 py-2">
         <p className="text-xs text-muted-ink">
-          Optional: ask buyers for details like matric number, and send them to your WhatsApp group after booking.
+          Optional: ask buyers for details like matric number, and send them to your WhatsApp group
+          after booking.
         </p>
         <Button type="button" variant="ghost" size="sm" onClick={() => setOpen(true)}>
           Add extras
@@ -97,7 +116,10 @@ export function CheckoutExtrasEditor({
 
   const addCustom = () => {
     if (fields.length >= MAX_FIELDS) return;
-    onFieldsChange([...fields, { id: newId(), label: "", type: "text", required: false, options: "" }]);
+    onFieldsChange([
+      ...fields,
+      { id: newId(), label: "", type: "text", required: false, options: "" },
+    ]);
   };
 
   const linkBad = redirectUrl.trim() !== "" && !isHttps(redirectUrl);
@@ -121,7 +143,9 @@ export function CheckoutExtrasEditor({
               type="button"
               variant="outline"
               size="sm"
-              disabled={full || fields.some((f) => f.label.trim().toLowerCase() === p.label.toLowerCase())}
+              disabled={
+                full || fields.some((f) => f.label.trim().toLowerCase() === p.label.toLowerCase())
+              }
               onClick={() => addPreset(p.build)}
             >
               + {p.label}
@@ -151,7 +175,9 @@ export function CheckoutExtrasEditor({
             <div className="flex flex-wrap items-center gap-3">
               <select
                 value={f.type}
-                onChange={(e) => update(f.id, { type: e.target.value as CheckoutFieldDraft["type"] })}
+                onChange={(e) =>
+                  update(f.id, { type: e.target.value as CheckoutFieldDraft["type"] })
+                }
                 className="rounded-xl border border-ink/20 bg-transparent px-3 py-2 text-sm text-ink"
               >
                 {(Object.keys(TYPE_LABELS) as CheckoutFieldDraft["type"][]).map((t) => (
@@ -183,7 +209,9 @@ export function CheckoutExtrasEditor({
           <Button type="button" variant="outline" size="sm" disabled={full} onClick={addCustom}>
             <Plus className="h-4 w-4" /> Add your own question
           </Button>
-          {full && <p className="mt-1 text-xs text-muted-ink">You can add up to {MAX_FIELDS} questions.</p>}
+          {full && (
+            <p className="mt-1 text-xs text-muted-ink">You can add up to {MAX_FIELDS} questions.</p>
+          )}
         </div>
       </div>
 

@@ -62,9 +62,7 @@ function ScannersPage() {
       setFullName("");
       loadScanners();
     } catch (err) {
-      toast.error(
-        (err as { message?: string })?.message ?? "Could not add scanner."
-      );
+      toast.error((err as { message?: string })?.message ?? "Could not add scanner.");
     } finally {
       setInviting(false);
     }
@@ -79,9 +77,7 @@ function ScannersPage() {
       setScanners((prev) => prev?.filter((s) => s._id !== scannerId) ?? null);
       toast.success("Scanner access revoked.");
     } catch (err) {
-      toast.error(
-        (err as { message?: string })?.message ?? "Could not revoke access."
-      );
+      toast.error((err as { message?: string })?.message ?? "Could not revoke access.");
     } finally {
       setRevokingId(null);
     }
@@ -99,12 +95,9 @@ function ScannersPage() {
       </div>
 
       <div>
-        <h1 className="font-display text-3xl text-ink sm:text-4xl">
-          Manage Scanners
-        </h1>
+        <h1 className="font-display text-3xl text-ink sm:text-4xl">Manage Scanners</h1>
         <p className="mt-2 text-sm text-muted-ink">
-          Authorize up to 10 people to scan and check in tickets at the door
-          for this event.
+          Authorize up to 10 people to scan and check in tickets at the door for this event.
         </p>
       </div>
 

@@ -196,23 +196,27 @@ function MyEventsPage() {
     try {
       await apiFetch(`/api/events/${id}/unpublish`, { method: "PATCH" });
       toast.success("Event unpublished.");
-      setEvents((prev) => prev ? prev.map((e) => e._id === id ? { ...e, status: "draft" } : e) : prev);
+      setEvents((prev) =>
+        prev ? prev.map((e) => (e._id === id ? { ...e, status: "draft" } : e)) : prev,
+      );
     } catch (err) {
       toast.error((err as { message?: string })?.message ?? "Failed to unpublish.");
     }
   }
 
-    async function handlePublish(id: string) {
+  async function handlePublish(id: string) {
     try {
       await apiFetch(`/api/events/${id}/publish`, { method: "PATCH" });
       void refreshFreeTier();
       toast.success("Event published.");
-      setEvents((prev) => prev ? prev.map((e) => e._id === id ? { ...e, status: "published" } : e) : prev);
+      setEvents((prev) =>
+        prev ? prev.map((e) => (e._id === id ? { ...e, status: "published" } : e)) : prev,
+      );
     } catch (err) {
       toast.error((err as { message?: string })?.message ?? "Failed to publish.");
     }
   }
- async function handleSaveRegistrationWindow(
+  async function handleSaveRegistrationWindow(
     id: string,
     start: string | null,
     end: string | null,
@@ -239,15 +243,18 @@ function MyEventsPage() {
 
   async function handleToggleRegistration(id: string, closed: boolean) {
     const ev = events?.find((e) => e._id === id);
-    const what = ev?.applicationRequired ? "applications" : ev?.eventType === "paid" ? "ticket sales" : "RSVPs";
+    const what = ev?.applicationRequired
+      ? "applications"
+      : ev?.eventType === "paid"
+        ? "ticket sales"
+        : "RSVPs";
     if (closed) {
       const ok = await confirm({
         title: `Stop new ${what}?`,
-        description:
-          ev?.applicationRequired
-            ? "People who already applied are safe, and approved applicants can still get their tickets. You can reopen this anytime."
-            : "People who already have tickets are safe. You can reopen this anytime.",       
-           confirmLabel: "Yes, stop new ones",
+        description: ev?.applicationRequired
+          ? "People who already applied are safe, and approved applicants can still get their tickets. You can reopen this anytime."
+          : "People who already have tickets are safe. You can reopen this anytime.",
+        confirmLabel: "Yes, stop new ones",
         cancelLabel: "Keep it open",
       });
       if (!ok) return;
@@ -257,7 +264,9 @@ function MyEventsPage() {
         method: "PATCH",
         body: JSON.stringify({ closed }),
       });
-      toast.success(closed ? `New ${what} stopped.` : `${what[0].toUpperCase()}${what.slice(1)} reopened.`);
+      toast.success(
+        closed ? `New ${what} stopped.` : `${what[0].toUpperCase()}${what.slice(1)} reopened.`,
+      );
       setEvents((prev) =>
         prev ? prev.map((e) => (e._id === id ? { ...e, registrationClosed: closed } : e)) : prev,
       );
@@ -277,7 +286,7 @@ function MyEventsPage() {
     try {
       await apiFetch(`/api/events/${id}`, { method: "DELETE" });
       toast.success("Event deleted.");
-      setEvents((prev) => prev ? prev.filter((e) => e._id !== id) : prev);
+      setEvents((prev) => (prev ? prev.filter((e) => e._id !== id) : prev));
     } catch (err) {
       toast.error((err as { message?: string })?.message ?? "Failed to delete.");
     }
@@ -297,8 +306,8 @@ function MyEventsPage() {
       {totalMerchPending > 0 && (
         <div className="rounded-xl border border-brand-purple/30 bg-brand-purple/5 px-4 py-3 text-sm text-ink">
           You have <span className="font-semibold">{totalMerchPending}</span> shop order
-          {totalMerchPending === 1 ? "" : "s"} waiting to be picked up or shipped. Open the
-          "Orders" chip on the event card to handle {totalMerchPending === 1 ? "it" : "them"}.
+          {totalMerchPending === 1 ? "" : "s"} waiting to be picked up or shipped. Open the "Orders"
+          chip on the event card to handle {totalMerchPending === 1 ? "it" : "them"}.
         </div>
       )}
 
@@ -338,7 +347,7 @@ function MyEventsPage() {
           }}
         >
           {events.map((ev) => (
-           <OrganizerEventCard
+            <OrganizerEventCard
               key={ev._id}
               event={ev}
               onPublish={handlePublish}
@@ -348,7 +357,7 @@ function MyEventsPage() {
               onDelete={handleDelete}
             />
           ))}
-               </div>
+        </div>
       )}
       {ConfirmDialog}
     </div>
@@ -366,7 +375,11 @@ function OrganizerEventCard({
   onPublish: (id: string) => void;
   onUnpublish: (id: string) => void;
   onToggleRegistration: (id: string, closed: boolean) => void;
-  onSaveRegistrationWindow: (id: string, start: string | null, end: string | null) => Promise<boolean>;
+  onSaveRegistrationWindow: (
+    id: string,
+    start: string | null,
+    end: string | null,
+  ) => Promise<boolean>;
   onDelete: (id: string) => void;
 }) {
   const stats = event.stats ?? {};
@@ -388,16 +401,13 @@ function OrganizerEventCard({
 
   return (
     <article className="flex flex-col overflow-hidden rounded-2xl border border-border-warm bg-surface shadow-sm">
-          <Link
+      <Link
         to="/events/$id"
         params={{ id: event.slug ?? event._id }}
-className="relative aspect-video w-full bg-muted block"      >
+        className="relative aspect-video w-full bg-muted block"
+      >
         {event.coverImage ? (
-          <img
-            src={event.coverImage}
-            alt={event.title}
-            className="h-full w-full object-cover"
-          />
+          <img src={event.coverImage} alt={event.title} className="h-full w-full object-cover" />
         ) : (
           <div className="flex h-full w-full items-center justify-center bg-gradient-to-br from-ink/10 to-ink/5 font-display text-lg text-ink/30">
             Event Cover
@@ -414,7 +424,7 @@ className="relative aspect-video w-full bg-muted block"      >
       </Link>
 
       <div className="flex flex-1 flex-col gap-2 p-5">
-       <Link to="/events/$id" params={{ id: event.slug ?? event._id }}>
+        <Link to="/events/$id" params={{ id: event.slug ?? event._id }}>
           <h3 className="font-display text-lg font-semibold leading-tight text-ink hover:underline">
             {event.title}
           </h3>
@@ -428,8 +438,8 @@ className="relative aspect-video w-full bg-muted block"      >
 
         <div className="mt-3 grid grid-cols-3 gap-2 border-t border-border-warm pt-3 text-sm font-semibold text-ink">
           <div>
-            <p className="text-xs font-normal text-muted-ink">{isPaid ? "Sold" : event.bulkTicketing ? "Tickets issued" : "Claimed"}
-
+            <p className="text-xs font-normal text-muted-ink">
+              {isPaid ? "Sold" : event.bulkTicketing ? "Tickets issued" : "Claimed"}
             </p>
             <p>{isPaid ? sold : claimed}</p>
           </div>
@@ -450,7 +460,7 @@ className="relative aspect-video w-full bg-muted block"      >
           </div>
         </div>
 
-       <EventCardActions
+        <EventCardActions
           event={event}
           sold={sold}
           canPublishFree={canPublishFree}
@@ -458,8 +468,14 @@ className="relative aspect-video w-full bg-muted block"      >
             canPublishFree && freeTier?.unlimited
               ? "Free: unlimited free events · " + freeTier.guestsPerEvent + " guests included"
               : canPublishFree && freeTier
-                ? "Free: uses 1 of " + freeTier.eventsAllowed + " free events (" + freeTier.eventsRemaining + " left) · " + freeTier.guestsPerEvent + " guests included"
-              : null
+                ? "Free: uses 1 of " +
+                  freeTier.eventsAllowed +
+                  " free events (" +
+                  freeTier.eventsRemaining +
+                  " left) · " +
+                  freeTier.guestsPerEvent +
+                  " guests included"
+                : null
           }
           merchPending={merchPending}
           onPublish={onPublish}

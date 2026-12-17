@@ -50,9 +50,27 @@ function AdminDashboard() {
 
   const cards = stats
     ? [
-        { label: "Total Users", value: stats.totalUsers, icon: Users, hero: false, spark: timeseries?.users },
-        { label: "Total Events", value: stats.totalEvents, icon: Calendar, hero: false, spark: timeseries?.events },
-        { label: "Tickets Issued", value: stats.totalTickets, icon: Ticket, hero: false, spark: timeseries?.ticketsSold },
+        {
+          label: "Total Users",
+          value: stats.totalUsers,
+          icon: Users,
+          hero: false,
+          spark: timeseries?.users,
+        },
+        {
+          label: "Total Events",
+          value: stats.totalEvents,
+          icon: Calendar,
+          hero: false,
+          spark: timeseries?.events,
+        },
+        {
+          label: "Tickets Issued",
+          value: stats.totalTickets,
+          icon: Ticket,
+          hero: false,
+          spark: timeseries?.ticketsSold,
+        },
         {
           label: "Platform Revenue",
           value: naira(Math.round(stats.totalPlatformRevenue / 100)),

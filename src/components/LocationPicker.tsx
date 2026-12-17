@@ -34,28 +34,28 @@ export function LocationPicker({ lat, lng, onChange }: LocationPickerProps) {
         if (cancelled || !containerRef.current || mapRef.current) return;
         const mapboxgl = mod.default;
 
-      mapboxgl.accessToken = MAPBOX_TOKEN;
-      const map = new mapboxgl.Map({
-        container: containerRef.current,
-        style: "mapbox://styles/mapbox/streets-v12",
-        center: [lng, lat],
-        zoom: 15,
-      });
-      map.addControl(new mapboxgl.NavigationControl(), "top-right");
+        mapboxgl.accessToken = MAPBOX_TOKEN;
+        const map = new mapboxgl.Map({
+          container: containerRef.current,
+          style: "mapbox://styles/mapbox/streets-v12",
+          center: [lng, lat],
+          zoom: 15,
+        });
+        map.addControl(new mapboxgl.NavigationControl(), "top-right");
 
-      const marker = new mapboxgl.Marker({ color: "#7444D9", draggable: true })
-        .setLngLat([lng, lat])
-        .addTo(map);
+        const marker = new mapboxgl.Marker({ color: "#7444D9", draggable: true })
+          .setLngLat([lng, lat])
+          .addTo(map);
 
-      marker.on("dragend", () => {
-        const pos = marker.getLngLat();
-        onChangeRef.current({ lat: pos.lat, lng: pos.lng });
-      });
+        marker.on("dragend", () => {
+          const pos = marker.getLngLat();
+          onChangeRef.current({ lat: pos.lat, lng: pos.lng });
+        });
 
-      map.on("click", (e) => {
-        marker.setLngLat(e.lngLat);
-        onChangeRef.current({ lat: e.lngLat.lat, lng: e.lngLat.lng });
-      });
+        map.on("click", (e) => {
+          marker.setLngLat(e.lngLat);
+          onChangeRef.current({ lat: e.lngLat.lat, lng: e.lngLat.lng });
+        });
 
         mapRef.current = map;
         markerRef.current = marker;

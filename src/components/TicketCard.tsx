@@ -71,12 +71,18 @@ export function TicketCard({
         {/* Left notch */}
         <span
           aria-hidden
-          className={cn("absolute -left-2 top-1/2 h-4 w-4 -translate-y-1/2 rounded-full", notchColor)}
+          className={cn(
+            "absolute -left-2 top-1/2 h-4 w-4 -translate-y-1/2 rounded-full",
+            notchColor,
+          )}
         />
         {/* Right notch */}
         <span
           aria-hidden
-          className={cn("absolute -right-2 top-1/2 h-4 w-4 -translate-y-1/2 rounded-full", notchColor)}
+          className={cn(
+            "absolute -right-2 top-1/2 h-4 w-4 -translate-y-1/2 rounded-full",
+            notchColor,
+          )}
         />
         {/* Dashed line */}
         <div
@@ -87,9 +93,7 @@ export function TicketCard({
 
       {/* Info */}
       <div className="flex flex-1 flex-col gap-3 p-5 pt-3">
-        <h3 className="font-display text-xl leading-tight text-ink">
-          {title}
-        </h3>
+        <h3 className="font-display text-xl leading-tight text-ink">{title}</h3>
         <p className="font-mono text-xs uppercase tracking-wider text-muted-ink">
           {date} · {city}
         </p>

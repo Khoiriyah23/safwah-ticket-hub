@@ -62,7 +62,7 @@ function VerifyEmailPage() {
       .catch((err) => {
         setStatus("error");
         setErrorMessage(
-          (err as { message?: string })?.message ?? "This link is invalid or has expired."
+          (err as { message?: string })?.message ?? "This link is invalid or has expired.",
         );
       });
     // eslint-disable-next-line react-hooks/exhaustive-deps

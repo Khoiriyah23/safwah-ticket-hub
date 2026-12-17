@@ -190,9 +190,7 @@ function WeddingEditorPage() {
 
       {site.status === "published" && unpublished && (
         <div className="mt-4 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-border-warm bg-surface px-4 py-3">
-          <p className="text-sm text-ink">
-            Your changes aren't on your live page yet.
-          </p>
+          <p className="text-sm text-ink">Your changes aren't on your live page yet.</p>
           <Button size="sm" variant="outline" onClick={() => setPublishOpen(true)}>
             Republish
           </Button>
@@ -220,12 +218,7 @@ function WeddingEditorPage() {
 
       <div className="mt-6 grid gap-8 lg:grid-cols-[minmax(0,1fr)_minmax(0,420px)]">
         <div className={pane === "edit" ? "" : "hidden lg:block"}>
-          <WeddingForm
-            template={template}
-            value={content}
-            onChange={onChange}
-            siteId={siteId}
-          />
+          <WeddingForm template={template} value={content} onChange={onChange} siteId={siteId} />
         </div>
 
         <div className={pane === "preview" ? "" : "hidden lg:block"}>

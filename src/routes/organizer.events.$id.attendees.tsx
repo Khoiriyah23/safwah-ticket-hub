@@ -72,9 +72,7 @@ function AttendeesPage() {
     };
     Promise.all([
       fetchAllAttendees(),
-      apiFetch<OrganizerEventsResponse>("/api/organizers/events").catch(
-        () => null,
-      ),
+      apiFetch<OrganizerEventsResponse>("/api/organizers/events").catch(() => null),
     ])
       .then(([att, evs]) => {
         if (cancelled) return;
@@ -106,97 +104,111 @@ function AttendeesPage() {
   }, [attendees, query]);
 
   function downloadAttendeePdf() {
-  if (!attendees || attendees.length === 0) return;
+    if (!attendees || attendees.length === 0) return;
 
-  const doc = new jsPDF();
-  doc.setFontSize(16);
-  doc.text(eventTitle, 14, 18);
-  doc.setFontSize(10);
-  doc.setTextColor(120);
-  doc.text(`Attendee list — ${total} total`, 14, 25);
+    const doc = new jsPDF();
+    doc.setFontSize(16);
+    doc.text(eventTitle, 14, 18);
+    doc.setFontSize(10);
+    doc.setTextColor(120);
+    doc.text(`Attendee list — ${total} total`, 14, 25);
 
-  // Group by tier name, then sort each group alphabetically by full name
-  const byTier = new Map<string, Attendee[]>();
-  for (const a of attendees) {
-    const tier = a.tierSnapshot?.name ?? "Unknown";
-    if (!byTier.has(tier)) byTier.set(tier, []);
-    byTier.get(tier)!.push(a);
+    // Group by tier name, then sort each group alphabetically by full name
+    const byTier = new Map<string, Attendee[]>();
+    for (const a of attendees) {
+      const tier = a.tierSnapshot?.name ?? "Unknown";
+      if (!byTier.has(tier)) byTier.set(tier, []);
+      byTier.get(tier)!.push(a);
+    }
+    for (const list of byTier.values()) {
+      list.sort((a, b) =>
+        (a.buyerSnapshot?.fullName ?? "").localeCompare(b.buyerSnapshot?.fullName ?? ""),
+      );
+    }
+
+    let cursorY = 32;
+    for (const [tierName, list] of Array.from(byTier.entries()).sort((a, b) =>
+      a[0].localeCompare(b[0]),
+    )) {
+      doc.setFontSize(12);
+      doc.setTextColor(0);
+      doc.text(`${tierName} (${list.length})`, 14, cursorY);
+
+      autoTable(doc, {
+        startY: cursorY + 4,
+        head: [
+          [
+            "#",
+            "Name",
+            "Email",
+            "Ticket Code",
+            "Checked In",
+            ...(list.some(hasDetails) ? ["Details"] : []),
+          ],
+        ],
+        body: list.map((a, i) => [
+          String(i + 1),
+          a.buyerSnapshot?.fullName ?? "—",
+          a.buyerSnapshot?.email ?? "—",
+          a.ticketCode,
+          a.isCheckedIn ? "Yes" : "No",
+          ...(list.some(hasDetails) ? [detailsOf(a, "; ")] : []),
+        ]),
+        styles: { fontSize: 9 },
+        headStyles: { fillColor: [30, 30, 30] },
+        margin: { left: 14, right: 14 },
+      });
+
+      cursorY = (doc as any).lastAutoTable.finalY + 12;
+    }
+
+    doc.save(`${eventTitle.replace(/[^a-z0-9]+/gi, "-")}-attendees.pdf`);
   }
-  for (const list of byTier.values()) {
-    list.sort((a, b) =>
-      (a.buyerSnapshot?.fullName ?? "").localeCompare(
-        b.buyerSnapshot?.fullName ?? "",
-      ),
-    );
-  }
-
-  let cursorY = 32;
-  for (const [tierName, list] of Array.from(byTier.entries()).sort((a, b) =>
-    a[0].localeCompare(b[0]),
-  )) {
-    doc.setFontSize(12);
-    doc.setTextColor(0);
-    doc.text(`${tierName} (${list.length})`, 14, cursorY);
-
-    autoTable(doc, {
-      startY: cursorY + 4,
-      head: [["#", "Name", "Email", "Ticket Code", "Checked In", ...(list.some(hasDetails) ? ["Details"] : [])]],
-      body: list.map((a, i) => [
-        String(i + 1),
-        a.buyerSnapshot?.fullName ?? "—",
-        a.buyerSnapshot?.email ?? "—",
-        a.ticketCode,
-        a.isCheckedIn ? "Yes" : "No",
-        ...(list.some(hasDetails) ? [detailsOf(a, "; ")] : []),
-      ]),
-      styles: { fontSize: 9 },
-      headStyles: { fillColor: [30, 30, 30] },
-      margin: { left: 14, right: 14 },
-    });
-
-    cursorY = (doc as any).lastAutoTable.finalY + 12;
-  }
-
-  doc.save(`${eventTitle.replace(/[^a-z0-9]+/gi, "-")}-attendees.pdf`);
-}
   function downloadAttendeeCsv() {
-  if (!attendees || attendees.length === 0) return;
-  // Buyers type their own answers, so neutralise spreadsheet formulas (=, +, -, @).
-  const escapeCsv = (value: string) => {
-    // Matric and phone numbers must stay text: Excel would show 2.3E+08 or drop leading zeros.
-    if (/^\d+$/.test(value) && (value.length >= 8 || value.startsWith("0"))) {
-      return `"=""${value}"""`;
+    if (!attendees || attendees.length === 0) return;
+    // Buyers type their own answers, so neutralise spreadsheet formulas (=, +, -, @).
+    const escapeCsv = (value: string) => {
+      // Matric and phone numbers must stay text: Excel would show 2.3E+08 or drop leading zeros.
+      if (/^\d+$/.test(value) && (value.length >= 8 || value.startsWith("0"))) {
+        return `"=""${value}"""`;
+      }
+      const safe = /^[=+\-@\t\r]/.test(value) ? `'${value}` : value;
+      return `"${safe.replace(/"/g, '""')}"`;
+    };
+    const questions = new Map<string, string>();
+    for (const a of attendees) {
+      for (const q of a.checkoutAnswers ?? []) {
+        if (!questions.has(q.questionId)) questions.set(q.questionId, q.label);
+      }
     }
-    const safe = /^[=+\-@\t\r]/.test(value) ? `'${value}` : value;
-    return `"${safe.replace(/"/g, '""')}"`;
-  };
-  const questions = new Map<string, string>();
-  for (const a of attendees) {
-    for (const q of a.checkoutAnswers ?? []) {
-      if (!questions.has(q.questionId)) questions.set(q.questionId, q.label);
-    }
+    const header = [
+      "Name",
+      "Email",
+      "Tier",
+      "Ticket Code",
+      "Checked In",
+      ...Array.from(questions.values()),
+    ];
+    const rows = attendees.map((a) => [
+      a.buyerSnapshot?.fullName ?? "",
+      a.buyerSnapshot?.email ?? "",
+      a.tierSnapshot?.name ?? "",
+      a.ticketCode ?? "",
+      a.isCheckedIn ? "Yes" : "No",
+      ...Array.from(questions.keys()).map(
+        (id) => a.checkoutAnswers?.find((q) => q.questionId === id)?.value ?? "",
+      ),
+    ]);
+    const csv = [header, ...rows].map((row) => row.map(escapeCsv).join(",")).join("\r\n");
+    // Prepend a UTF-8 BOM so Excel renders special characters correctly
+    const blob = new Blob(["\uFEFF" + csv], { type: "text/csv;charset=utf-8;" });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement("a");
+    link.href = url;
+    link.download = `${eventTitle.replace(/[^a-z0-9]+/gi, "-")}-attendees.csv`;
+    link.click();
+    URL.revokeObjectURL(url);
   }
-  const header = ["Name", "Email", "Tier", "Ticket Code", "Checked In", ...Array.from(questions.values())];
-  const rows = attendees.map((a) => [
-    a.buyerSnapshot?.fullName ?? "",
-    a.buyerSnapshot?.email ?? "",
-    a.tierSnapshot?.name ?? "",
-    a.ticketCode ?? "",
-    a.isCheckedIn ? "Yes" : "No",
-    ...Array.from(questions.keys()).map((id) => a.checkoutAnswers?.find((q) => q.questionId === id)?.value ?? ""),
-  ]);
-  const csv = [header, ...rows]
-    .map((row) => row.map(escapeCsv).join(","))
-    .join("\r\n");
-  // Prepend a UTF-8 BOM so Excel renders special characters correctly
-  const blob = new Blob(["\uFEFF" + csv], { type: "text/csv;charset=utf-8;" });
-  const url = URL.createObjectURL(blob);
-  const link = document.createElement("a");
-  link.href = url;
-  link.download = `${eventTitle.replace(/[^a-z0-9]+/gi, "-")}-attendees.csv`;
-  link.click();
-  URL.revokeObjectURL(url);
-}
 
   return (
     <div className="flex flex-col gap-6">
@@ -211,14 +223,12 @@ function AttendeesPage() {
 
       <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
         <div>
-          <h1 className="font-display text-3xl text-ink sm:text-4xl">
-            {eventTitle}
-          </h1>
+          <h1 className="font-display text-3xl text-ink sm:text-4xl">{eventTitle}</h1>
           <p className="mt-2 font-mono text-[10px] uppercase tracking-widest text-muted-ink">
             {total} {total === 1 ? "attendee" : "attendees"}
           </p>
         </div>
-      <div className="flex flex-wrap gap-2">
+        <div className="flex flex-wrap gap-2">
           <button
             type="button"
             onClick={downloadAttendeePdf}
@@ -237,7 +247,7 @@ function AttendeesPage() {
             <Download className="h-4 w-4" />
             Download CSV
           </button>
-                    <Link
+          <Link
             to="/organizer/events/$id/scanners"
             params={{ id }}
             className="inline-flex items-center gap-2 rounded-xl border border-border-warm px-4 py-2 text-sm font-medium text-ink hover:bg-surface"
@@ -296,10 +306,7 @@ function AttendeesPage() {
               </thead>
               <tbody>
                 {filtered.map((a) => (
-                  <tr
-                    key={a._id}
-                    className="border-b border-border-warm last:border-b-0"
-                  >
+                  <tr key={a._id} className="border-b border-border-warm last:border-b-0">
                     <td className="px-5 py-4">
                       <div className="flex items-center gap-3">
                         <span className="inline-flex h-8 w-8 items-center justify-center rounded-full bg-ink text-paper text-xs font-semibold">
@@ -338,10 +345,7 @@ function AttendeesPage() {
                 ))}
                 {filtered.length === 0 && (
                   <tr>
-                    <td
-                      colSpan={5}
-                      className="px-5 py-10 text-center text-sm text-muted-ink"
-                    >
+                    <td colSpan={5} className="px-5 py-10 text-center text-sm text-muted-ink">
                       No attendees match your search.
                     </td>
                   </tr>
@@ -353,10 +357,7 @@ function AttendeesPage() {
           {/* Mobile cards */}
           <div className="flex flex-col gap-3 md:hidden">
             {filtered.map((a) => (
-              <div
-                key={a._id}
-                className="rounded-2xl border border-border-warm bg-surface p-4"
-              >
+              <div key={a._id} className="rounded-2xl border border-border-warm bg-surface p-4">
                 <div className="flex items-center gap-3">
                   <span className="inline-flex h-9 w-9 items-center justify-center rounded-full bg-ink text-paper text-xs font-semibold">
                     {initialsOf(a.buyerSnapshot?.fullName)}

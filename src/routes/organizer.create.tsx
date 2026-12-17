@@ -13,7 +13,11 @@ import { Textarea } from "@/components/ui/textarea";
 import { Switch } from "@/components/ui/switch";
 import { ScheduleField } from "@/components/ScheduleField";
 import { SalesWindowField } from "@/components/SalesWindowField";
-import { CheckoutExtrasEditor, checkoutExtrasError, type CheckoutFieldDraft } from "@/components/CheckoutExtrasEditor";
+import {
+  CheckoutExtrasEditor,
+  checkoutExtrasError,
+  type CheckoutFieldDraft,
+} from "@/components/CheckoutExtrasEditor";
 import { ImageUpload } from "@/components/ImageUpload";
 import { AddressAutocomplete } from "@/components/AddressAutocomplete";
 import { LocationPicker } from "@/components/LocationPicker";
@@ -36,8 +40,12 @@ export const Route = createFileRoute("/organizer/create")({
 type EventType = "paid" | "invitation";
 type GroupDiscount = { enabled: boolean; discount: string };
 type Tier = {
-  name: string; description: string; price: string; qty: string;
-  salesStartDate: string; salesEndDate: string;
+  name: string;
+  description: string;
+  price: string;
+  qty: string;
+  salesStartDate: string;
+  salesEndDate: string;
   groupDiscounts: Record<3 | 5 | 7 | 10, GroupDiscount>;
 };
 const GROUP_SIZES = [3, 5, 7, 10] as const;
@@ -132,7 +140,10 @@ function CreateEventPage() {
   const [submitting, setSubmitting] = useState(false);
   const [submitError, setSubmitError] = useState<string | null>(null);
 
-    const [cheapestPackage, setCheapestPackage] = useState<{ guests: number; totalCostKobo: number } | null>(null);
+  const [cheapestPackage, setCheapestPackage] = useState<{
+    guests: number;
+    totalCostKobo: number;
+  } | null>(null);
 
   useEffect(() => {
     apiFetch<{ packages: { guests: number; totalCostKobo: number }[] }>("/api/invitations/packages")
@@ -197,11 +208,10 @@ function CreateEventPage() {
     });
   }, []);
 
-
-
   const countries = csc ? csc.Country.getAllCountries() : [];
   const states = csc && countryIso ? csc.State.getStatesOfCountry(countryIso) : [];
-  const cities = csc && countryIso && stateIso ? csc.City.getCitiesOfState(countryIso, stateIso) : [];
+  const cities =
+    csc && countryIso && stateIso ? csc.City.getCitiesOfState(countryIso, stateIso) : [];
 
   const selectedCityObj = cities.find((c) => c.name === city);
   const cityCenter =
@@ -227,7 +237,15 @@ function CreateEventPage() {
 
   // Step 3
   const [tiers, setTiers] = useState<Tier[]>([
-    { name: "", description: "", price: "", qty: "", salesStartDate: "", salesEndDate: "", groupDiscounts: emptyGroupDiscounts() },
+    {
+      name: "",
+      description: "",
+      price: "",
+      qty: "",
+      salesStartDate: "",
+      salesEndDate: "",
+      groupDiscounts: emptyGroupDiscounts(),
+    },
   ]);
 
   // Multi-day check-in (optional) — the same ticket can be scanned once
@@ -378,16 +396,47 @@ function CreateEventPage() {
         step,
       };
       // Don't bother persisting a totally untouched form
-      if (!title.trim() && !description.trim() && venueName.trim() === "" && address.trim() === "") {
+      if (
+        !title.trim() &&
+        !description.trim() &&
+        venueName.trim() === "" &&
+        address.trim() === ""
+      ) {
         return;
       }
       localStorage.setItem(DRAFT_KEY, JSON.stringify(draft));
     }, 800);
     return () => clearTimeout(timeout);
   }, [
-    eventType, registrationStart, registrationEnd, title, description, category, startDate, endDate, coverImage,
-    isOnline, onlineLink, venueName, address, directions, lat, lng, city, state, country,
-    countryIso, stateIso, tiers, multiDayCheckIn, applicationRequired, bulkTicketing, questions, checkoutFields, postPurchaseUrl, step,
+    eventType,
+    registrationStart,
+    registrationEnd,
+    title,
+    description,
+    category,
+    startDate,
+    endDate,
+    coverImage,
+    isOnline,
+    onlineLink,
+    venueName,
+    address,
+    directions,
+    lat,
+    lng,
+    city,
+    state,
+    country,
+    countryIso,
+    stateIso,
+    tiers,
+    multiDayCheckIn,
+    applicationRequired,
+    bulkTicketing,
+    questions,
+    checkoutFields,
+    postPurchaseUrl,
+    step,
   ]);
 
   const step1Valid =
@@ -432,20 +481,11 @@ function CreateEventPage() {
 
   const step2Valid = isOnline
     ? onlineLink.trim().length > 0
-    : venueName.trim() &&
-      address.trim() &&
-      city.trim() &&
-      state.trim() &&
-      country.trim();
+    : venueName.trim() && address.trim() && city.trim() && state.trim() && country.trim();
 
   const tiersValid =
     eventType === "invitation" ||
-    tiers.every(
-      (t) =>
-        t.name.trim().length > 0 &&
-        Number(t.price) >= 1 &&
-        Number(t.qty) >= 1,
-    );
+    tiers.every((t) => t.name.trim().length > 0 && Number(t.price) >= 1 && Number(t.qty) >= 1);
 
   function updateTier(i: number, patch: Partial<Tier>) {
     setTiers((prev) => prev.map((t, idx) => (idx === i ? { ...t, ...patch } : t)));
@@ -481,11 +521,12 @@ function CreateEventPage() {
         const perDay = Math.max(1, Math.floor(Number(checkInsPerDay) || 1));
         body.checkInsPerDay = perDay;
       }
-            if (eventType === "invitation" && !isOnline && bulkTicketing) {
+      if (eventType === "invitation" && !isOnline && bulkTicketing) {
         body.bulkTicketing = true;
       }
       if (eventType === "invitation") {
-        if (registrationStart) body.registrationStartDate = new Date(registrationStart).toISOString();
+        if (registrationStart)
+          body.registrationStartDate = new Date(registrationStart).toISOString();
         if (registrationEnd) body.registrationEndDate = new Date(registrationEnd).toISOString();
         const limit = Number(attendeeLimit);
         if (attendeeLimit.trim() && Number.isInteger(limit) && limit > 0) {
@@ -504,7 +545,10 @@ function CreateEventPage() {
               required: q.required,
               options:
                 q.type === "select" || q.type === "multiselect"
-                  ? q.options.split(",").map((o) => o.trim()).filter(Boolean)
+                  ? q.options
+                      .split(",")
+                      .map((o) => o.trim())
+                      .filter(Boolean)
                   : undefined,
             })),
         };
@@ -536,7 +580,13 @@ function CreateEventPage() {
           label: f.label.trim(),
           type: f.type,
           required: f.required,
-          options: f.type === "select" ? f.options.split(",").map((o) => o.trim()).filter(Boolean) : undefined,
+          options:
+            f.type === "select"
+              ? f.options
+                  .split(",")
+                  .map((o) => o.trim())
+                  .filter(Boolean)
+              : undefined,
         }));
       }
       if (postPurchaseUrl.trim()) body.postPurchaseUrl = postPurchaseUrl.trim();
@@ -557,7 +607,9 @@ function CreateEventPage() {
               description: t.description || undefined,
               price: Math.round(Number(t.price) * 100),
               totalQuantity: Number(t.qty),
-              salesStartDate: t.salesStartDate ? new Date(t.salesStartDate).toISOString() : undefined,
+              salesStartDate: t.salesStartDate
+                ? new Date(t.salesStartDate).toISOString()
+                : undefined,
               salesEndDate: t.salesEndDate ? new Date(t.salesEndDate).toISOString() : undefined,
               groupDiscounts: GROUP_SIZES.filter((size) => t.groupDiscounts[size].enabled).map(
                 (size) => ({
@@ -570,7 +622,7 @@ function CreateEventPage() {
         }
       }
 
-    if (eventType === "paid") {
+      if (eventType === "paid") {
         await apiFetch(`/api/events/${eventId}/publish`, { method: "PATCH" });
         toast.success("Event published and live!");
         navigate({
@@ -601,21 +653,18 @@ function CreateEventPage() {
       }
     } catch (err) {
       const msg =
-        (err as { message?: string })?.message ??
-        "Something went wrong. Please try again.";
+        (err as { message?: string })?.message ?? "Something went wrong. Please try again.";
       setSubmitError(msg);
     } finally {
       setSubmitting(false);
     }
   }
 
-    return (
+  return (
     <div className="mx-auto flex max-w-2xl flex-col gap-6">
       {ConfirmDialog}
       <div>
-        <h1 className="font-display text-3xl text-ink sm:text-4xl">
-          Create Event
-        </h1>
+        <h1 className="font-display text-3xl text-ink sm:text-4xl">Create Event</h1>
         <StepIndicator step={step} />
       </div>
 
@@ -657,11 +706,12 @@ function CreateEventPage() {
               />
             </Field>
 
-            <Field
-              label="Description"
-              hint={`${stripHtml(description).trim().length}/20 minimum`}
-            >
-              <RichTextEditor value={description} onChange={setDescription} placeholder="Tell attendees what to expect…" />
+            <Field label="Description" hint={`${stripHtml(description).trim().length}/20 minimum`}>
+              <RichTextEditor
+                value={description}
+                onChange={setDescription}
+                placeholder="Tell attendees what to expect…"
+              />
             </Field>
 
             <Field
@@ -728,14 +778,18 @@ function CreateEventPage() {
               <div>
                 <p className="text-sm font-medium text-ink">Multi-day check-in</p>
                 <p className="text-xs text-muted-ink">
-                  For programs running across several days — each attendee can check in once per day, instead of once in total
+                  For programs running across several days — each attendee can check in once per
+                  day, instead of once in total
                 </p>
               </div>
               <Switch checked={multiDayCheckIn} onCheckedChange={setMultiDayCheckIn} />
             </div>
 
             {multiDayCheckIn && (
-              <Field label="Check-ins allowed per day" hint="e.g. 2 for a morning and afternoon session">
+              <Field
+                label="Check-ins allowed per day"
+                hint="e.g. 2 for a morning and afternoon session"
+              >
                 <Input
                   type="number"
                   min={1}
@@ -747,14 +801,14 @@ function CreateEventPage() {
               </Field>
             )}
 
-                        {eventType === "invitation" && !isOnline && (
+            {eventType === "invitation" && !isOnline && (
               <div className="flex items-center justify-between rounded-lg border border-border-warm p-3">
                 <div>
                   <p className="text-sm font-medium text-ink">Issue tickets in bulk</p>
                   <p className="text-xs text-muted-ink">
-                    Upload your attendee list (CSV) and download a QR ticket for each person — you send them
-yourself. Bulk events are never free: publishing one needs a guest package, and your free
-events don't apply.
+                    Upload your attendee list (CSV) and download a QR ticket for each person — you
+                    send them yourself. Bulk events are never free: publishing one needs a guest
+                    package, and your free events don't apply.
                   </p>
                 </div>
                 <Switch checked={bulkTicketing} onCheckedChange={setBulkTicketing} />
@@ -775,7 +829,10 @@ events don't apply.
               <div className="flex flex-col gap-3 rounded-xl border border-border-warm p-4">
                 <Label>Application Questions</Label>
                 {questions.map((q) => (
-                  <div key={q.id} className="relative flex flex-col gap-2 rounded-lg border border-border-warm p-3">
+                  <div
+                    key={q.id}
+                    className="relative flex flex-col gap-2 rounded-lg border border-border-warm p-3"
+                  >
                     <button
                       type="button"
                       aria-label="Remove question"
@@ -792,7 +849,9 @@ events don't apply.
                     <div className="grid gap-2 sm:grid-cols-2">
                       <Select
                         value={q.type}
-                        onValueChange={(v) => updateQuestion(q.id, { type: v as ApplicationQuestionDraft["type"] })}
+                        onValueChange={(v) =>
+                          updateQuestion(q.id, { type: v as ApplicationQuestionDraft["type"] })
+                        }
                       >
                         <SelectTrigger>
                           <SelectValue />
@@ -830,9 +889,7 @@ events don't apply.
             )}
 
             <div className="flex justify-end">
-              <Button onClick={handleStep1Next}>
-                Next →
-              </Button>
+              <Button onClick={handleStep1Next}>Next →</Button>
             </div>
           </div>
         )}
@@ -860,10 +917,7 @@ events don't apply.
             ) : (
               <>
                 <Field label="Venue Name">
-                  <Input
-                    value={venueName}
-                    onChange={(e) => setVenueName(e.target.value)}
-                  />
+                  <Input value={venueName} onChange={(e) => setVenueName(e.target.value)} />
                 </Field>
                 <Field label="Country">
                   <Select value={countryIso} onValueChange={handleCountryChange}>
@@ -982,9 +1036,7 @@ events don't apply.
                         <button
                           type="button"
                           aria-label="Remove tier"
-                          onClick={() =>
-                            setTiers((prev) => prev.filter((_, idx) => idx !== i))
-                          }
+                          onClick={() => setTiers((prev) => prev.filter((_, idx) => idx !== i))}
                           className="absolute right-3 top-3 text-muted-ink hover:text-brand-purple"
                         >
                           <X className="h-4 w-4" />
@@ -997,12 +1049,10 @@ events don't apply.
                           onChange={(e) => updateTier(i, { name: e.target.value })}
                         />
                       </Field>
-                                              <Field label="Description (optional)">
+                      <Field label="Description (optional)">
                         <Input
                           value={tier.description}
-                          onChange={(e) =>
-                            updateTier(i, { description: e.target.value })
-                          }
+                          onChange={(e) => updateTier(i, { description: e.target.value })}
                         />
                       </Field>
                       <div className="grid gap-3 sm:grid-cols-2">
@@ -1011,9 +1061,7 @@ events don't apply.
                             type="number"
                             min={1}
                             value={tier.price}
-                            onChange={(e) =>
-                              updateTier(i, { price: e.target.value })
-                            }
+                            onChange={(e) => updateTier(i, { price: e.target.value })}
                           />
                         </Field>
                         <Field label="Total Quantity (seats)">
@@ -1021,9 +1069,7 @@ events don't apply.
                             type="number"
                             min={1}
                             value={tier.qty}
-                            onChange={(e) =>
-                              updateTier(i, { qty: e.target.value })
-                            }
+                            onChange={(e) => updateTier(i, { qty: e.target.value })}
                           />
                         </Field>
                       </div>
@@ -1103,9 +1149,17 @@ events don't apply.
                   onClick={() =>
                     setTiers((prev) => [
                       ...prev,
-                      { name: "", description: "", price: "", qty: "", salesStartDate: "", salesEndDate: "", groupDiscounts: emptyGroupDiscounts() },
-                      ])
-                    }
+                      {
+                        name: "",
+                        description: "",
+                        price: "",
+                        qty: "",
+                        salesStartDate: "",
+                        salesEndDate: "",
+                        groupDiscounts: emptyGroupDiscounts(),
+                      },
+                    ])
+                  }
                   className="gap-2"
                 >
                   <Plus className="h-4 w-4" /> Add Another Tier
@@ -1115,7 +1169,8 @@ events don't apply.
               <div className="rounded-xl bg-sage/10 p-4 text-sm text-ink">
                 {bulkTicketing ? (
                   <>
-                    Bulk ticketing needs a guest package. You'll choose one right after creating the event.
+                    Bulk ticketing needs a guest package. You'll choose one right after creating the
+                    event.
                     {cheapestPackage &&
                       ` Packages start at ${cheapestPackage.guests} guests for ₦${(cheapestPackage.totalCostKobo / 100).toLocaleString()}.`}
                   </>
@@ -1124,16 +1179,17 @@ events don't apply.
                 ) : freeTier.enabled && freeTier.eventsRemaining > 0 ? (
                   <>
                     This event is free. Creating it publishes it right away and uses 1 of your{" "}
-                    {freeTier.eventsAllowed} free events ({freeTier.eventsRemaining} left). It includes{" "}
-                    {attendeeLimit.trim() || freeTier.guestsPerEvent} attendees, and no payment is
-                    needed.
+                    {freeTier.eventsAllowed} free events ({freeTier.eventsRemaining} left). It
+                    includes {attendeeLimit.trim() || freeTier.guestsPerEvent} attendees, and no
+                    payment is needed.
                   </>
                 ) : (
                   <>
                     {freeTier.enabled
                       ? `You've used all ${freeTier.eventsAllowed} of your free events. `
                       : ""}
-                    Publishing this event needs a guest package. You'll choose one right after creating it.
+                    Publishing this event needs a guest package. You'll choose one right after
+                    creating it.
                     {cheapestPackage &&
                       ` Packages start at ${cheapestPackage.guests} guests for ₦${(cheapestPackage.totalCostKobo / 100).toLocaleString()}.`}
                   </>
@@ -1141,9 +1197,7 @@ events don't apply.
               </div>
             )}
 
-            {submitError && (
-              <p className="text-sm text-ember">{submitError}</p>
-            )}
+            {submitError && <p className="text-sm text-ember">{submitError}</p>}
 
             <Field label="Checkout extras (optional)">
               <CheckoutExtrasEditor
@@ -1155,16 +1209,10 @@ events don't apply.
             </Field>
 
             <div className="flex justify-between">
-              <Button variant="ghost" onClick={() => setStep(2)}
-                disabled={submitting}
-              >
+              <Button variant="ghost" onClick={() => setStep(2)} disabled={submitting}>
                 ← Back
               </Button>
-              <Button
-                onClick={handleSubmit}
-                disabled={submitting || !tiersValid}
-                className="gap-2"
-              >
+              <Button onClick={handleSubmit} disabled={submitting || !tiersValid} className="gap-2">
                 {submitting ? (
                   <>
                     <Loader2 className="h-4 w-4 animate-spin" /> Creating event…

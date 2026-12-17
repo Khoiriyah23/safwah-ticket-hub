@@ -21,7 +21,7 @@ export function RequireAuth({
       navigate({ to: "/login", search: { redirect: pathnameRef.current } as never, replace: true });
       return;
     }
-       if (role && user && !role.includes(user.role as (typeof role)[number])) {
+    if (role && user && !role.includes(user.role as (typeof role)[number])) {
       navigate({ to: "/", replace: true });
     }
   }, [isAuthenticated, isLoading, user, role, navigate]);

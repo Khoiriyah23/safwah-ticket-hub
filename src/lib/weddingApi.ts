@@ -308,10 +308,10 @@ export async function uploadWeddingImage(siteId: string, file: File): Promise<st
   form.append("folder", upload.folder);
   form.append("signature", upload.signature);
 
-  const res = await fetch(
-    `https://api.cloudinary.com/v1_1/${upload.cloudName}/image/upload`,
-    { method: "POST", body: form },
-  );
+  const res = await fetch(`https://api.cloudinary.com/v1_1/${upload.cloudName}/image/upload`, {
+    method: "POST",
+    body: form,
+  });
 
   if (!res.ok) throw { status: res.status, message: "That photo could not be uploaded" };
 
@@ -341,9 +341,7 @@ export async function downloadWeddingRsvps(siteId: string): Promise<void> {
 // ---------------------------------------------------------------------------
 
 export async function fetchWeddingWishes(siteId: string): Promise<ApiWeddingWish[]> {
-  const res = await apiFetch<{ wishes: ApiWeddingWish[] }>(
-    `${BASE}/sites/${siteId}/wishes/manage`,
-  );
+  const res = await apiFetch<{ wishes: ApiWeddingWish[] }>(`${BASE}/sites/${siteId}/wishes/manage`);
   return res.wishes;
 }
 
@@ -352,10 +350,10 @@ export async function moderateWeddingWish(
   wishId: string,
   status: WishStatus,
 ): Promise<ApiWeddingWish> {
-  const res = await apiFetch<{ wish: ApiWeddingWish }>(
-    `${BASE}/sites/${siteId}/wishes/${wishId}`,
-    { method: "PATCH", body: JSON.stringify({ status }) },
-  );
+  const res = await apiFetch<{ wish: ApiWeddingWish }>(`${BASE}/sites/${siteId}/wishes/${wishId}`, {
+    method: "PATCH",
+    body: JSON.stringify({ status }),
+  });
   return res.wish;
 }
 

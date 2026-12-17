@@ -6,7 +6,10 @@ import reactRefresh from "eslint-plugin-react-refresh";
 import tseslint from "typescript-eslint";
 
 export default tseslint.config(
-  { ignores: ["dist", ".output", ".vinxi"] },
+  // Build artefacts and local preview output, not source. All are gitignored;
+  // linting them reports hundreds of problems in generated code and buries
+  // the handful in our own.
+  { ignores: ["dist", ".output", ".vinxi", ".wrangler", ".preview"] },
   {
     extends: [js.configs.recommended, ...tseslint.configs.recommended],
     files: ["**/*.{ts,tsx}"],

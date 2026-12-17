@@ -49,9 +49,7 @@ function MyTicketsPage() {
   const filtered = useMemo(() => {
     if (!tickets) return [];
     return tickets.filter((t) => {
-      const start = t.eventSnapshot.startDate
-        ? new Date(t.eventSnapshot.startDate).getTime()
-        : 0;
+      const start = t.eventSnapshot.startDate ? new Date(t.eventSnapshot.startDate).getTime() : 0;
       if (tab === "upcoming") return start >= now;
       if (tab === "past") return start > 0 && start < now;
       return true;
@@ -75,9 +73,7 @@ function MyTicketsPage() {
   return (
     <div className="mx-auto max-w-5xl overflow-x-hidden px-4 py-8 sm:px-6 sm:py-12 lg:px-8">
       <header className="mb-6">
-        <h1 className="font-display text-3xl font-semibold text-ink sm:text-4xl">
-          My Tickets
-        </h1>
+        <h1 className="font-display text-3xl font-semibold text-ink sm:text-4xl">My Tickets</h1>
         <p className="mt-1 text-sm text-muted-ink">
           {totalCount} {totalCount === 1 ? "ticket" : "tickets"} across {uniqueEvents}{" "}
           {uniqueEvents === 1 ? "event" : "events"}

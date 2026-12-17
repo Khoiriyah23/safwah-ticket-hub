@@ -59,7 +59,7 @@ function AdminEventsPage() {
         if (statusFilter) params.set("status", statusFilter);
         if (debouncedQuery) params.set("search", debouncedQuery);
         const res = await apiFetch<{ events: AdminEvent[]; total: number; totalPages: number }>(
-          `/api/admin/events?${params.toString()}`
+          `/api/admin/events?${params.toString()}`,
         );
         if (cancelled) return;
         setEvents(res.events);
@@ -101,7 +101,7 @@ function AdminEventsPage() {
 
   async function handleToggleStatus(id: string, currentStatus: string) {
     const nextStatus = currentStatus === "published" ? "draft" : "published";
-        if (nextStatus === "draft") {
+    if (nextStatus === "draft") {
       const ok = await confirm({
         title: "Move this event to draft?",
         description: "It will disappear from Browse Events until republished.",
@@ -116,7 +116,7 @@ function AdminEventsPage() {
       });
       toast.success(nextStatus === "draft" ? "Event archived (draft)." : "Event published.");
       setEvents((prev) =>
-        prev.map((e) => (e._id === id ? { ...e, status: nextStatus as AdminEvent["status"] } : e))
+        prev.map((e) => (e._id === id ? { ...e, status: nextStatus as AdminEvent["status"] } : e)),
       );
     } catch (err) {
       toast.error((err as { message?: string })?.message ?? "Failed to update status.");
@@ -125,13 +125,12 @@ function AdminEventsPage() {
 
   async function handleToggleFeature(id: string) {
     try {
-      const res = await apiFetch<{ isFeatured: boolean }>(
-        `/api/admin/events/${id}/feature`,
-        { method: "PATCH" }
-      );
+      const res = await apiFetch<{ isFeatured: boolean }>(`/api/admin/events/${id}/feature`, {
+        method: "PATCH",
+      });
       toast.success(res.isFeatured ? "Event featured." : "Event unfeatured.");
       setEvents((prev) =>
-        prev.map((e) => (e._id === id ? { ...e, isFeatured: res.isFeatured } : e))
+        prev.map((e) => (e._id === id ? { ...e, isFeatured: res.isFeatured } : e)),
       );
     } catch (err) {
       toast.error((err as { message?: string })?.message ?? "Failed.");
@@ -166,7 +165,7 @@ function AdminEventsPage() {
               "rounded-lg border px-3 py-1.5 text-xs font-medium capitalize transition-colors",
               statusFilter === s
                 ? "border-ink bg-ink text-paper"
-                : "border-border-warm text-muted-ink hover:border-ink hover:text-ink"
+                : "border-border-warm text-muted-ink hover:border-ink hover:text-ink",
             )}
           >
             {s || "All"}
@@ -185,18 +184,30 @@ function AdminEventsPage() {
         <div
           className={cn(
             "overflow-hidden rounded-2xl border border-[--hairline] bg-surface shadow-sm transition-opacity",
-            loading && "opacity-60"
+            loading && "opacity-60",
           )}
         >
           <table className="w-full text-sm">
             <thead>
               <tr className="bg-navy-050 text-left">
-                <th className="px-4 py-3 text-[11px] font-semibold uppercase tracking-[0.06em] text-muted-ink">Event</th>
-                <th className="px-4 py-3 text-[11px] font-semibold uppercase tracking-[0.06em] text-muted-ink">Organizer</th>
-                <th className="px-4 py-3 text-[11px] font-semibold uppercase tracking-[0.06em] text-muted-ink">Status</th>
-                <th className="px-4 py-3 text-right text-[11px] font-semibold uppercase tracking-[0.06em] text-muted-ink">Sold</th>
-                <th className="px-4 py-3 text-right text-[11px] font-semibold uppercase tracking-[0.06em] text-muted-ink">Revenue</th>
-                <th className="px-4 py-3 text-[11px] font-semibold uppercase tracking-[0.06em] text-muted-ink">Actions</th>
+                <th className="px-4 py-3 text-[11px] font-semibold uppercase tracking-[0.06em] text-muted-ink">
+                  Event
+                </th>
+                <th className="px-4 py-3 text-[11px] font-semibold uppercase tracking-[0.06em] text-muted-ink">
+                  Organizer
+                </th>
+                <th className="px-4 py-3 text-[11px] font-semibold uppercase tracking-[0.06em] text-muted-ink">
+                  Status
+                </th>
+                <th className="px-4 py-3 text-right text-[11px] font-semibold uppercase tracking-[0.06em] text-muted-ink">
+                  Sold
+                </th>
+                <th className="px-4 py-3 text-right text-[11px] font-semibold uppercase tracking-[0.06em] text-muted-ink">
+                  Revenue
+                </th>
+                <th className="px-4 py-3 text-[11px] font-semibold uppercase tracking-[0.06em] text-muted-ink">
+                  Actions
+                </th>
               </tr>
             </thead>
             <tbody>
@@ -208,7 +219,10 @@ function AdminEventsPage() {
                 </tr>
               )}
               {events.map((event) => (
-                <tr key={event._id} className="h-[52px] border-b border-[--hairline] last:border-0 hover:bg-navy-025">
+                <tr
+                  key={event._id}
+                  className="h-[52px] border-b border-[--hairline] last:border-0 hover:bg-navy-025"
+                >
                   <td className="px-4 py-3">
                     <p className="font-medium text-ink">{event.title}</p>
                     <p className="font-mono text-[10px] uppercase text-muted-ink">
@@ -237,7 +251,7 @@ function AdminEventsPage() {
                         className={cn(
                           event.isFeatured
                             ? "border-amber-300 text-amber-700"
-                            : "border-border-warm text-muted-ink"
+                            : "border-border-warm text-muted-ink",
                         )}
                       >
                         {event.isFeatured ? "Unfeature" : "Feature"}
@@ -249,7 +263,7 @@ function AdminEventsPage() {
                         className={cn(
                           event.status === "published"
                             ? "border-border-warm text-muted-ink"
-                            : "border-sage/30 text-sage"
+                            : "border-sage/30 text-sage",
                         )}
                       >
                         {event.status === "published" ? "Archive" : "Publish"}

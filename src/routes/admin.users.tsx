@@ -55,7 +55,7 @@ function AdminUsersPage() {
         if (roleFilter) params.set("role", roleFilter);
         if (debouncedQuery) params.set("search", debouncedQuery);
         const res = await apiFetch<{ users: User[]; total: number; totalPages: number }>(
-          `/api/admin/users?${params.toString()}`
+          `/api/admin/users?${params.toString()}`,
         );
         if (cancelled) return;
         setUsers(res.users);
@@ -86,7 +86,7 @@ function AdminUsersPage() {
       });
       toast.success("Role updated.");
       setUsers((prev) =>
-        prev.map((u) => (u._id === id ? { ...u, role: role as User["role"] } : u))
+        prev.map((u) => (u._id === id ? { ...u, role: role as User["role"] } : u)),
       );
     } catch (err) {
       toast.error((err as { message?: string })?.message ?? "Failed to update role.");
@@ -141,7 +141,7 @@ function AdminUsersPage() {
               "rounded-lg border px-3 py-1.5 text-xs font-medium capitalize transition-colors",
               roleFilter === r
                 ? "border-ink bg-ink text-paper"
-                : "border-border-warm text-muted-ink hover:border-ink hover:text-ink"
+                : "border-border-warm text-muted-ink hover:border-ink hover:text-ink",
             )}
           >
             {r || "All"}
@@ -160,16 +160,24 @@ function AdminUsersPage() {
         <div
           className={cn(
             "overflow-hidden rounded-2xl border border-[--hairline] bg-surface shadow-sm transition-opacity",
-            loading && "opacity-60"
+            loading && "opacity-60",
           )}
         >
           <table className="w-full text-sm">
             <thead>
               <tr className="bg-navy-050 text-left">
-                <th className="px-4 py-3 text-[11px] font-semibold uppercase tracking-[0.06em] text-muted-ink">User</th>
-                <th className="px-4 py-3 text-[11px] font-semibold uppercase tracking-[0.06em] text-muted-ink">Role</th>
-                <th className="px-4 py-3 text-[11px] font-semibold uppercase tracking-[0.06em] text-muted-ink">Joined</th>
-                <th className="px-4 py-3 text-[11px] font-semibold uppercase tracking-[0.06em] text-muted-ink">Actions</th>
+                <th className="px-4 py-3 text-[11px] font-semibold uppercase tracking-[0.06em] text-muted-ink">
+                  User
+                </th>
+                <th className="px-4 py-3 text-[11px] font-semibold uppercase tracking-[0.06em] text-muted-ink">
+                  Role
+                </th>
+                <th className="px-4 py-3 text-[11px] font-semibold uppercase tracking-[0.06em] text-muted-ink">
+                  Joined
+                </th>
+                <th className="px-4 py-3 text-[11px] font-semibold uppercase tracking-[0.06em] text-muted-ink">
+                  Actions
+                </th>
               </tr>
             </thead>
             <tbody>
@@ -181,7 +189,10 @@ function AdminUsersPage() {
                 </tr>
               )}
               {users.map((user) => (
-                <tr key={user._id} className="h-[52px] border-b border-[--hairline] last:border-0 hover:bg-navy-025">
+                <tr
+                  key={user._id}
+                  className="h-[52px] border-b border-[--hairline] last:border-0 hover:bg-navy-025"
+                >
                   <td className="px-4 py-3">
                     <p className="font-medium text-ink">{user.fullName}</p>
                     <p className="text-xs text-muted-ink">
@@ -197,22 +208,38 @@ function AdminUsersPage() {
                     <StatusBadge status={user.role} />
                   </td>
                   <td className="px-4 py-3 font-mono text-xs text-muted-ink">
-                    {new Date(user.createdAt).toLocaleDateString("en-NG", { day: "numeric", month: "short", year: "numeric" })}
+                    {new Date(user.createdAt).toLocaleDateString("en-NG", {
+                      day: "numeric",
+                      month: "short",
+                      year: "numeric",
+                    })}
                   </td>
                   <td className="px-4 py-3">
                     <div className="flex flex-wrap gap-2">
                       {user.role !== "organizer" && (
-                        <Button size="sm" variant="outline" onClick={() => handleRoleChange(user._id, "organizer")}>
+                        <Button
+                          size="sm"
+                          variant="outline"
+                          onClick={() => handleRoleChange(user._id, "organizer")}
+                        >
                           Make Organizer
                         </Button>
                       )}
                       {user.role !== "admin" && (
-                        <Button size="sm" variant="outline" onClick={() => handleRoleChange(user._id, "admin")}>
+                        <Button
+                          size="sm"
+                          variant="outline"
+                          onClick={() => handleRoleChange(user._id, "admin")}
+                        >
                           Make Admin
                         </Button>
                       )}
                       {user.role !== "buyer" && (
-                        <Button size="sm" variant="outline" onClick={() => handleRoleChange(user._id, "buyer")}>
+                        <Button
+                          size="sm"
+                          variant="outline"
+                          onClick={() => handleRoleChange(user._id, "buyer")}
+                        >
                           Make Buyer
                         </Button>
                       )}

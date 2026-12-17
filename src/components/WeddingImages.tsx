@@ -28,9 +28,7 @@ export function WeddingImages({
 
     const chosen = Array.from(files).slice(0, room);
     if (files.length > room) {
-      toast.error(
-        room === 0 ? "That's the most photos you can add" : `Only ${room} more will fit`,
-      );
+      toast.error(room === 0 ? "That's the most photos you can add" : `Only ${room} more will fit`);
     }
 
     const tooBig = chosen.filter((f) => f.size > MAX_BYTES);

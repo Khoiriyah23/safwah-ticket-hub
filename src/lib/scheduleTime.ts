@@ -55,6 +55,6 @@ export const defaultStartFor = (dateKey: string, now: Date = new Date()): string
 /** The next Saturday after today (a full week ahead if today is Saturday). */
 export const upcomingSaturday = (now: Date = new Date()): Date => {
   const d = new Date(now.getFullYear(), now.getMonth(), now.getDate());
-  d.setDate(d.getDate() + (((6 - d.getDay() + 7) % 7) || 7));
+  d.setDate(d.getDate() + ((6 - d.getDay() + 7) % 7 || 7));
   return d;
 };

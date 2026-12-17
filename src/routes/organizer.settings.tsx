@@ -81,7 +81,7 @@ function OrganizerSettingsPage() {
           bankName: d.profile.paystack?.bankName,
           accountNumber: d.profile.paystack?.accountNumber,
           accountName: d.profile.paystack?.accountName,
-        })
+        }),
       )
       .catch(() => setProfileStatus({ hasProfile: false }));
   }, []);
@@ -95,25 +95,22 @@ function OrganizerSettingsPage() {
     }
     setVerifying(true);
     try {
-      const res = await apiFetch<{ accountName: string }>(
-        "/api/organizers/resolve-account",
-        {
-          method: "POST",
-          body: JSON.stringify({ bankCode, accountNumber }),
-        }
-      );
+      const res = await apiFetch<{ accountName: string }>("/api/organizers/resolve-account", {
+        method: "POST",
+        body: JSON.stringify({ bankCode, accountNumber }),
+      });
       setResolvedName(res.accountName);
     } catch (err) {
       setVerifyError(
         (err as { message?: string })?.message ??
-          "Could not verify account. Please check the details."
+          "Could not verify account. Please check the details.",
       );
     } finally {
       setVerifying(false);
     }
   }
 
-   async function handleSave() {
+  async function handleSave() {
     if (!organizationName.trim()) {
       toast.error("Please enter your organization name.");
       return;
@@ -187,14 +184,12 @@ function OrganizerSettingsPage() {
         navigate({ to: "/organizer" });
       }
     } catch (err) {
-      toast.error(
-        (err as { message?: string })?.message ?? "Failed to save profile."
-      );
+      toast.error((err as { message?: string })?.message ?? "Failed to save profile.");
     } finally {
       setSaving(false);
     }
   }
-    if (profileStatus?.hasProfile && !isEditing) {
+  if (profileStatus?.hasProfile && !isEditing) {
     return (
       <div className="mx-auto max-w-xl">
         <h1 className="font-display text-3xl text-ink">Settings</h1>
@@ -247,10 +242,9 @@ function OrganizerSettingsPage() {
         </div>
       </div>
     );
-   }
+  }
   const needsBankVerification = !isEditing || changingBank;
-  const canSave =
-    organizationName.trim().length > 0 && (!needsBankVerification || !!resolvedName);
+  const canSave = organizationName.trim().length > 0 && (!needsBankVerification || !!resolvedName);
   return (
     <div className="mx-auto max-w-xl">
       <h1 className="font-display text-3xl text-ink">
@@ -262,7 +256,7 @@ function OrganizerSettingsPage() {
           : "Complete your organizer profile to start creating events and receiving payments."}
       </p>
 
-           <div className="mt-6 flex flex-col gap-5 rounded-2xl border border-border-warm bg-surface p-6">
+      <div className="mt-6 flex flex-col gap-5 rounded-2xl border border-border-warm bg-surface p-6">
         <ImageUpload
           value={logo}
           onChange={setLogo}
@@ -281,7 +275,9 @@ function OrganizerSettingsPage() {
         </div>
 
         <div>
-          <Label>Business Email <span className="text-muted-ink">(optional)</span></Label>
+          <Label>
+            Business Email <span className="text-muted-ink">(optional)</span>
+          </Label>
           <Input
             className="mt-1"
             type="email"
@@ -292,7 +288,9 @@ function OrganizerSettingsPage() {
         </div>
 
         <div>
-          <Label>Phone <span className="text-muted-ink">(optional)</span></Label>
+          <Label>
+            Phone <span className="text-muted-ink">(optional)</span>
+          </Label>
           <Input
             className="mt-1"
             placeholder="080XXXXXXXX"
@@ -301,7 +299,9 @@ function OrganizerSettingsPage() {
           />
         </div>
         <div>
-          <Label>Description <span className="text-muted-ink">(optional)</span></Label>
+          <Label>
+            Description <span className="text-muted-ink">(optional)</span>
+          </Label>
           <Input
             className="mt-1"
             placeholder="A short description of your organization"
@@ -310,7 +310,9 @@ function OrganizerSettingsPage() {
           />
         </div>
         <div>
-          <Label>Website <span className="text-muted-ink">(optional)</span></Label>
+          <Label>
+            Website <span className="text-muted-ink">(optional)</span>
+          </Label>
           <Input
             className="mt-1"
             placeholder="https://yourbusiness.com"
@@ -320,7 +322,7 @@ function OrganizerSettingsPage() {
         </div>
         <hr className="border-border-warm" />
 
-               {/* Bank details */}
+        {/* Bank details */}
         {isEditing ? (
           <div className="flex items-center justify-between">
             <p className="text-sm font-medium text-ink">Bank Account for Payouts</p>
@@ -336,88 +338,74 @@ function OrganizerSettingsPage() {
             )}
           </div>
         ) : (
-          <p className="text-sm font-medium text-ink">
-            Bank Account for Payouts
-          </p>
+          <p className="text-sm font-medium text-ink">Bank Account for Payouts</p>
         )}
         {isEditing && !changingBank && (
           <p className="-mt-2 rounded-xl border border-border-warm bg-muted/40 px-4 py-3 text-sm text-muted-ink">
-            {profileStatus?.bankName} — {profileStatus?.accountNumber} ({profileStatus?.accountName})
+            {profileStatus?.bankName} — {profileStatus?.accountNumber} ({profileStatus?.accountName}
+            )
           </p>
         )}
         {(!isEditing || changingBank) && (
           <>
-
-        <div>
-          <Label>Bank</Label>
-          <select
-            className="mt-1 w-full rounded-xl border border-border-warm bg-transparent px-3 py-2 text-sm text-ink focus:outline-none focus:ring-2 focus:ring-ink/20"
-            value={bankCode}
-            onChange={(e) => {
-              setBankCode(e.target.value);
-              setResolvedName(null);
-              setVerifyError(null);
-            }}
-          >
-            <option value="">
-              {loadingBanks ? "Loading banks..." : "Select your bank"}
-            </option>
-            {banks.map((b) => (
-              <option key={b.code} value={b.code}>
-                {b.name}
-              </option>
-            ))}
-          </select>
-        </div>
-
-        <div>
-          <Label>Account Number</Label>
-          <div className="mt-1 flex gap-2">
-            <Input
-              placeholder="10-digit account number"
-              value={accountNumber}
-              maxLength={10}
-              onChange={(e) => {
-                setAccountNumber(e.target.value.replace(/\D/g, ""));
-                setResolvedName(null);
-                setVerifyError(null);
-              }}
-            />
-            <Button
-              variant="outline"
-              onClick={handleVerify}
-              disabled={verifying || accountNumber.length !== 10 || !bankCode}
-              className="shrink-0"
-            >
-              {verifying ? (
-                <Loader2 className="h-4 w-4 animate-spin" />
-              ) : (
-                "Verify"
-              )}
-            </Button>
-          </div>
-
-          {resolvedName && (
-            <div className="mt-2 flex items-center gap-2 rounded-lg bg-sage/10 px-3 py-2 text-sm text-sage">
-              <CheckCircle className="h-4 w-4 shrink-0" />
-              <span>
-                Account verified: <strong>{resolvedName}</strong>
-              </span>
+            <div>
+              <Label>Bank</Label>
+              <select
+                className="mt-1 w-full rounded-xl border border-border-warm bg-transparent px-3 py-2 text-sm text-ink focus:outline-none focus:ring-2 focus:ring-ink/20"
+                value={bankCode}
+                onChange={(e) => {
+                  setBankCode(e.target.value);
+                  setResolvedName(null);
+                  setVerifyError(null);
+                }}
+              >
+                <option value="">{loadingBanks ? "Loading banks..." : "Select your bank"}</option>
+                {banks.map((b) => (
+                  <option key={b.code} value={b.code}>
+                    {b.name}
+                  </option>
+                ))}
+              </select>
             </div>
-          )}
 
-                   {verifyError && (
-            <p className="mt-2 text-sm text-ember">{verifyError}</p>
-          )}
-        </div>
-        </>
+            <div>
+              <Label>Account Number</Label>
+              <div className="mt-1 flex gap-2">
+                <Input
+                  placeholder="10-digit account number"
+                  value={accountNumber}
+                  maxLength={10}
+                  onChange={(e) => {
+                    setAccountNumber(e.target.value.replace(/\D/g, ""));
+                    setResolvedName(null);
+                    setVerifyError(null);
+                  }}
+                />
+                <Button
+                  variant="outline"
+                  onClick={handleVerify}
+                  disabled={verifying || accountNumber.length !== 10 || !bankCode}
+                  className="shrink-0"
+                >
+                  {verifying ? <Loader2 className="h-4 w-4 animate-spin" /> : "Verify"}
+                </Button>
+              </div>
+
+              {resolvedName && (
+                <div className="mt-2 flex items-center gap-2 rounded-lg bg-sage/10 px-3 py-2 text-sm text-sage">
+                  <CheckCircle className="h-4 w-4 shrink-0" />
+                  <span>
+                    Account verified: <strong>{resolvedName}</strong>
+                  </span>
+                </div>
+              )}
+
+              {verifyError && <p className="mt-2 text-sm text-ember">{verifyError}</p>}
+            </div>
+          </>
         )}
         <div className="flex gap-2">
-          <Button
-            onClick={handleSave}
-            disabled={saving || !canSave}
-            className="gap-2"
-          >
+          <Button onClick={handleSave} disabled={saving || !canSave} className="gap-2">
             {saving ? (
               <>
                 <Loader2 className="h-4 w-4 animate-spin" /> Saving…

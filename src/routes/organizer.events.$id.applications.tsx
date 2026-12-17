@@ -34,9 +34,11 @@ function ApplicationsPage() {
     setLoading(true);
     setError(false);
     Promise.all([
-      apiFetch<{ success: boolean; applications: ApiEventApplication[]; questions: ApplicationQuestion[] }>(
-        `/api/organizers/events/${id}/applications`,
-      ),
+      apiFetch<{
+        success: boolean;
+        applications: ApiEventApplication[];
+        questions: ApplicationQuestion[];
+      }>(`/api/organizers/events/${id}/applications`),
       apiFetch<OrganizerEventsResponse>("/api/organizers/events").catch(() => null),
     ])
       .then(([res, evs]) => {
@@ -98,9 +100,12 @@ function ApplicationsPage() {
   async function resendNotification(applicationId: string) {
     setResendId(applicationId);
     try {
-      await apiFetch(`/api/organizers/events/${id}/applications/${applicationId}/resend-notification`, {
-        method: "POST",
-      });
+      await apiFetch(
+        `/api/organizers/events/${id}/applications/${applicationId}/resend-notification`,
+        {
+          method: "POST",
+        },
+      );
       toast.success("Notification resent");
     } catch (err) {
       toast.error((err as { message?: string })?.message ?? "Couldn't resend notification.");
@@ -211,7 +216,11 @@ function ApplicationsPage() {
                     onClick={() => review(app._id, "approved")}
                     className="gap-2"
                   >
-                    {busyId === app._id ? <Loader2 className="h-4 w-4 animate-spin" /> : <CheckCircle2 className="h-4 w-4" />}
+                    {busyId === app._id ? (
+                      <Loader2 className="h-4 w-4 animate-spin" />
+                    ) : (
+                      <CheckCircle2 className="h-4 w-4" />
+                    )}
                     Approve
                   </Button>
                   <Button
@@ -261,7 +270,12 @@ function StatusBadge({ status }: { status: "pending" | "approved" | "rejected" }
         ? "bg-ember/15 text-ember"
         : "bg-muted text-muted-ink";
   return (
-    <span className={cn("shrink-0 rounded-full px-2.5 py-0.5 text-[10px] font-medium uppercase tracking-wider", styles)}>
+    <span
+      className={cn(
+        "shrink-0 rounded-full px-2.5 py-0.5 text-[10px] font-medium uppercase tracking-wider",
+        styles,
+      )}
+    >
       {status}
     </span>
   );

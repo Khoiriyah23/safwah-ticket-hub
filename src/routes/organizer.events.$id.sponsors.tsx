@@ -4,11 +4,7 @@ import { ArrowLeft, Loader2 } from "lucide-react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { apiFetch, type EventSponsor } from "@/lib/api";
-import {
-  SponsorsEditor,
-  cleanSponsorDrafts,
-  type SponsorDraft,
-} from "@/components/SponsorsEditor";
+import { SponsorsEditor, cleanSponsorDrafts, type SponsorDraft } from "@/components/SponsorsEditor";
 
 export const Route = createFileRoute("/organizer/events/$id/sponsors")({
   head: () => ({ meta: [{ title: "Event Sponsors · Safwah" }] }),

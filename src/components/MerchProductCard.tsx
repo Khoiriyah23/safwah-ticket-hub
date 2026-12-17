@@ -67,7 +67,11 @@ export function MerchProductCard({ item, qty, onOpen, onChangeQty }: Props) {
         <div className="mt-auto">
           {hasVariants ? (
             <Button type="button" variant="outline" className="h-10 w-full" onClick={onOpen}>
-              {qty > 0 ? "Edit" : item.variants.some((v) => v.color) ? "Choose options" : "Choose size"}
+              {qty > 0
+                ? "Edit"
+                : item.variants.some((v) => v.color)
+                  ? "Choose options"
+                  : "Choose size"}
             </Button>
           ) : qty === 0 ? (
             <Button

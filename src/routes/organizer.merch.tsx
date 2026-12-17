@@ -1,5 +1,9 @@
 import { ProductEventsPicker, type EventOption } from "@/components/ProductEventsPicker";
-import { ColorVariantsEditor, type ColorDraft, type VariantDraft } from "@/components/ColorVariantsEditor";
+import {
+  ColorVariantsEditor,
+  type ColorDraft,
+  type VariantDraft,
+} from "@/components/ColorVariantsEditor";
 import { createFileRoute } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 import { Plus, Trash2, Pencil } from "lucide-react";
@@ -125,7 +129,12 @@ function OrganizerMerchPage() {
       priceNaira: String(item.price / 100),
       stock: String(item.stock),
       image: item.images[0] ?? "",
-      variants: item.variants.map((v) => ({ label: v.label, size: v.size, color: v.color, stock: String(v.stock) })),
+      variants: item.variants.map((v) => ({
+        label: v.label,
+        size: v.size,
+        color: v.color,
+        stock: String(v.stock),
+      })),
       colors: (item.colors ?? []).map((c) => ({ name: c.name, hex: c.hex })),
       eventScope: (item.events ?? []).length > 0 ? "selected" : "all",
       events: item.events ?? [],
@@ -253,7 +262,9 @@ function OrganizerMerchPage() {
             key={editingId ?? "new"}
             colors={draft.colors}
             variants={draft.variants}
-            onChange={(next) => setDraft((d) => ({ ...d, colors: next.colors, variants: next.variants }))}
+            onChange={(next) =>
+              setDraft((d) => ({ ...d, colors: next.colors, variants: next.variants }))
+            }
           />
 
           <ProductEventsPicker
@@ -302,7 +313,9 @@ function OrganizerMerchPage() {
             </div>
             <div className="flex flex-1 flex-col gap-2 p-5">
               <h3 className="font-display text-lg font-semibold text-ink">{item.name}</h3>
-              <p className="text-sm font-semibold text-ink">{naira(Math.round(item.price / 100))}</p>
+              <p className="text-sm font-semibold text-ink">
+                {naira(Math.round(item.price / 100))}
+              </p>
               <p className="text-xs text-muted-ink">Stock: {item.stock}</p>
               <p className="line-clamp-2 text-xs text-muted-ink">
                 {(item.events ?? []).length === 0
@@ -316,7 +329,10 @@ function OrganizerMerchPage() {
               </p>
               <div className="mt-2 flex items-center justify-between border-t border-border-warm pt-3">
                 <div className="flex items-center gap-2">
-                  <Switch checked={item.isActive} onCheckedChange={() => handleToggleActive(item)} />
+                  <Switch
+                    checked={item.isActive}
+                    onCheckedChange={() => handleToggleActive(item)}
+                  />
                   <span className="text-xs text-muted-ink">
                     {item.isActive ? "Active" : "Hidden"}
                   </span>

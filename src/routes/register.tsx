@@ -110,127 +110,127 @@ function RegisterPage() {
   return (
     <div className="flex min-h-[80vh] w-full flex-col items-center justify-center bg-white px-4 py-12">
       <div className="w-full max-w-md">
-      <div className="rounded-2xl border border-border-warm bg-surface p-6 shadow-sm">
-        <div className="flex flex-col items-center text-center">
-          <img src="/logo-mark-w.png" alt="Safwah" className="h-12 w-auto" />
-          <h1 className="mt-4 font-display text-3xl text-ink">Create your account</h1>
-          <p className="mt-1 text-sm text-muted-ink">Join Safwah Ticketing — it's free</p>
+        <div className="rounded-2xl border border-border-warm bg-surface p-6 shadow-sm">
+          <div className="flex flex-col items-center text-center">
+            <img src="/logo-mark-w.png" alt="Safwah" className="h-12 w-auto" />
+            <h1 className="mt-4 font-display text-3xl text-ink">Create your account</h1>
+            <p className="mt-1 text-sm text-muted-ink">Join Safwah Ticketing — it's free</p>
+          </div>
+
+          <div className="mt-6 grid grid-cols-1 gap-3 sm:grid-cols-2">
+            <RoleCard
+              active={role === "buyer"}
+              onClick={() => setRole("buyer")}
+              icon={<Ticket className="h-5 w-5" />}
+              label="I'm a Guest"
+              desc="Buy tickets and claim event invitations"
+            />
+            <RoleCard
+              active={role === "organizer"}
+              onClick={() => setRole("organizer")}
+              icon={<Calendar className="h-5 w-5" />}
+              label="I'm an Organizer"
+              desc="Create and manage events, sell tickets"
+            />
+          </div>
+
+          <form onSubmit={onSubmit} className="mt-6 space-y-4">
+            <Field label="Full name" error={errors.name}>
+              <Input
+                type="text"
+                placeholder="Aisha Bello"
+                value={name}
+                onChange={(e) => {
+                  setName(e.target.value);
+                  refreshErrors({ name: e.target.value });
+                }}
+                onBlur={() => validateField("name")}
+              />
+            </Field>
+
+            <Field label="Email address" error={errors.email}>
+              <Input
+                type="email"
+                placeholder="you@example.com"
+                autoComplete="email"
+                value={email}
+                onChange={(e) => {
+                  setEmail(e.target.value);
+                  refreshErrors({ email: e.target.value });
+                }}
+                onBlur={() => validateField("email")}
+              />
+            </Field>
+
+            <Field label="Password" error={errors.password}>
+              <div className="relative">
+                <Input
+                  type={showPw ? "text" : "password"}
+                  placeholder="Min. 8 characters"
+                  autoComplete="new-password"
+                  value={password}
+                  onChange={(e) => {
+                    setPassword(e.target.value);
+                    refreshErrors({ password: e.target.value });
+                  }}
+                  onBlur={() => validateField("password")}
+                  className="pr-10"
+                />
+                <PwToggle show={showPw} onClick={() => setShowPw((v) => !v)} />
+              </div>
+            </Field>
+
+            <Field label="Confirm password" error={errors.confirm}>
+              <div className="relative">
+                <Input
+                  type={showConfirm ? "text" : "password"}
+                  autoComplete="new-password"
+                  value={confirm}
+                  onChange={(e) => {
+                    setConfirm(e.target.value);
+                    refreshErrors({ confirm: e.target.value });
+                  }}
+                  onBlur={() => validateField("confirm")}
+                  className="pr-10"
+                />
+                <PwToggle show={showConfirm} onClick={() => setShowConfirm((v) => !v)} />
+              </div>
+            </Field>
+
+            {errors.form === "exists" && (
+              <p className="text-sm text-ember">
+                An account with this email already exists.{" "}
+                <Link
+                  to="/login"
+                  search={search.redirect ? { redirect: search.redirect } : undefined}
+                  className="font-medium underline"
+                >
+                  Log in instead
+                </Link>
+              </p>
+            )}
+            {errors.form === "generic" && (
+              <p className="text-sm text-ember">
+                Something went wrong. Please check your connection and try again.
+              </p>
+            )}
+
+            <Button type="submit" disabled={loading} className="h-11 w-full">
+              {loading ? <Loader2 className="h-4 w-4 animate-spin" /> : "Create Account"}
+            </Button>
+          </form>
         </div>
 
-        <div className="mt-6 grid grid-cols-1 gap-3 sm:grid-cols-2">
-          <RoleCard
-            active={role === "buyer"}
-            onClick={() => setRole("buyer")}
-            icon={<Ticket className="h-5 w-5" />}
-            label="I'm a Guest"
-            desc="Buy tickets and claim event invitations"
-          />
-          <RoleCard
-            active={role === "organizer"}
-            onClick={() => setRole("organizer")}
-            icon={<Calendar className="h-5 w-5" />}
-            label="I'm an Organizer"
-            desc="Create and manage events, sell tickets"
-          />
-        </div>
-
-        <form onSubmit={onSubmit} className="mt-6 space-y-4">
-          <Field label="Full name" error={errors.name}>
-            <Input
-              type="text"
-              placeholder="Aisha Bello"
-              value={name}
-              onChange={(e) => {
-                setName(e.target.value);
-                refreshErrors({ name: e.target.value });
-              }}
-              onBlur={() => validateField("name")}
-            />
-          </Field>
-
-          <Field label="Email address" error={errors.email}>
-            <Input
-              type="email"
-              placeholder="you@example.com"
-              autoComplete="email"
-              value={email}
-              onChange={(e) => {
-                setEmail(e.target.value);
-                refreshErrors({ email: e.target.value });
-              }}
-              onBlur={() => validateField("email")}
-            />
-          </Field>
-
-          <Field label="Password" error={errors.password}>
-            <div className="relative">
-              <Input
-                type={showPw ? "text" : "password"}
-                placeholder="Min. 8 characters"
-                autoComplete="new-password"
-                value={password}
-                onChange={(e) => {
-                  setPassword(e.target.value);
-                  refreshErrors({ password: e.target.value });
-                }}
-                onBlur={() => validateField("password")}
-                className="pr-10"
-              />
-              <PwToggle show={showPw} onClick={() => setShowPw((v) => !v)} />
-            </div>
-          </Field>
-
-          <Field label="Confirm password" error={errors.confirm}>
-            <div className="relative">
-              <Input
-                type={showConfirm ? "text" : "password"}
-                autoComplete="new-password"
-                value={confirm}
-                onChange={(e) => {
-                  setConfirm(e.target.value);
-                  refreshErrors({ confirm: e.target.value });
-                }}
-                onBlur={() => validateField("confirm")}
-                className="pr-10"
-              />
-              <PwToggle show={showConfirm} onClick={() => setShowConfirm((v) => !v)} />
-            </div>
-          </Field>
-
-          {errors.form === "exists" && (
-            <p className="text-sm text-ember">
-              An account with this email already exists.{" "}
-              <Link
-                to="/login"
-                search={search.redirect ? { redirect: search.redirect } : undefined}
-                className="font-medium underline"
-              >
-                Log in instead
-              </Link>
-            </p>
-          )}
-          {errors.form === "generic" && (
-            <p className="text-sm text-ember">
-              Something went wrong. Please check your connection and try again.
-            </p>
-          )}
-
-          <Button type="submit" disabled={loading} className="h-11 w-full">
-            {loading ? <Loader2 className="h-4 w-4 animate-spin" /> : "Create Account"}
-          </Button>
-        </form>
-      </div>
-
-      <p className="mt-6 text-center text-sm text-ink">
-        Already have an account?{" "}
-        <Link
-          to="/login"
-          search={search.redirect ? { redirect: search.redirect } : undefined}
-          className="font-semibold text-brand-purple hover:underline"
-        >
-          Log in
-        </Link>
-      </p>
+        <p className="mt-6 text-center text-sm text-ink">
+          Already have an account?{" "}
+          <Link
+            to="/login"
+            search={search.redirect ? { redirect: search.redirect } : undefined}
+            className="font-semibold text-brand-purple hover:underline"
+          >
+            Log in
+          </Link>
+        </p>
       </div>
     </div>
   );

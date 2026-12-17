@@ -5,11 +5,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 import { Label } from "@/components/ui/label";
-import {
-  Collapsible,
-  CollapsibleContent,
-  CollapsibleTrigger,
-} from "@/components/ui/collapsible";
+import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@/components/ui/collapsible";
 import {
   Select,
   SelectContent,
@@ -42,8 +38,7 @@ export const Route = createFileRoute("/events/")({
       { title: "Browse Events · Safwah Ticketing" },
       {
         name: "description",
-        content:
-          "Browse concerts, conferences, weddings, walimah and more across Nigeria.",
+        content: "Browse concerts, conferences, weddings, walimah and more across Nigeria.",
       },
     ],
   }),
@@ -176,7 +171,7 @@ function BrowseEvents() {
       signal: controller.signal,
     })
       .then((data) => {
-               setEvents(data.events ?? []);
+        setEvents(data.events ?? []);
         setTotal(data.total ?? data.events?.length ?? 0);
         setTotalPages(data.totalPages ?? 1);
       })
@@ -206,17 +201,13 @@ function BrowseEvents() {
     // first, then ended / newest first); re-sorting by date here would break that.
     if (sort === "date" && timeframe !== "upcoming") return list;
     const lowest = (e: ApiEvent) =>
-      e.tiers && e.tiers.length
-        ? Math.min(...e.tiers.map((t) => t.price))
-        : e.lowestPrice ?? 0;
+      e.tiers && e.tiers.length ? Math.min(...e.tiers.map((t) => t.price)) : (e.lowestPrice ?? 0);
     if (sort === "price-asc") list.sort((a, b) => lowest(a) - lowest(b));
     else if (sort === "price-desc") list.sort((a, b) => lowest(b) - lowest(a));
     else if (sort === "name") list.sort((a, b) => a.title.localeCompare(b.title));
     else
       list.sort(
-        (a, b) =>
-          new Date(a.startDate ?? 0).getTime() -
-          new Date(b.startDate ?? 0).getTime(),
+        (a, b) => new Date(a.startDate ?? 0).getTime() - new Date(b.startDate ?? 0).getTime(),
       );
     return list;
   }, [events, sort, timeframe]);
@@ -241,9 +232,7 @@ function BrowseEvents() {
   return (
     <div className="mx-auto w-full max-w-7xl px-6 py-10 md:py-14">
       <header className="mb-8">
-        <h1 className="font-display text-4xl text-ink md:text-5xl">
-          Browse Events
-        </h1>
+        <h1 className="font-display text-4xl text-ink md:text-5xl">Browse Events</h1>
         <p className="mt-2 text-muted-ink">
           Find concerts, conferences, weddings, and walimah across Nigeria.
         </p>
@@ -297,9 +286,7 @@ function BrowseEvents() {
                 </Button>
               </SheetTrigger>
               <SheetContent side="bottom" className="max-h-[85vh] overflow-y-auto">
-                <SheetTitle className="font-display text-lg text-ink">
-                  Filter Events
-                </SheetTitle>
+                <SheetTitle className="font-display text-lg text-ink">Filter Events</SheetTitle>
                 <div className="mt-4">{filtersUI}</div>
               </SheetContent>
             </Sheet>
@@ -341,9 +328,10 @@ function BrowseEvents() {
             <>
               <div className="mt-6 grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
                 {sorted.map((e) => {
-                  const lowest = e.tiers && e.tiers.length
-                    ? Math.min(...e.tiers.map((t) => t.price))
-                    : e.lowestPrice ?? 0;
+                  const lowest =
+                    e.tiers && e.tiers.length
+                      ? Math.min(...e.tiers.map((t) => t.price))
+                      : (e.lowestPrice ?? 0);
                   return (
                     <TicketCard
                       key={e._id}
@@ -355,20 +343,14 @@ function BrowseEvents() {
                       city={e.venue?.city ?? ""}
                       type={e.eventType}
                       price={
-                        e.eventType === "paid" && lowest
-                          ? naira(koboToNaira(lowest))
-                          : undefined
+                        e.eventType === "paid" && lowest ? naira(koboToNaira(lowest)) : undefined
                       }
                     />
                   );
                 })}
               </div>
 
-              <Pagination
-                page={page}
-                totalPages={totalPages}
-                onChange={setPage}
-              />
+              <Pagination page={page} totalPages={totalPages} onChange={setPage} />
             </>
           )}
         </div>
@@ -505,10 +487,7 @@ function FiltersPanel(props: {
           {DATE_OPTIONS.map((o) => (
             <div key={o.value} className="flex items-center gap-2.5">
               <RadioGroupItem value={o.value} id={`date-${o.value}`} />
-              <Label
-                htmlFor={`date-${o.value}`}
-                className="cursor-pointer text-sm text-ink"
-              >
+              <Label htmlFor={`date-${o.value}`} className="cursor-pointer text-sm text-ink">
                 {o.label}
               </Label>
             </div>
@@ -518,20 +497,15 @@ function FiltersPanel(props: {
 
       <button
         onClick={onClear}
-        className="self-start text-sm font-medium text-brand-purple hover:underline"      >
+        className="self-start text-sm font-medium text-brand-purple hover:underline"
+      >
         Clear All Filters
       </button>
     </div>
   );
 }
 
-function FilterSection({
-  title,
-  children,
-}: {
-  title: string;
-  children: React.ReactNode;
-}) {
+function FilterSection({ title, children }: { title: string; children: React.ReactNode }) {
   return (
     <Collapsible defaultOpen className="border-b border-[--hairline-strong] pb-5">
       <CollapsibleTrigger className="group flex w-full items-center justify-between text-left">
@@ -561,9 +535,7 @@ function TypeChip({
       onClick={onClick}
       className={cn(
         "rounded-lg border px-2 py-2 text-xs font-medium transition-colors",
-        active
-          ? activeClass
-          : "border-[--hairline-strong] bg-surface text-ink hover:bg-ink/5",
+        active ? activeClass : "border-[--hairline-strong] bg-surface text-ink hover:bg-ink/5",
       )}
     >
       {label}
