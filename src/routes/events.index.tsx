@@ -57,6 +57,7 @@ const CATEGORIES: { label: string; value: string }[] = [
   { label: "Religious Programs", value: "religious" },
   { label: "Sports & Fitness", value: "sports" },
   { label: "Exhibitions", value: "exhibition" },
+  { label: "Dining & Catering", value: "dining" },
   { label: "Other", value: "other" },
 ];
 

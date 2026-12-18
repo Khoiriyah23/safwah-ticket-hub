@@ -1,7 +1,7 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { Button } from "@/components/ui/button";
 import { TicketCard } from "@/components/TicketCard";
-import { Heart, Mic, Baby, GraduationCap, Users, BookOpen } from "lucide-react";
+import { Heart, Mic, Baby, GraduationCap, Users, BookOpen, UtensilsCrossed } from "lucide-react";
 import { useEffect, useState } from "react";
 import { motion, useReducedMotion } from "framer-motion";
 import { apiFetch, formatEventDate } from "@/lib/api";
@@ -33,6 +33,7 @@ const categories = [
   { label: "Reunions", value: "other", icon: Users },
   { label: "Exhibitions", value: "exhibition", icon: Users },
   { label: "Workshops", value: "workshop", icon: BookOpen },
+  { label: "Dining & Catering", value: "dining", icon: UtensilsCrossed },
 ];
 
 /**

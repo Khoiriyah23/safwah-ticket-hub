@@ -38,6 +38,7 @@ const CATEGORIES = [
   "religious",
   "sports",
   "exhibition",
+  "dining",
   "other",
 ];
 

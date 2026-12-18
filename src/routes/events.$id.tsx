@@ -73,6 +73,7 @@ const CATEGORY_LABELS: Record<string, string> = {
   comedy: "Comedy & Nightlife",
   reunion: "Reunions",
   religious: "Religious Programs",
+  dining: "Dining & Catering",
 };
 
 function organizerName(event: ApiEvent): string {
