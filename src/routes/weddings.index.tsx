@@ -1,6 +1,6 @@
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useState, type MouseEvent } from "react";
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
-import { Heart, Plus } from "lucide-react";
+import { Heart, Plus, Trash2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import {
   Dialog,
@@ -10,8 +10,10 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog";
 import { RequireAuth } from "@/components/RequireAuth";
+import { useConfirmDialog } from "@/hooks/use-confirm-dialog";
 import {
   createWeddingSite,
+  deleteWeddingSite,
   fetchMyWeddingSites,
   fetchWeddingTemplates,
   weddingSiteUrl,
@@ -45,6 +47,36 @@ function WeddingSitesPage() {
   const [reload, setReload] = useState(0);
   const [choosing, setChoosing] = useState(false);
   const [creating, setCreating] = useState<string | null>(null);
+  const [deleting, setDeleting] = useState<string | null>(null);
+  const { confirm, ConfirmDialog } = useConfirmDialog();
+
+  // The whole card is a link to the editor, so this has to stop the click
+  // before the router sees it.
+  async function handleDelete(e: MouseEvent, site: ApiWeddingSite) {
+    e.preventDefault();
+    e.stopPropagation();
+
+    const live = site.status === "published";
+    const ok = await confirm({
+      title: `Delete ${coupleName(site)}?`,
+      description: live
+        ? "This invitation is live. Deleting it takes the page down and removes every RSVP and well-wish with it. This cannot be undone."
+        : "This removes the invitation and everything saved in it. This cannot be undone.",
+      confirmLabel: "Delete",
+      destructive: true,
+    });
+    if (!ok) return;
+
+    setDeleting(site._id);
+    try {
+      await deleteWeddingSite(site._id);
+      setReload((n) => n + 1);
+    } catch {
+      setError("Couldn't delete that invitation");
+    } finally {
+      setDeleting(null);
+    }
+  }
 
   useEffect(() => {
     let cancelled = false;
@@ -158,16 +190,27 @@ function WeddingSitesPage() {
                     })}
                   </p>
                 </div>
-                <span
-                  className={
-                    "rounded-full px-3 py-1 text-xs font-medium " +
-                    (site.status === "published"
-                      ? "bg-ink text-paper"
-                      : "border border-border-warm text-muted-ink")
-                  }
-                >
-                  {site.status === "published" ? "Live" : "Draft"}
-                </span>
+                <div className="flex items-center gap-1">
+                  <span
+                    className={
+                      "rounded-full px-3 py-1 text-xs font-medium " +
+                      (site.status === "published"
+                        ? "bg-ink text-paper"
+                        : "border border-border-warm text-muted-ink")
+                    }
+                  >
+                    {site.status === "published" ? "Live" : "Draft"}
+                  </span>
+                  <button
+                    type="button"
+                    onClick={(e) => handleDelete(e, site)}
+                    disabled={deleting === site._id}
+                    aria-label={`Delete ${coupleName(site)}`}
+                    className="rounded-full p-2 text-muted-ink transition-colors hover:bg-ember/10 hover:text-ember disabled:opacity-40"
+                  >
+                    <Trash2 className="h-4 w-4" />
+                  </button>
+                </div>
               </div>
               {site.slug && (
                 <p className="mt-3 truncate text-sm text-muted-ink">{weddingSiteUrl(site.slug)}</p>
@@ -176,6 +219,8 @@ function WeddingSitesPage() {
           ))}
         </div>
       )}
+
+      {ConfirmDialog}
 
       <Dialog
         open={choosing}
