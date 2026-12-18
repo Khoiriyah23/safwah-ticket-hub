@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { AlertCircle, ArrowLeft, Check, ExternalLink, Loader2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -36,6 +36,20 @@ function WeddingEditorPage() {
   const [site, setSite] = useState<ApiWeddingSite | null>(null);
   const [template, setTemplate] = useState<WeddingTemplate | null>(null);
   const [content, setContent] = useState<Content>({});
+
+  // What actually stands between this draft and a shareable link. Fields
+  // carrying a showWhen are skipped: another answer may have hidden them, and
+  // an empty hidden field is not something to chase the couple about.
+  const missing = useMemo(() => {
+    if (!template) return [];
+    return template.fields
+      .filter((f) => f.required && !f.showWhen)
+      .filter((f) => {
+        const v = content[f.key];
+        return v === undefined || v === null || String(v).trim() === "";
+      })
+      .map((f) => f.label.toLowerCase());
+  }, [template, content]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
 
@@ -187,6 +201,27 @@ function WeddingEditorPage() {
           </Button>
         </div>
       </header>
+
+      {site.status !== "published" && (
+        <div className="mt-4 rounded-xl border border-border-warm bg-surface px-4 py-3">
+          <p className="text-sm text-ink">
+            Fill in your details below and watch the preview change as you type.
+            When you're happy with it, publish to get a link you can send to
+            everyone on WhatsApp.
+          </p>
+          <p className="mt-1.5 text-sm text-muted-ink">
+            {missing.length === 0 ? (
+              <>Everything required is filled in — publish whenever you're ready.</>
+            ) : (
+              <>
+                Still needed before you can publish:{" "}
+                <span className="font-medium text-ink">{missing.join(", ")}</span>. Everything
+                else on this page is optional.
+              </>
+            )}
+          </p>
+        </div>
+      )}
 
       {site.status === "published" && unpublished && (
         <div className="mt-4 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-border-warm bg-surface px-4 py-3">
