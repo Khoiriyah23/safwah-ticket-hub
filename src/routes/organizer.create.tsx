@@ -112,6 +112,7 @@ type EventDraft = {
   multiDayCheckIn: boolean;
   applicationRequired: boolean;
   bulkTicketing: boolean;
+  isUnlisted: boolean;
   questions: ApplicationQuestionDraft[];
   checkoutFields?: CheckoutFieldDraft[];
   postPurchaseUrl?: string;
@@ -258,6 +259,7 @@ function CreateEventPage() {
   // by the organizer before they can claim/buy a ticket.
   const [applicationRequired, setApplicationRequired] = useState(false);
   const [bulkTicketing, setBulkTicketing] = useState(false);
+  const [isUnlisted, setIsUnlisted] = useState(false);
   const [attendeeLimit, setAttendeeLimit] = useState("");
 
   // Bulk issuance produces scannable QR tickets, which an online event has no
@@ -391,6 +393,7 @@ function CreateEventPage() {
         multiDayCheckIn,
         applicationRequired,
         bulkTicketing,
+        isUnlisted,
         questions,
         checkoutFields,
         postPurchaseUrl,
@@ -434,6 +437,7 @@ function CreateEventPage() {
     multiDayCheckIn,
     applicationRequired,
     bulkTicketing,
+    isUnlisted,
     questions,
     checkoutFields,
     postPurchaseUrl,
@@ -524,6 +528,9 @@ function CreateEventPage() {
       }
       if (eventType === "invitation" && !isOnline && bulkTicketing) {
         body.bulkTicketing = true;
+      }
+      if (isUnlisted) {
+        body.isUnlisted = true;
       }
       if (eventType === "invitation") {
         if (registrationStart)
@@ -815,6 +822,18 @@ function CreateEventPage() {
                 <Switch checked={bulkTicketing} onCheckedChange={setBulkTicketing} />
               </div>
             )}
+
+            <div className="flex items-center justify-between rounded-lg border border-border-warm p-3">
+              <div>
+                <p className="text-sm font-medium text-ink">Keep this event private</p>
+                <p className="text-xs text-muted-ink">
+                  It won't appear on the events page or in search. Only people you send the link to
+                  can find it — for private bookings, company events and invitation-only gatherings.
+                  Anyone holding the link can still open it.
+                </p>
+              </div>
+              <Switch checked={isUnlisted} onCheckedChange={setIsUnlisted} />
+            </div>
 
             <div className="flex items-center justify-between rounded-lg border border-border-warm p-3">
               <div>
