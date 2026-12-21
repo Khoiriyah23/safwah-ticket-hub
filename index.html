@@ -10,10 +10,109 @@
     />
     <link rel="icon" type="image/svg+xml" href="/logo-mark.svg" />
 
+    <style>
+      /* Inline on purpose. A stylesheet would be one more request to wait on,
+         and the whole point is to show something before anything else loads.
+         Uses the app's own paper colour so there is no white flash when React
+         takes over. */
+      html,
+      body {
+        margin: 0;
+        background: #fafaf8;
+      }
+      .boot {
+        position: fixed;
+        inset: 0;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 14px;
+        font-family:
+          ui-sans-serif,
+          system-ui,
+          -apple-system,
+          "Segoe UI",
+          sans-serif;
+        /* Fades in after 400ms, so a fast connection never sees it flash. */
+        opacity: 0;
+        animation: boot-in 0.4s ease-out 0.4s forwards;
+      }
+      .boot-mark {
+        animation: boot-pulse 1.6s ease-in-out infinite;
+      }
+      .boot-word {
+        margin: 0;
+        font-size: 13px;
+        letter-spacing: 0.22em;
+        text-transform: uppercase;
+        color: #6b6b6b;
+      }
+      .boot-bar {
+        width: 132px;
+        height: 2px;
+        overflow: hidden;
+        border-radius: 2px;
+        background: #e5e3dd;
+      }
+      .boot-bar span {
+        display: block;
+        width: 40%;
+        height: 100%;
+        border-radius: 2px;
+        background: #151f61;
+        animation: boot-slide 1.2s ease-in-out infinite;
+      }
+      @keyframes boot-in {
+        to {
+          opacity: 1;
+        }
+      }
+      @keyframes boot-pulse {
+        0%,
+        100% {
+          opacity: 1;
+          transform: scale(1);
+        }
+        50% {
+          opacity: 0.55;
+          transform: scale(0.94);
+        }
+      }
+      @keyframes boot-slide {
+        0% {
+          transform: translateX(-100%);
+        }
+        100% {
+          transform: translateX(330%);
+        }
+      }
+      @media (prefers-reduced-motion: reduce) {
+        .boot-mark,
+        .boot-bar span {
+          animation: none;
+        }
+        .boot-bar span {
+          width: 100%;
+        }
+      }
+    </style>
+
     <!-- Fonts -->
   </head>
   <body>
-    <div id="root"></div>
+    <div id="root">
+      <!-- Shown until React mounts, which replaces everything in here. Plain
+           HTML and CSS deliberately: a React component could only appear once
+           the bundle had downloaded, which is exactly the wait being covered.
+           On mobile data that is several seconds of blank white page, and a
+           blank page reads as broken. -->
+      <div class="boot">
+        <img class="boot-mark" src="/logo-mark.svg" width="56" height="56" alt="" />
+        <p class="boot-word">Safwah</p>
+        <div class="boot-bar"><span></span></div>
+      </div>
+    </div>
     <script type="module" src="/src/main.tsx"></script>
   </body>
 </html>
