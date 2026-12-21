@@ -205,9 +205,8 @@ function WeddingEditorPage() {
       {site.status !== "published" && (
         <div className="mt-4 rounded-xl border border-border-warm bg-surface px-4 py-3">
           <p className="text-sm text-ink">
-            Fill in your details below and watch the preview change as you type.
-            When you're happy with it, publish to get a link you can send to
-            everyone on WhatsApp.
+            Fill in your details below and watch the preview change as you type. When you're happy
+            with it, publish to get a link you can send to everyone on WhatsApp.
           </p>
           <p className="mt-1.5 text-sm text-muted-ink">
             {missing.length === 0 ? (
@@ -215,8 +214,8 @@ function WeddingEditorPage() {
             ) : (
               <>
                 Still needed before you can publish:{" "}
-                <span className="font-medium text-ink">{missing.join(", ")}</span>. Everything
-                else on this page is optional.
+                <span className="font-medium text-ink">{missing.join(", ")}</span>. Everything else
+                on this page is optional.
               </>
             )}
           </p>

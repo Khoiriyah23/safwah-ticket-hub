@@ -87,15 +87,18 @@ function RegisterPage() {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ fullName: name, email, password, role }),
       });
-      if (res.status === 409) {
-        setErrors({ form: "exists" });
-        return;
-      }
+      const data = await res.json().catch(() => null);
+
       if (!res.ok) {
-        setErrors({ form: "generic" });
+        // Use the server's own words rather than guessing from the status
+        // code. This only looked for 409 while the API answers 400, so every
+        // duplicate email was reported to the person as a connection problem
+        // — and they retried, on a connection that was never the issue.
+        const message = typeof data?.message === "string" ? data.message : "";
+        const exists = res.status === 409 || /already exists|already registered/i.test(message);
+        setErrors({ form: exists ? "exists" : message || "generic" });
         return;
       }
-      const data = await res.json();
       login(data.token, data.user);
       const redirect =
         search.redirect || (data.user.role === "organizer" ? "/organizer" : "/my-tickets");
@@ -213,6 +216,9 @@ function RegisterPage() {
               <p className="text-sm text-ember">
                 Something went wrong. Please check your connection and try again.
               </p>
+            )}
+            {errors.form && errors.form !== "exists" && errors.form !== "generic" && (
+              <p className="text-sm text-ember">{errors.form}</p>
             )}
 
             <Button type="submit" disabled={loading} className="h-11 w-full">

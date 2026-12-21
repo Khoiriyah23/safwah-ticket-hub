@@ -59,7 +59,15 @@ function LoginPage() {
       }
 
       if (!res.ok) {
-        setError("Something went wrong. Please try again.");
+        // The API explains itself — rate limits, unverified accounts and so
+        // on. "Please try again" tells someone locked out for ten minutes to
+        // do the one thing that cannot help them.
+        const body = await res.json().catch(() => null);
+        setError(
+          typeof body?.message === "string"
+            ? body.message
+            : "Something went wrong. Please try again.",
+        );
         return;
       }
 
