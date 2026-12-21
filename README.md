@@ -13,12 +13,14 @@ The API it talks to lives in
 ## Features
 
 **For attendees**
+
 - Browse and search published events, filtered by type, city and date
 - Checkout with Paystack, including group tickets and per-event checkout questions
 - QR tickets, viewable in the app, downloadable as a PDF or shared by link
 - Order history, and a public page for any ticket by its code
 
 **For organizers**
+
 - Create and edit events: tiers, group discounts, sales windows, sponsors, venue
 - Live sales analytics, attendee lists and CSV or PDF exports
 - Gate check-in by QR, with multiple scanners working the same event at once
@@ -28,13 +30,16 @@ The API it talks to lives in
 - Bulk ticket issuance for guests who did not buy online
 
 **Online events**
+
 - Browser-based rooms for events that run remotely, with capacity-limited access
 
 **Wedding invitations**
+
 - Guided builder that publishes an invitation site on its own subdomain,
   with RSVPs and well-wishes flowing back into the dashboard
 
 **For administrators**
+
 - Oversight of events, organizers, users and transactions across the platform
 
 ## Stack
@@ -82,11 +87,11 @@ dependency would cause a re-fetch loop. There is no test suite yet.
 
 ## Environment variables
 
-| Variable | Required | Purpose |
-|---|---|---|
-| `VITE_API_BASE` | Yes | The API this app talks to |
-| `VITE_MAPBOX_TOKEN` | No | Venue picker and event maps; they render empty without it |
-| `VITE_WEDDING_ROOT_DOMAIN` | No | Domain published invitation sites live under. Defaults to `safwahtickets.com` |
+| Variable                   | Required | Purpose                                                                       |
+| -------------------------- | -------- | ----------------------------------------------------------------------------- |
+| `VITE_API_BASE`            | Yes      | The API this app talks to                                                     |
+| `VITE_MAPBOX_TOKEN`        | No       | Venue picker and event maps; they render empty without it                     |
+| `VITE_WEDDING_ROOT_DOMAIN` | No       | Domain published invitation sites live under. Defaults to `safwahtickets.com` |
 
 `VITE_APP_VERSION` is not set by hand — `vite.config.ts` injects a build id,
 which the app uses to tell an open tab that a new version has shipped.
