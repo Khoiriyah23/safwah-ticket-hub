@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { AlertCircle, ArrowLeft, Check, ExternalLink, Loader2 } from "lucide-react";
+import { AlertCircle, ArrowLeft, Check, ExternalLink, Inbox, Loader2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { RequireAuth } from "@/components/RequireAuth";
 import { WeddingForm } from "@/components/WeddingForm";
@@ -196,6 +196,16 @@ function WeddingEditorPage() {
         </div>
         <div className="flex items-center gap-3">
           <SaveBadge state={saveState} />
+          {/* Only once published — there is nowhere for a reply to come from
+              before that, and an empty screen reads as a broken one. */}
+          {site.status === "published" && (
+            <Button asChild size="sm" variant="outline">
+              <Link to="/weddings/$siteId/replies" params={{ siteId }}>
+                <Inbox className="mr-1.5 h-4 w-4" />
+                Replies
+              </Link>
+            </Button>
+          )}
           <Button size="sm" onClick={() => setPublishOpen(true)}>
             {site.status === "published" ? "Manage link" : "Publish"}
           </Button>
