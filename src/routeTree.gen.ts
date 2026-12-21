@@ -41,6 +41,7 @@ import { Route as AdminOrganizersRouteImport } from './routes/admin.organizers'
 import { Route as AdminGuestPackagesRouteImport } from './routes/admin.guest-packages'
 import { Route as AdminFreeTierRouteImport } from './routes/admin.free-tier'
 import { Route as AdminEventsRouteImport } from './routes/admin.events'
+import { Route as WeddingsSiteIdRepliesRouteImport } from './routes/weddings_.$siteId.replies'
 import { Route as OrganizerScanEventIdRouteImport } from './routes/organizer_.scan.$eventId'
 import { Route as EventsIdMerchRouteImport } from './routes/events_.$id.merch'
 import { Route as OrganizerEventsIdSponsorsRouteImport } from './routes/organizer.events.$id.sponsors'
@@ -216,6 +217,11 @@ const AdminEventsRoute = AdminEventsRouteImport.update({
   path: '/events',
   getParentRoute: () => AdminRoute,
 } as any)
+const WeddingsSiteIdRepliesRoute = WeddingsSiteIdRepliesRouteImport.update({
+  id: '/weddings_/$siteId/replies',
+  path: '/weddings/$siteId/replies',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const OrganizerScanEventIdRoute = OrganizerScanEventIdRouteImport.update({
   id: '/organizer_/scan/$eventId',
   path: '/organizer/scan/$eventId',
@@ -332,6 +338,7 @@ export interface FileRoutesByFullPath {
   '/weddings/': typeof WeddingsIndexRoute
   '/events/$id/merch': typeof EventsIdMerchRoute
   '/organizer/scan/$eventId': typeof OrganizerScanEventIdRoute
+  '/weddings/$siteId/replies': typeof WeddingsSiteIdRepliesRoute
   '/organizer/events/$id/analytics': typeof OrganizerEventsIdAnalyticsRoute
   '/organizer/events/$id/applications': typeof OrganizerEventsIdApplicationsRoute
   '/organizer/events/$id/attendance': typeof OrganizerEventsIdAttendanceRoute
@@ -378,6 +385,7 @@ export interface FileRoutesByTo {
   '/weddings': typeof WeddingsIndexRoute
   '/events/$id/merch': typeof EventsIdMerchRoute
   '/organizer/scan/$eventId': typeof OrganizerScanEventIdRoute
+  '/weddings/$siteId/replies': typeof WeddingsSiteIdRepliesRoute
   '/organizer/events/$id/analytics': typeof OrganizerEventsIdAnalyticsRoute
   '/organizer/events/$id/applications': typeof OrganizerEventsIdApplicationsRoute
   '/organizer/events/$id/attendance': typeof OrganizerEventsIdAttendanceRoute
@@ -427,6 +435,7 @@ export interface FileRoutesById {
   '/weddings/': typeof WeddingsIndexRoute
   '/events_/$id/merch': typeof EventsIdMerchRoute
   '/organizer_/scan/$eventId': typeof OrganizerScanEventIdRoute
+  '/weddings_/$siteId/replies': typeof WeddingsSiteIdRepliesRoute
   '/organizer/events/$id/analytics': typeof OrganizerEventsIdAnalyticsRoute
   '/organizer/events/$id/applications': typeof OrganizerEventsIdApplicationsRoute
   '/organizer/events/$id/attendance': typeof OrganizerEventsIdAttendanceRoute
@@ -477,6 +486,7 @@ export interface FileRouteTypes {
     | '/weddings/'
     | '/events/$id/merch'
     | '/organizer/scan/$eventId'
+    | '/weddings/$siteId/replies'
     | '/organizer/events/$id/analytics'
     | '/organizer/events/$id/applications'
     | '/organizer/events/$id/attendance'
@@ -523,6 +533,7 @@ export interface FileRouteTypes {
     | '/weddings'
     | '/events/$id/merch'
     | '/organizer/scan/$eventId'
+    | '/weddings/$siteId/replies'
     | '/organizer/events/$id/analytics'
     | '/organizer/events/$id/applications'
     | '/organizer/events/$id/attendance'
@@ -571,6 +582,7 @@ export interface FileRouteTypes {
     | '/weddings/'
     | '/events_/$id/merch'
     | '/organizer_/scan/$eventId'
+    | '/weddings_/$siteId/replies'
     | '/organizer/events/$id/analytics'
     | '/organizer/events/$id/applications'
     | '/organizer/events/$id/attendance'
@@ -608,6 +620,7 @@ export interface RootRouteChildren {
   WeddingsIndexRoute: typeof WeddingsIndexRoute
   EventsIdMerchRoute: typeof EventsIdMerchRoute
   OrganizerScanEventIdRoute: typeof OrganizerScanEventIdRoute
+  WeddingsSiteIdRepliesRoute: typeof WeddingsSiteIdRepliesRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -836,6 +849,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AdminEventsRouteImport
       parentRoute: typeof AdminRoute
     }
+    '/weddings_/$siteId/replies': {
+      id: '/weddings_/$siteId/replies'
+      path: '/weddings/$siteId/replies'
+      fullPath: '/weddings/$siteId/replies'
+      preLoaderRoute: typeof WeddingsSiteIdRepliesRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/organizer_/scan/$eventId': {
       id: '/organizer_/scan/$eventId'
       path: '/organizer/scan/$eventId'
@@ -1026,6 +1046,7 @@ const rootRouteChildren: RootRouteChildren = {
   WeddingsIndexRoute: WeddingsIndexRoute,
   EventsIdMerchRoute: EventsIdMerchRoute,
   OrganizerScanEventIdRoute: OrganizerScanEventIdRoute,
+  WeddingsSiteIdRepliesRoute: WeddingsSiteIdRepliesRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
