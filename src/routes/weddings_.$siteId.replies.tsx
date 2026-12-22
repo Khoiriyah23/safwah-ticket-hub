@@ -5,6 +5,7 @@ import { Button } from "@/components/ui/button";
 import { RequireAuth } from "@/components/RequireAuth";
 import { useConfirmDialog } from "@/hooks/use-confirm-dialog";
 import {
+  deleteWeddingRsvp,
   deleteWeddingWish,
   downloadWeddingRsvps,
   fetchWeddingRsvps,
@@ -57,6 +58,33 @@ function WeddingRepliesPage() {
   const [loading, setLoading] = useState(true);
   const [downloading, setDownloading] = useState(false);
   const [busyWish, setBusyWish] = useState<string | null>(null);
+  const [busyRsvp, setBusyRsvp] = useState<string | null>(null);
+
+  async function removeRsvp(r: ApiWeddingRsvp) {
+    const ok = await confirm({
+      title: `Remove ${r.name}'s reply?`,
+      description:
+        r.guests > 1
+          ? `This takes ${r.guests} people off your headcount. It cannot be undone.`
+          : "This takes them off your headcount. It cannot be undone.",
+      confirmLabel: "Remove",
+      destructive: true,
+    });
+    if (!ok) return;
+
+    setBusyRsvp(r._id);
+    try {
+      await deleteWeddingRsvp(siteId, r._id);
+      // Reloaded rather than filtered locally: the totals are worked out on
+      // the server, and a headcount that disagrees with the list is worse
+      // than a moment's wait.
+      await load();
+    } catch {
+      setError("Couldn't remove that reply");
+    } finally {
+      setBusyRsvp(null);
+    }
+  }
   const [tab, setTab] = useState<"rsvps" | "wishes">("rsvps");
 
   const load = useCallback(async () => {
@@ -216,9 +244,20 @@ function WeddingRepliesPage() {
                       {when(r.createdAt)}
                     </p>
                   </div>
-                  <span className={`rounded-full border px-3 py-1 text-xs font-medium ${badge.className}`}>
-                    {badge.label}
-                  </span>
+                  <div className="flex items-center gap-1">
+                    <span className={`rounded-full border px-3 py-1 text-xs font-medium ${badge.className}`}>
+                      {badge.label}
+                    </span>
+                    <button
+                      type="button"
+                      disabled={busyRsvp === r._id}
+                      onClick={() => removeRsvp(r)}
+                      aria-label={`Remove ${r.name}'s reply`}
+                      className="rounded-full p-2 text-muted-ink transition-colors hover:bg-ember/10 hover:text-ember disabled:opacity-40"
+                    >
+                      <Trash2 className="h-4 w-4" />
+                    </button>
+                  </div>
                 </div>
 
                 {(r.phone || r.email) && (

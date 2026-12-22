@@ -32,7 +32,15 @@ type OrganizerProfile = {
     bankCode: string;
     accountNumber?: string | null;
     subaccountCode?: string;
+    /** We resolved their account name and created the subaccount. */
     isVerified: boolean;
+    /**
+     * Paystack's own verification, and the only one that decides whether
+     * money actually reaches them. null means nobody has asked yet, which
+     * is not the same as a refusal.
+     */
+    payoutVerified?: boolean | null;
+    payoutCheckedAt?: string | null;
   };
 };
 
@@ -55,6 +63,31 @@ function AdminOrganizersPage() {
   const [expandedId, setExpandedId] = useState<string | null>(null);
   const [payoutDetail, setPayoutDetail] = useState<Record<string, PayoutEvent[]>>({});
   const [payoutLoading, setPayoutLoading] = useState(false);
+  const [recheck, setRecheck] = useState<{ busy: boolean; message: string | null }>({
+    busy: false,
+    message: null,
+  });
+
+  /**
+   * Nothing tells us when Paystack changes its mind about an organizer, so
+   * this is how the answer gets refreshed — after verifying subaccounts in
+   * the Paystack dashboard, or any time this screen looks wrong.
+   */
+  async function recheckPayouts() {
+    setRecheck({ busy: true, message: null });
+    try {
+      const res = await apiFetch<{ message: string }>("/api/admin/organizers/refresh-payouts", {
+        method: "POST",
+      });
+      setRecheck({ busy: false, message: res.message });
+      await fetchOrganizers();
+    } catch (error) {
+      setRecheck({
+        busy: false,
+        message: error instanceof Error ? error.message : "Could not reach Paystack",
+      });
+    }
+  }
 
   useEffect(() => {
     fetchOrganizers();
@@ -130,9 +163,23 @@ function AdminOrganizersPage() {
 
   return (
     <div className="flex flex-col gap-6">
-      <div>
-        <h1 className="font-display text-3xl text-ink">Organizers</h1>
-        <p className="mt-1 text-sm text-muted-ink">{total} total organizer profiles</p>
+      <div className="flex flex-wrap items-start justify-between gap-3">
+        <div>
+          <h1 className="font-display text-3xl text-ink">Organizers</h1>
+          <p className="mt-1 text-sm text-muted-ink">{total} total organizer profiles</p>
+        </div>
+        <div className="text-right">
+          <button
+            onClick={recheckPayouts}
+            disabled={recheck.busy}
+            className="rounded-lg border border-border-warm px-3 py-1.5 text-xs font-medium text-muted-ink transition-colors hover:border-ink hover:text-ink disabled:opacity-50"
+          >
+            {recheck.busy ? "Asking Paystack…" : "Re-check payouts"}
+          </button>
+          {recheck.message && (
+            <p className="mt-1 max-w-xs text-[11px] text-muted-ink">{recheck.message}</p>
+          )}
+        </div>
       </div>
 
       {/* Filter tabs */}
@@ -222,13 +269,25 @@ function AdminOrganizersPage() {
                           {org.paystack.subaccountCode}
                         </p>
                       )}
+                      {/*
+                        Paystack's verdict, not ours. The old badge read
+                        our own isVerified — which only means we created
+                        the subaccount — and showed a green tick beside an
+                        organizer Paystack was refusing to settle to while
+                        his money sat in a pending payout for three days.
+                      */}
                       <span
                         className={cn(
                           "text-[10px] font-mono uppercase",
-                          org.paystack?.isVerified ? "text-sage" : "text-amber-600",
+                          org.paystack?.payoutVerified === true && "text-sage",
+                          org.paystack?.payoutVerified === false &&
+                            "rounded bg-red-50 px-1 py-0.5 font-semibold text-red-700",
+                          org.paystack?.payoutVerified == null && "text-muted-ink/70",
                         )}
                       >
-                        {org.paystack?.isVerified ? "Verified ✓" : "Unverified"}
+                        {org.paystack?.payoutVerified === true && "Paystack will pay ✓"}
+                        {org.paystack?.payoutVerified === false && "Paystack will not pay"}
+                        {org.paystack?.payoutVerified == null && "Payout not checked"}
                       </span>
                     </td>
                     <td className="px-4 py-3 text-right font-mono text-xs text-ink [font-variant-numeric:tabular-nums]">

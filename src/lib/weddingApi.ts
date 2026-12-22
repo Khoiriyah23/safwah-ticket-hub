@@ -336,6 +336,10 @@ export async function downloadWeddingRsvps(siteId: string): Promise<void> {
   await apiDownload(`${BASE}/sites/${siteId}/rsvps?format=csv`, "rsvps.csv");
 }
 
+export async function deleteWeddingRsvp(siteId: string, rsvpId: string): Promise<void> {
+  await apiFetch(`${BASE}/sites/${siteId}/rsvps/${rsvpId}`, { method: "DELETE" });
+}
+
 // ---------------------------------------------------------------------------
 // Wishes
 // ---------------------------------------------------------------------------
