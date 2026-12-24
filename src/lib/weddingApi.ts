@@ -104,7 +104,7 @@ export type ApiWeddingSite = {
 
 export type ApiWeddingRsvp = {
   _id: string;
-  name: string;
+  guestName: string;
   phone: string | null;
   email: string | null;
   attending: "yes" | "no" | "maybe";

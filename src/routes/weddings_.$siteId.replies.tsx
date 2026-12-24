@@ -62,7 +62,7 @@ function WeddingRepliesPage() {
 
   async function removeRsvp(r: ApiWeddingRsvp) {
     const ok = await confirm({
-      title: `Remove ${r.name}'s reply?`,
+      title: `Remove ${r.guestName}'s reply?`,
       description:
         r.guests > 1
           ? `This takes ${r.guests} people off your headcount. It cannot be undone.`
@@ -238,7 +238,7 @@ function WeddingRepliesPage() {
               <div key={r._id} className="rounded-2xl border border-border-warm bg-surface p-4">
                 <div className="flex flex-wrap items-start justify-between gap-2">
                   <div>
-                    <p className="font-medium text-ink">{r.name}</p>
+                    <p className="font-medium text-ink">{r.guestName}</p>
                     <p className="mt-0.5 text-xs text-muted-ink">
                       {r.guests > 1 ? `${r.guests} people · ` : ""}
                       {when(r.createdAt)}
@@ -252,7 +252,7 @@ function WeddingRepliesPage() {
                       type="button"
                       disabled={busyRsvp === r._id}
                       onClick={() => removeRsvp(r)}
-                      aria-label={`Remove ${r.name}'s reply`}
+                      aria-label={`Remove ${r.guestName}'s reply`}
                       className="rounded-full p-2 text-muted-ink transition-colors hover:bg-ember/10 hover:text-ember disabled:opacity-40"
                     >
                       <Trash2 className="h-4 w-4" />
